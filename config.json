@@ -1,7 +1,10 @@
 ﻿{
+  "proje": "MAKU-VBA-GBT-II/group-e",
+  "rol": "Cekirdek ve Arayuz",
   "acp_araci": {
-    "komut": "gemini",
-    "argumanlar": ["--experimental-acp"],
+    "ad": "yerel-zed-acp-ajani",
+    "komut": "python",
+    "argumanlar": ["src/yerel_acp_ajani.py"],
     "calisma_dizini": "."
   },
   "ajan_girdileri": {
@@ -10,7 +13,7 @@
   },
   "cikti_yollari": {
     "birlesik_rapor": "data/cekirdek-birlesik-cikti.json",
-    "ozet_metin": "data/cekirdek-ozet.md"
+    "log_dizini": "logs"
   },
   "zaman_asimi_sn": 60
 }
