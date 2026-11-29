@@ -1,0 +1,55 @@
+{
+  "mesaj_tipi": "piyasa_verisi",
+  "uretim_zamani": "2026-11-29T12:30:00Z",
+  "ureten_ajan": "ajan-1",
+  "arac_izi": {
+    "arac": "playwright-chromium",
+    "ziyaret_edilen_url": [
+      "https://www.antalya.bel.tr/halden-gunluk-fiyatlar",
+      "https://www.cimri.com/market",
+      "https://www.tcmb.gov.tr/kurlar/today.xml"
+    ]
+  },
+  "kayitlar": [
+    {
+      "urun": "Domates",
+      "kategori": "Gıda",
+      "piyasa_min_fiyat": 24.0,
+      "piyasa_max_fiyat": 36.0,
+      "birim": "TL/adet",
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.antalya.bel.tr/halden-gunluk-fiyatlar",
+      "uretim_zamani": "2026-11-29T12:28:10Z"
+    },
+    {
+      "urun": "Zeytinyağı",
+      "kategori": "Gıda",
+      "piyasa_min_fiyat": 395.0,
+      "piyasa_max_fiyat": 510.0,
+      "birim": "TL/adet",
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.cimri.com/market",
+      "uretim_zamani": "2026-11-29T12:29:05Z"
+    },
+    {
+      "urun": "Kahve",
+      "kategori": "Gıda",
+      "piyasa_min_fiyat": 115.0,
+      "piyasa_max_fiyat": 160.0,
+      "birim": "TL/adet",
+      "veri_tarihi": "2026-11-28",
+      "kaynak": "https://www.cimri.com/market",
+      "uretim_zamani": "2026-11-29T12:29:40Z"
+    },
+    {
+      "urun": "USD/TRY Referans Kuru",
+      "kategori": "Elektronik",
+      "piyasa_min_fiyat": 34.45,
+      "piyasa_max_fiyat": 34.62,
+      "birim": "TL/adet",
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.tcmb.gov.tr/kurlar/today.xml",
+      "uretim_zamani": "2026-11-29T12:29:55Z"
+    }
+  ]
+}

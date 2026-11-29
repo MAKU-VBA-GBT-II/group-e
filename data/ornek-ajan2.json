@@ -1,0 +1,57 @@
+{
+  "mesaj_tipi": "haftalik_siparis_plani",
+  "uretim_zamani": "2026-11-29T12:45:00Z",
+  "ureten_ajan": "ajan-2",
+  "butce_limiti_tl": 25000.0,
+  "toplam_planlanan_maliyet_tl": 18133.0,
+  "siparis_kalemleri": [
+    {
+      "magaza": "Antalya",
+      "urun": "Domates",
+      "siparis_adedi": 120,
+      "onerilen_birim_fiyat": 30.0,
+      "piyasa_min_fiyat": 24.0,
+      "piyasa_max_fiyat": 36.0,
+      "satir_maliyeti_tl": 3600.0,
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.antalya.bel.tr/halden-gunluk-fiyatlar | data/perakende-satislari-cok-ajanli.csv",
+      "uretim_zamani": "2026-11-29T12:44:10Z"
+    },
+    {
+      "magaza": "Burdur",
+      "urun": "Zeytinyağı",
+      "siparis_adedi": 16,
+      "onerilen_birim_fiyat": 450.0,
+      "piyasa_min_fiyat": 395.0,
+      "piyasa_max_fiyat": 510.0,
+      "satir_maliyeti_tl": 7200.0,
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.cimri.com/market | data/perakende-satislari-cok-ajanli.csv",
+      "uretim_zamani": "2026-11-29T12:44:25Z"
+    },
+    {
+      "magaza": "Isparta",
+      "urun": "Kahve",
+      "siparis_adedi": 28,
+      "onerilen_birim_fiyat": 138.57,
+      "piyasa_min_fiyat": 115.0,
+      "piyasa_max_fiyat": 160.0,
+      "satir_maliyeti_tl": 3880.0,
+      "veri_tarihi": "2026-11-28",
+      "kaynak": "https://www.cimri.com/market | data/perakende-satislari-cok-ajanli.csv",
+      "uretim_zamani": "2026-11-29T12:44:40Z"
+    },
+    {
+      "magaza": "Konya Merkez",
+      "urun": "Kulaklık",
+      "siparis_adedi": 10,
+      "onerilen_birim_fiyat": 345.3,
+      "piyasa_min_fiyat": 320.0,
+      "piyasa_max_fiyat": 380.0,
+      "satir_maliyeti_tl": 3453.0,
+      "veri_tarihi": "2026-11-29",
+      "kaynak": "https://www.tcmb.gov.tr/kurlar/today.xml | data/perakende-satislari-cok-ajanli.csv",
+      "uretim_zamani": "2026-11-29T12:44:55Z"
+    }
+  ]
+}
