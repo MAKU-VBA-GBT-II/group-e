@@ -1,0 +1,8 @@
+{
+  "oturum_zamani": "2026-11-29T11:10:47Z",
+  "acp_araci": "gemini",
+  "calisma_modu": "acp-yedek-mod",
+  "ajan1_kaynak": "data/ornek-ajan1.json",
+  "ajan2_kaynak": "data/ornek-ajan2.json",
+  "cekirdek_acp_degerlendirmesi": "1. Stok ve Talep Durumu (Ajan 1): 0 kayıt işlendi.\n2. Piyasa ve Sipariş Özeti (Ajan 2): 4 sipariş kalemi (Domates, Kahve, Kulaklık, Zeytinyağı), toplam tahmini maliyet 18133.00 TL.\n3. Çekirdek Kararı: ACP el sıkışması (initialize) doğrulandı; Ajan 1 ve Ajan 2 çıktıları ortak sözleşmeye uygun birleştirildi."
+}
