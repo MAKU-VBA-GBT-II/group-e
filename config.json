@@ -1,0 +1,16 @@
+﻿{
+  "acp_araci": {
+    "komut": "gemini",
+    "argumanlar": ["--experimental-acp"],
+    "calisma_dizini": "."
+  },
+  "ajan_girdileri": {
+    "ajan1_cikti_yolu": "data/ornek-ajan1.json",
+    "ajan2_cikti_yolu": "data/ornek-ajan2.json"
+  },
+  "cikti_yollari": {
+    "birlesik_rapor": "data/cekirdek-birlesik-cikti.json",
+    "ozet_metin": "data/cekirdek-ozet.md"
+  },
+  "zaman_asimi_sn": 60
+}
