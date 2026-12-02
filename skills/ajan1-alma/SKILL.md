@@ -58,7 +58,7 @@ https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat
 
 
 
-&#x20;  `python src/ajan1\_web\_toplama.py`
+   `python src/ajan1_canli.py`
 
 
 
@@ -96,4 +96,4 @@ https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat
 
 
 
-Yerel PDF seçimi uygulanmıştır. Canlı tarayıcı entegrasyonu ve kaynak kullanım izni henüz doğrulanmamıştır.
+Yerel PDF seçimi ve canlı tarayıcı entegrasyonu uygulanmış, 02.12.2026 tarihinde canlı veri toplama ve yerel yedek testleri başarılı olmuştur. Kaynak kullanım ve yeniden paylaşım koşulları henüz kesinleşmemiştir.
