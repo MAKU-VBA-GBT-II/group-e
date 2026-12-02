@@ -1,0 +1,9 @@
+﻿Aranan tarih: 2026-12-02
+BASARILI: 4 urun okundu.
+Veri tarihi: 2026-12-02
+Elma - GECTI
+Biber - GECTI
+Domates - GECTI
+BASARILI: Tum kontroller gecti.
+JSON, Ajan 2 icin yapisal olarak uygun.
+BASARILI: CANLI WEB VERISI ALINDI
