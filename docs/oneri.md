@@ -23,9 +23,9 @@ RetailE, Antalya, Burdur, Isparta ve Konya Merkez şubelerindeki haftalık ürü
 
 Program ajanları ACP (Agent Client Protocol) üzerinden çalıştırılacak olup, program içinde gömülü API anahtarı bulunmayacak ve kullanıcının yerel aboneliği/aracı üzerinden çalışacaktır.
 
-| Üye Adı Soyadı | GitHub Kullanıcı Adı | Yeni Görev Rolü | Sorumluluk Özeti | Kullanılan Yapay Zeka / Abonelik |
-| :--- | :--- | :--- | :--- | :--- |
-| **Emin Umut Kılıç** | `@Umutklcc` | **Çekirdek ve Arayüz** | ACP bağlantısı, ajanların başlatılması, mesaj yönlendirme, izin ve ilerleme ekranı, oturum kayıtlarının (log) tutulması | **Gemini** *(ACP uyumlu yerel istemci/CLI desteğiyle)* |
-| **Yaşar Coşkun** | `@yasar07488` | **Ajan 1** | Tarayıcı aracı ile açık hal ve market sayfalarından canlı ürün/fiyat verisi toplama (`alma`, `isleme`, `teslim` skill'leri) | **ChatGPT** *(Codex / ChatGPT aboneliği)* |
-| **Burak Talha Demir** | `@buraktalhademir` | **Ajan 2** | Toplanan piyasa verisini şirket satış/stok verisiyle birleştirip haftalık sipariş ve fiyat listesi üretme | **ChatGPT ve Gemini** |
-| **Sena Çiftçi** | `@senacifci5-prog` | **Ajan 3** | Bütçe eşiği ve 3 günlük fiyat güncelliği denetimi, hatalı/bayat işi gerekçesiyle geri gönderme, son çıktı onayı | **Gemini** |
+| Ad Soyad | Rol | GitHub Adı | Kullanılan Yapay Zekâ ve Zed ACP Aracı |
+| :--- | :--- | :--- | :--- |
+| Emin Umut Kılıç | Çekirdek ve Arayüz (PM) | @Umutklcc | Gemini CLI / Claude Code (Zed ACP — Kurulu ve test edildi) |
+| Yaşar Coşkun | Ajan 1 | @yasar07488 | Codex CLI / Yerel Zed ACP (Kurulu) |
+| Burak Talha Demir | Ajan 2 | @buraktalhademir | Codex CLI / Yerel Zed ACP (Kurulu) |
+| Sena Çiftçi | Ajan 3 | @senacifci5-prog | Gemini CLI / Yerel Zed ACP (Kurulu) |
