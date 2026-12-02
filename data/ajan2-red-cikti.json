@@ -1,0 +1,21 @@
+{
+  "mesaj_tipi": "hata_bildirimi",
+  "uretim_zamani": "2026-12-02T20:31:44Z",
+  "ureten_ajan": "ajan-2",
+  "hedef_ajan": "ajan-1",
+  "durum": "REDDEDILDI",
+  "hata_kodu": "VAL_STALE_DATA",
+  "red_gerekcesi": "Bayat veri: 2026-11-20 tarihli kayit 3 gunluk tazelik sinirini asiyor (13 gun).",
+  "gerekce": "Bayat veri: 2026-11-20 tarihli kayit 3 gunluk tazelik sinirini asiyor (13 gun).",
+  "sorunlu_alanlar": [
+    "kayitlar[0].veri_tarihi"
+  ],
+  "hatali_ornek": {
+    "urun": "Domates",
+    "kategori": "Gıda",
+    "piyasa_min_fiyat": 25.0,
+    "piyasa_max_fiyat": 50.0,
+    "birim": "TL/kg",
+    "veri_tarihi": "2026-11-20"
+  }
+}
