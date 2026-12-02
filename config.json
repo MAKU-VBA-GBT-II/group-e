@@ -28,7 +28,7 @@
     }
   },
   "ajan_girdileri": {
-    "ajan1_cikti_yolu": "data/ornek-ajan1.json",
+    "ajan1_cikti_yolu": "data/ajan1-hal-cikti.json",
     "ajan2_cikti_yolu": "data/ornek-ajan2.json"
   },
   "cikti_yollari": {
