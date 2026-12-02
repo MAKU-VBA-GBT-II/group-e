@@ -1,0 +1,23 @@
+{
+  "mesaj_tipi": "hata_bildirimi",
+  "uretim_zamani": "2026-12-02T21:18:16Z",
+  "ureten_ajan": "ajan-3",
+  "hedef_ajan": "ajan-2",
+  "durum": "REDDEDILDI",
+  "hata_kodu": "AUD_FORMULA_MISMATCH",
+  "red_gerekcesi": "Elma urunu icin maliyet/raf fiyati formulu denetimden gecemedi (beklenen raf: 61.09, gelen: 95.0).",
+  "gerekce": "Elma urunu icin maliyet/raf fiyati formulu denetimden gecemedi (beklenen raf: 61.09, gelen: 95.0).",
+  "sorunlu_alanlar": [
+    "urun_bazli_analizler[0].onerilen_raf_fiyati"
+  ],
+  "hatali_ornek": {
+    "urun": "Elma",
+    "hal_min_fiyat": 30.0,
+    "hal_max_fiyat": 55.0,
+    "hal_ortalama_maliyet": 42.5,
+    "fire_lojistik_dahil_maliyet": 48.87,
+    "onerilen_raf_fiyati": 95.0,
+    "tahmini_brut_kar_marji_yuzde": 55.3,
+    "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)"
+  }
+}
