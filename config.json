@@ -7,6 +7,26 @@
     "argumanlar": ["src/yerel_acp_ajani.py"],
     "calisma_dizini": "."
   },
+  "alternatif_acp_araclari": {
+    "claude": {
+      "ad": "claude-code-acp",
+      "komut": "claude",
+      "argumanlar": ["--acp"],
+      "calisma_dizini": "."
+    },
+    "codex": {
+      "ad": "codex-cli-acp",
+      "komut": "codex",
+      "argumanlar": ["--acp"],
+      "calisma_dizini": "."
+    },
+    "vibe": {
+      "ad": "mistral-vibe-acp",
+      "komut": "vibe",
+      "argumanlar": ["--acp"],
+      "calisma_dizini": "."
+    }
+  },
   "ajan_girdileri": {
     "ajan1_cikti_yolu": "data/ornek-ajan1.json",
     "ajan2_cikti_yolu": "data/ornek-ajan2.json"
