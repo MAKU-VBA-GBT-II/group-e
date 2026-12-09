@@ -1,4 +1,4 @@
-"""Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
+﻿"""Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
 
 Girdi:
   - data/ajan1-hal-cikti.json          (Ajan 1 canlı piyasa verisi)
@@ -42,7 +42,7 @@ SIRKET_ZORUNLU_SUTUNLAR = [
     "magaza",
 ]
 
-REFERANS_TARIH = "2026-12-03"
+REFERANS_TARIH = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 ARAC_ADI = "Python 3.12 + OpenCode (ACP uyumlu)"
 
 
@@ -377,3 +377,4 @@ def calistir():
 
 if __name__ == "__main__":
     calistir()
+

@@ -1,39 +1,47 @@
 ﻿{
   "proje": "MAKU-VBA-GBT-II/group-e",
+  "sirket": "RetailE",
   "rol": "Cekirdek ve Arayuz",
-  "acp_araci": {
-    "ad": "yerel-zed-acp-ajani",
-    "komut": "python",
-    "argumanlar": ["src/yerel_acp_ajani.py"],
-    "calisma_dizini": "."
-  },
-  "alternatif_acp_araclari": {
-    "claude": {
-      "ad": "claude-code-acp",
-      "komut": "claude",
-      "argumanlar": ["--acp"],
-      "calisma_dizini": "."
-    },
-    "codex": {
-      "ad": "codex-cli-acp",
-      "komut": "codex",
-      "argumanlar": ["--acp"],
+  "varsayilan_acp_araci": "opencode",
+  "acp_araclari": {
+    "gemini": {
+      "ad": "Gemini CLI (Zed ACP)",
+      "komut": "gemini",
+      "argumanlar": ["--experimental-acp"],
       "calisma_dizini": "."
     },
     "vibe": {
-      "ad": "mistral-vibe-acp",
+      "ad": "Mistral Vibe (Zed ACP)",
       "komut": "vibe",
+      "argumanlar": ["--acp"],
+      "calisma_dizini": "."
+    },
+    "opencode": {
+      "ad": "OpenCode (Zed ACP)",
+      "komut": "opencode",
+      "argumanlar": ["acp"],
+      "calisma_dizini": "."
+    },
+    "claude": {
+      "ad": "Claude Code (Zed ACP)",
+      "komut": "claude",
       "argumanlar": ["--acp"],
       "calisma_dizini": "."
     }
   },
+  "maksimum_geri_gonderme_turu": 2,
   "ajan_girdileri": {
     "ajan1_cikti_yolu": "data/ajan1-hal-cikti.json",
-    "ajan2_cikti_yolu": "data/ornek-ajan2.json"
+    "ajan2_cikti_yolu": "data/ajan2-analiz-cikti.json",
+    "ajan2_red_yolu": "data/ajan2-red-cikti.json",
+    "ajan3_final_yolu": "data/ajan3-final-cikti.json",
+    "ajan3_red_yolu": "data/ajan3-red-cikti.json",
+    "final_rapor_yolu": "reports/final-yonetici-raporu.md"
   },
   "cikti_yollari": {
-    "birlesik_rapor": "data/cekirdek-birlesik-cikti.json",
-    "log_dizini": "logs"
+    "runs_dizini": "runs",
+    "birlesik_rapor": "data/cekirdek-birlesik-cikti.json"
   },
-  "zaman_asimi_sn": 60
+  "zaman_asimi_sn": 180
 }
+

@@ -1,0 +1,21 @@
+{
+  "mesaj_tipi": "hata_bildirimi",
+  "uretim_zamani": "2026-12-09T05:58:07Z",
+  "ureten_ajan": "ajan-2",
+  "hedef_ajan": "ajan-1",
+  "durum": "REDDEDILDI",
+  "hata_kodu": "VAL_STALE_DATA",
+  "red_gerekcesi": "Bayat veri: 2026-12-02 tarihli kayit 3 gunluk tazelik sinirini asiyor (7 gun).",
+  "gerekce": "Bayat veri: 2026-12-02 tarihli kayit 3 gunluk tazelik sinirini asiyor (7 gun).",
+  "sorunlu_alanlar": [],
+  "hatali_ornek": {
+    "urun": "Elma",
+    "kategori": "Gıda",
+    "piyasa_min_fiyat": 30.0,
+    "piyasa_max_fiyat": 55.0,
+    "birim": "TL/kg",
+    "veri_tarihi": "2026-12-02",
+    "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/988b1a07-0778-4d73-9934-e369dbaed337_02.12.2026.pdf",
+    "uretim_zamani": "2026-12-02T11:56:40Z"
+  }
+}
