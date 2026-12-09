@@ -1,0 +1,115 @@
+{
+  "mesaj_tipi": "analiz_sonucu",
+  "uretim_zamani": "2026-12-09T11:44:21Z",
+  "ureten_ajan": "ajan-2",
+  "hedef_ajan": "ajan-3",
+  "arac_izi": {
+    "arac": "Python 3.12 + OpenCode (ACP uyumlu)",
+    "calistirma_komutu": "python src/ajan2_analiz.py",
+    "uygulanan_beceriler": [
+      "ajan2-alma",
+      "ajan2-isleme",
+      "ajan2-teslim"
+    ],
+    "girdi_dosyalari": [
+      "data/ajan1-hal-cikti.json",
+      "data/perakende-satislari-g2.csv"
+    ],
+    "birlestirme_kurali": "Sirket sentetik verisinde taze meyve-sebze SKU'su bulunmadigindan kategori == 'Gıda' ve Antalya magaza bolgesi uzerinden fizibilite ve kar marji birlestirmesi yapilmistir."
+  },
+  "sirket_gida_portfoy_ozeti": {
+    "kaynak": "data/perakende-satislari-g2.csv",
+    "kaynak_dosya": "data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-09T11:44:21Z",
+    "alt_portfoy": "Mevcut Kuru/Paketli Gıda Portföyü",
+    "eslestirme_anahtari": "kategori == 'Gıda' & magaza == 'Antalya'",
+    "kapsam_disi_kategoriler": [
+      "Elektronik",
+      "Ev ve Yaşam",
+      "Giyim",
+      "Kozmetik"
+    ],
+    "genel_gida_islem_sayisi": 30,
+    "genel_gida_toplam_adet": 88,
+    "genel_gida_ort_birim_fiyat": 167.83,
+    "genel_gida_toplam_ciro": 10214.5,
+    "antalya_magaza_gida_islem_sayisi": 7,
+    "antalya_magaza_gida_toplam_adet": 19,
+    "antalya_magaza_gida_ort_fiyat": 150.18,
+    "antalya_magaza_gida_ciro": 1973.5
+  },
+  "ozet_metrikler": {
+    "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-09T11:44:21Z",
+    "analiz_edilen_urun_sayisi": 4,
+    "yuksek_oncelikli_urun_sayisi": 3,
+    "ortalama_hal_maliyeti": 58.75,
+    "ortalama_onerilen_raf_fiyati": 84.45
+  },
+  "urun_bazli_analizler": [
+    {
+      "urun": "Elma",
+      "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+      "birim": "TL/kg",
+      "veri_tarihi": "2026-12-09",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T11:44:21Z",
+      "hal_min_fiyat": 30.0,
+      "hal_max_fiyat": 55.0,
+      "hal_ortalama_maliyet": 42.5,
+      "fire_lojistik_dahil_maliyet": 48.87,
+      "onerilen_raf_fiyati": 61.09,
+      "tahmini_brut_kar_marji_yuzde": 30.4,
+      "antalya_gida_ort_fiyat_karsilastirma": -89.09,
+      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)"
+    },
+    {
+      "urun": "Biber",
+      "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+      "birim": "TL/kg",
+      "veri_tarihi": "2026-12-09",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T11:44:21Z",
+      "hal_min_fiyat": 25.0,
+      "hal_max_fiyat": 60.0,
+      "hal_ortalama_maliyet": 42.5,
+      "fire_lojistik_dahil_maliyet": 48.87,
+      "onerilen_raf_fiyati": 61.09,
+      "tahmini_brut_kar_marji_yuzde": 30.4,
+      "antalya_gida_ort_fiyat_karsilastirma": -89.09,
+      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)"
+    },
+    {
+      "urun": "Domates",
+      "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+      "birim": "TL/kg",
+      "veri_tarihi": "2026-12-09",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T11:44:21Z",
+      "hal_min_fiyat": 25.0,
+      "hal_max_fiyat": 65.0,
+      "hal_ortalama_maliyet": 45.0,
+      "fire_lojistik_dahil_maliyet": 51.75,
+      "onerilen_raf_fiyati": 64.69,
+      "tahmini_brut_kar_marji_yuzde": 30.4,
+      "antalya_gida_ort_fiyat_karsilastirma": -85.49,
+      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)"
+    },
+    {
+      "urun": "Salatalık",
+      "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+      "birim": "TL/kg",
+      "veri_tarihi": "2026-12-09",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T11:44:21Z",
+      "hal_min_fiyat": 80.0,
+      "hal_max_fiyat": 130.0,
+      "hal_ortalama_maliyet": 105.0,
+      "fire_lojistik_dahil_maliyet": 120.75,
+      "onerilen_raf_fiyati": 150.94,
+      "tahmini_brut_kar_marji_yuzde": 30.4,
+      "antalya_gida_ort_fiyat_karsilastirma": 0.76,
+      "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)"
+    }
+  ]
+}
