@@ -34,7 +34,7 @@ kayitlar listesindeki her bir nesne için aşağıdaki 6 zorunlu alan eksiksiz v
 
 ### Adım 3: Veri Tazeliği Denetimi (Freshness & Staleness Gate)
 * Taze meyve-sebze fiyatlarında yüksek günlük oynaklık bulunduğundan, dış piyasa verisinin güncel olması zorunludur.
-* Referans çalışma tarihine (2026-12-03) göre her kaydın veri_tarihi değeri kontrol edilir: gun_farki = (referans_tarih - veri_tarihi).days
+* Referans çalışma tarihi, çalıştırma gününün UTC tarihidir (sabit bir tarih yazılmaz); her kaydın veri_tarihi değeri bu tarihe göre kontrol edilir: gun_farki = (referans_tarih - veri_tarihi).days
 * Eğer gun_farki > 3 ise kayıt "Bayat Veri (Stale Data)" kabul edilir ve VAL_STALE_DATA hata koduyla reddedilir.
 * Eğer gun_farki < 0 ise gelecek tarihli hatalı kayıt kabul edilir ve VAL_SCHEMA_ERROR koduyla reddedilir.
 
@@ -44,7 +44,7 @@ kayitlar listesindeki her bir nesne için aşağıdaki 6 zorunlu alan eksiksiz v
 * kategori == "Gıda" ve magaza == "Antalya" koşulunu sağlayan en az 1 geçerli satış kaydı bulunduğu doğrulanır.
 
 ## 4. Hata Yönetimi ve Red Zarfı Üretim Kuralı
-Yukarıdaki adımlardan herhangi biri başarısız olursa analiz aşamasına (ajan2-isleme) kesinlikle geçilmez. Ajan 2, hatayı tespit ettiği anda data/ajan2-red-cikti.json dosyasını mesaj_tipi: "hata_bildirimi", ureten_ajan: "ajan-2", hedef_ajan: "ajan-1", durum: "REDDEDILDI", hata_kodu, red_gerekcesi ve hatali_ornek alanlarıyla üretir. Sözleşme uyumu için aynı zarfa gerekce ve sorunlu_alanlar alanları da eklenir.
+Yukarıdaki adımlardan herhangi biri başarısız olursa analiz aşamasına (ajan2-isleme) kesinlikle geçilmez. Ajan 2, hatayı tespit ettiği anda data/ajan2-red-cikti.json dosyasını mesaj_tipi: "hata_bildirimi", ureten_ajan: "ajan-2", hedef_ajan: "ajan-1", durum: "red", hata_kodu, red_gerekcesi ve hatali_ornek alanlarıyla üretir. Sözleşme uyumu için aynı zarfa gerekce ve sorunlu_alanlar alanları da eklenir.
 
 ## 5. Öz Denetim Kontrol Listesi (Self-Check)
 * Eksik alan içeren bir girdi verildiğinde VAL_MISSING_FIELD ile duruyor mu?

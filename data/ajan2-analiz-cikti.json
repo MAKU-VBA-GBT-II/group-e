@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "analiz_sonucu",
-  "uretim_zamani": "2026-12-09T06:06:47Z",
+  "uretim_zamani": "2026-12-09T09:29:26Z",
   "ureten_ajan": "ajan-2",
   "hedef_ajan": "ajan-3",
   "arac_izi": {
@@ -18,7 +18,9 @@
     "birlestirme_kurali": "Sirket sentetik verisinde taze meyve-sebze SKU'su bulunmadigindan kategori == 'Gıda' ve Antalya magaza bolgesi uzerinden fizibilite ve kar marji birlestirmesi yapilmistir."
   },
   "sirket_gida_portfoy_ozeti": {
+    "kaynak": "data/perakende-satislari-g2.csv",
     "kaynak_dosya": "data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-09T09:29:26Z",
     "alt_portfoy": "Mevcut Kuru/Paketli Gıda Portföyü",
     "eslestirme_anahtari": "kategori == 'Gıda' & magaza == 'Antalya'",
     "kapsam_disi_kategoriler": [
@@ -37,6 +39,8 @@
     "antalya_magaza_gida_ciro": 1973.5
   },
   "ozet_metrikler": {
+    "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-09T09:29:26Z",
     "analiz_edilen_urun_sayisi": 4,
     "yuksek_oncelikli_urun_sayisi": 3,
     "ortalama_hal_maliyeti": 59.38,
@@ -47,6 +51,9 @@
       "urun": "Elma",
       "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
       "birim": "TL/kg",
+      "veri_tarihi": "2026-12-08",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T09:29:26Z",
       "hal_min_fiyat": 30.0,
       "hal_max_fiyat": 55.0,
       "hal_ortalama_maliyet": 42.5,
@@ -60,6 +67,9 @@
       "urun": "Biber",
       "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
       "birim": "TL/kg",
+      "veri_tarihi": "2026-12-08",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T09:29:26Z",
       "hal_min_fiyat": 25.0,
       "hal_max_fiyat": 60.0,
       "hal_ortalama_maliyet": 42.5,
@@ -73,6 +83,9 @@
       "urun": "Domates",
       "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
       "birim": "TL/kg",
+      "veri_tarihi": "2026-12-08",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T09:29:26Z",
       "hal_min_fiyat": 25.0,
       "hal_max_fiyat": 60.0,
       "hal_ortalama_maliyet": 42.5,
@@ -86,6 +99,9 @@
       "urun": "Salatalık",
       "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
       "birim": "TL/kg",
+      "veri_tarihi": "2026-12-08",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-09T09:29:26Z",
       "hal_min_fiyat": 80.0,
       "hal_max_fiyat": 140.0,
       "hal_ortalama_maliyet": 110.0,

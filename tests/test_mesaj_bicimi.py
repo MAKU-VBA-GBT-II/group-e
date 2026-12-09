@@ -60,14 +60,14 @@ class TestMesajBicimiVeBoruHatti(unittest.TestCase):
         self.assertEqual(a2_red["mesaj_tipi"], "hata_bildirimi")
         self.assertEqual(a2_red["ureten_ajan"], "ajan-2")
         self.assertEqual(a2_red["hedef_ajan"], "ajan-1")
-        self.assertEqual(a2_red["durum"], "REDDEDILDI")
+        self.assertEqual(a2_red["durum"], "red")
         self.assertEqual(a2_red["hata_kodu"], "VAL_STALE_DATA")
 
         a3_red = json_yukle("data/ajan3-red-cikti.json")
         self.assertEqual(a3_red["mesaj_tipi"], "hata_bildirimi")
         self.assertEqual(a3_red["ureten_ajan"], "ajan-3")
         self.assertEqual(a3_red["hedef_ajan"], "ajan-2")
-        self.assertEqual(a3_red["durum"], "REDDEDILDI")
+        self.assertEqual(a3_red["durum"], "red")
         self.assertEqual(a3_red["hata_kodu"], "AUD_FORMULA_MISMATCH")
 
     def test_04_skill_dosyalari_ve_rapor_mevcut(self):
