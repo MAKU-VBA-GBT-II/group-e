@@ -16,16 +16,19 @@ Girdi:
 
 import csv
 import json
-import os
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
-ANALIZ_GIRIS_YOLU = "data/ajan2-analiz-cikti.json"
-AJAN2_RED_YOLU = "data/ajan2-red-cikti.json"
-SIRKET_CSV_YOLU = "data/perakende-satislari-g2.csv"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+ANALIZ_GIRIS_YOLU = ROOT_DIR / "data" / "ajan2-analiz-cikti.json"
+AJAN2_RED_YOLU = ROOT_DIR / "data" / "ajan2-red-cikti.json"
+SIRKET_CSV_YOLU = ROOT_DIR / "data" / "perakende-satislari-g2.csv"
 
-FINAL_JSON_YOLU = "data/ajan3-final-cikti.json"
-FINAL_MD_YOLU = "reports/final-yonetici-raporu.md"
-AJAN3_RED_YOLU = "data/ajan3-red-cikti.json"
+FINAL_JSON_YOLU = ROOT_DIR / "data" / "ajan3-final-cikti.json"
+REPORTS_DIR = ROOT_DIR / "reports"
+FINAL_MD_YOLU = REPORTS_DIR / "final-yonetici-raporu.md"
+AJAN3_RED_YOLU = ROOT_DIR / "data" / "ajan3-red-cikti.json"
 
 
 def simdi_utc():
@@ -97,6 +100,15 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
         return False, "AUD_EMPTY_ANALYSIS", "urun_bazli_analizler listesi bos.", ["urun_bazli_analizler"], ajan2
 
     for idx, u in enumerate(urunler):
+        if not u.get("kaynak") or not u.get("uretim_zamani"):
+            return (
+                False,
+                "AUD_MISSING_PROVENANCE",
+                f"{u.get('urun', idx)} urunu icin 'kaynak' veya 'uretim_zamani' izlenebilirlik alani eksik.",
+                [f"urun_bazli_analizler[{idx}].kaynak", f"urun_bazli_analizler[{idx}].uretim_zamani"],
+                u,
+            )
+
         beklenen_ort = round((u["hal_min_fiyat"] + u["hal_max_fiyat"]) / 2, 2)
         beklenen_fire = round(beklenen_ort * 1.15, 2)
         beklenen_raf = round(beklenen_fire * 1.25, 2)
@@ -121,8 +133,8 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
 
 def calistir():
     for yol in (ANALIZ_GIRIS_YOLU, AJAN2_RED_YOLU, SIRKET_CSV_YOLU):
-        if not os.path.exists(yol):
-            raise FileNotFoundError(f"Gerekli girdi dosyasi bulunamadi: {yol}")
+        if not yol.exists():
+            raise FileNotFoundError(f"Gerekli girdi dosyasi bulunamadi: {yol.relative_to(ROOT_DIR)}")
 
     with open(ANALIZ_GIRIS_YOLU, mode="r", encoding="utf-8") as f:
         ajan2 = json.load(f)
@@ -140,13 +152,25 @@ def calistir():
         with open(AJAN3_RED_YOLU, mode="w", encoding="utf-8") as f:
             json.dump(red, f, ensure_ascii=False, indent=2)
         print(f"DENETIM RED: {kod} - {mesaj}")
-        return
+        sys.exit(1)
 
+    uretim_zamani = simdi_utc()
     ozet = ajan2["sirket_gida_portfoy_ozeti"]
     denetlenen_urunler = []
+    yuksek_oncelikli = []
+    kontrollu_alim = []
+
     for u in ajan2["urun_bazli_analizler"]:
+        if str(u["tedarik_karari"]).startswith("Yüksek Öncelikli"):
+            yuksek_oncelikli.append(u["urun"])
+        else:
+            kontrollu_alim.append(u["urun"])
+
         denetlenen_urunler.append({
             "urun": u["urun"],
+            "kaynak": u["kaynak"],
+            "kaynak_uretim_zamani": u["uretim_zamani"],
+            "denetim_zamani": uretim_zamani,
             "hal_ortalama_maliyet": u["hal_ortalama_maliyet"],
             "fire_lojistik_dahil_maliyet": u["fire_lojistik_dahil_maliyet"],
             "onerilen_raf_fiyati": u["onerilen_raf_fiyati"],
@@ -158,7 +182,7 @@ def calistir():
     # 1. ONAYLANAN FINAL ÇIKTI (data/ajan3-final-cikti.json)
     final_zarf = {
         "mesaj_tipi": "final_rapor",
-        "uretim_zamani": simdi_utc(),
+        "uretim_zamani": uretim_zamani,
         "ureten_ajan": "ajan-3",
         "hedef_ajan": "yonetim",
         "durum": "ONAYLANDI",
@@ -166,12 +190,17 @@ def calistir():
             "arac": "Python 3 + Zed ACP Uyumlu Ortam",
             "calistirma_komutu": "python src/ajan3_denetim.py",
             "uygulanan_beceriler": ["ajan3-alma", "ajan3-isleme", "ajan3-teslim"],
-            "denetlenen_dosyalar": [ANALIZ_GIRIS_YOLU, AJAN2_RED_YOLU, SIRKET_CSV_YOLU],
+            "denetlenen_dosyalar": [
+                "data/ajan2-analiz-cikti.json",
+                "data/ajan2-red-cikti.json",
+                "data/perakende-satislari-g2.csv",
+            ],
         },
         "denetim_ozeti": {
             "genel_durum": "ONAYLANDI",
             "sozlesme_uyumu": "TAM UYUMLU (docs/mesaj-bicimi.md)",
-            "g2_csv_capraz_kontrol": "BASARILI (30 Gida islemi, 7 Antalya islemi, 150.18 TL ort. birim fiyat)",
+            "kaynak_izlenebilirlik_kontrolu": f"BASARILI ({len(denetlenen_urunler)}/{len(denetlenen_urunler)} urun kaynak + uretim_zamani dogrulandi)",
+            "g2_csv_capraz_kontrol": f"BASARILI ({csv_gercek['genel_gida_islem']} Gida islemi, {csv_gercek['antalya_gida_islem']} Antalya islemi, {csv_gercek['antalya_ort_fiyat']} TL ort. birim fiyat)",
             "ajan2_red_kaniti_kontrolu": f"BASARILI ({ajan2_red['hata_kodu']} dogrulandi)",
             "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)",
         },
@@ -180,8 +209,8 @@ def calistir():
             "kapsam_disi_elenen_kategoriler": ozet["kapsam_disi_kategoriler"],
             "mevcut_antalya_gida_ort_fiyat": ozet["antalya_magaza_gida_ort_fiyat"],
             "yeni_taze_portfoy_ort_raf_fiyati": ajan2["ozet_metrikler"]["ortalama_onerilen_raf_fiyati"],
-            "yuksek_oncelikli_urunler": ["Elma", "Biber", "Domates"],
-            "kontrollu_alim_urunleri": ["Salatalık"],
+            "yuksek_oncelikli_urunler": yuksek_oncelikli,
+            "kontrollu_alim_urunleri": kontrollu_alim,
         },
         "onaylanan_urun_tablosu": denetlenen_urunler,
     }
@@ -190,7 +219,10 @@ def calistir():
         json.dump(final_zarf, f, ensure_ascii=False, indent=2)
 
     # Onaylanan Yönetici Raporu (reports/final-yonetici-raporu.md)
-    os.makedirs("reports", exist_ok=True)
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    yuksek_str = ", ".join(yuksek_oncelikli) if yuksek_oncelikli else "Yok"
+    kontrollu_str = ", ".join(kontrollu_alim) if kontrollu_alim else "Yok"
+
     satirlar = [
         "# Grup E (RetailE) — Antalya Mağazası Taze Gıda Fizibilite ve Kalite Denetim Raporu",
         "",
@@ -200,10 +232,10 @@ def calistir():
         "",
         "## 1. Yönetici Özeti ve Stratejik Karar",
         "Şirketin mevcut kuru/paketli gıda satış verisi (`data/perakende-satislari-g2.csv`) ile Antalya Toptancı Hali günlük bülteni (`data/ajan1-hal-cikti.json`) kategori bazlı referans fiyat modeliyle birleştirilmiş ve Ajan 3 tarafından bağımsız denetimden geçirilmiştir.",
-        f"* **Mevcut Antalya Mağazası Gıda Ortalaması:** {ozet['antalya_magaza_gida_ort_fiyat']} TL (7 işlem, {ozet['antalya_magaza_gida_ciro']} TL ciro)",
-        f"* **Yeni Taze Meyve-Sebze Önerilen Ortalama Raf Fiyatı:** {ajan2['ozet_metrikler']['ortalama_onerilen_raf_fiyati']} TL/kg (%30.4 tahmini brüt kâr marjı)",
-        "* **Kapsam Dışı Tutulan Kategoriler:** Elektronik, Ev ve Yaşam, Giyim, Kozmetik (pilot dikey sınırı gereği elenmiştir).",
-        "* **Tedarik Aksiyonu:** **Elma, Biber ve Domates** (`<= 45.00 TL/kg` toptan maliyet eşiği altında) Antalya mağazası taze reyonu için **Yüksek Öncelikli Alım** olarak onaylanmıştır. **Salatalık** (`77.50 TL/kg` ortalama hal maliyeti) yüksek birim maliyet nedeniyle **Kontrollü Alım** kapsamına alınmıştır.",
+        f"* **Mevcut Antalya Mağazası Gıda Ortalaması:** {ozet['antalya_magaza_gida_ort_fiyat']} TL ({csv_gercek['antalya_gida_islem']} işlem, {ozet['antalya_magaza_gida_ciro']} TL ciro)",
+        f"* **Yeni Taze Meyve-Sebze Önerilen Ortalama Raf Fiyatı:** {ajan2['ozet_metrikler']['ortalama_onerilen_raf_fiyati']} TL/kg",
+        f"* **Kapsam Dışı Tutulan Kategoriler:** {', '.join(ozet['kapsam_disi_kategoriler'])} (pilot dikey sınırı gereği elenmiştir).",
+        f"* **Tedarik Aksiyonu:** **{yuksek_str}** (`<= 45.00 TL/kg` toptan maliyet eşiği altında) Antalya mağazası taze reyonu için **Yüksek Öncelikli Alım** olarak onaylanmıştır. **{kontrollu_str}** yüksek birim maliyet nedeniyle **Kontrollü Alım** kapsamına alınmıştır.",
         "",
         "## 2. Denetlenen Ürün Bazlı Fizibilite Tablosu",
         "| Ürün | Hal Ort. Maliyet (TL/kg) | %15 Fire+Lojistik (TL/kg) | Önerilen Raf Fiyatı (TL/kg) | Brüt Kâr Marjı | Tedarik Kararı | Denetim |",
@@ -219,9 +251,9 @@ def calistir():
     satirlar.extend([
         "",
         "## 3. Uçtan Uca Kalite Kapısı ve İzlenebilirlik Kanıtları",
-        "* **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli (`2026-11-20`) test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.",
+        "* **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.",
         "* **Ajan 2 -> Ajan 3 Denetim Kapısı:** Hatalı raf fiyatı formülü içeren test senaryosunun `AUD_FORMULA_MISMATCH` koduyla reddedildiği `data/ajan3-red-cikti.json` dosyasında belgelendi.",
-        "* **G2 Veri Seti Çapraz Doğrulaması:** 30 genel Gıda ve 7 Antalya mağazası Gıda işlemi `data/perakende-satislari-g2.csv` üzerinden bağımsız yeniden hesaplanarak onaylandı.",
+        f"* **G2 Veri Seti Çapraz Doğrulaması:** {csv_gercek['genel_gida_islem']} genel Gıda ve {csv_gercek['antalya_gida_islem']} Antalya mağazası Gıda işlemi `data/perakende-satislari-g2.csv` üzerinden bağımsız yeniden hesaplanarak onaylandı.",
     ])
 
     with open(FINAL_MD_YOLU, mode="w", encoding="utf-8") as f:
@@ -237,6 +269,8 @@ def calistir():
         "urun_bazli_analizler": [
             {
                 "urun": "Elma",
+                "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
+                "uretim_zamani": uretim_zamani,
                 "hal_min_fiyat": 30.0,
                 "hal_max_fiyat": 55.0,
                 "hal_ortalama_maliyet": 42.5,
@@ -254,9 +288,9 @@ def calistir():
         json.dump(red_senaryo_cikti, f, ensure_ascii=False, indent=2)
 
     print("Ajan 3 onaylanan final cikti ve gerekceli red test senaryosu basariyla uretildi.")
-    print(f"  - {FINAL_JSON_YOLU} (ONAYLANDI)")
-    print(f"  - {FINAL_MD_YOLU}")
-    print(f"  - {AJAN3_RED_YOLU} ({red_kodu})")
+    print("  - data/ajan3-final-cikti.json (ONAYLANDI)")
+    print("  - reports/final-yonetici-raporu.md")
+    print(f"  - data/ajan3-red-cikti.json ({red_kodu})")
 
 
 if __name__ == "__main__":

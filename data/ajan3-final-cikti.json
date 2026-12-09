@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "final_rapor",
-  "uretim_zamani": "2026-12-09T06:07:10Z",
+  "uretim_zamani": "2026-12-09T11:07:31Z",
   "ureten_ajan": "ajan-3",
   "hedef_ajan": "yonetim",
   "durum": "ONAYLANDI",
@@ -21,6 +21,7 @@
   "denetim_ozeti": {
     "genel_durum": "ONAYLANDI",
     "sozlesme_uyumu": "TAM UYUMLU (docs/mesaj-bicimi.md)",
+    "kaynak_izlenebilirlik_kontrolu": "BASARILI (4/4 urun kaynak + uretim_zamani dogrulandi)",
     "g2_csv_capraz_kontrol": "BASARILI (30 Gida islemi, 7 Antalya islemi, 150.18 TL ort. birim fiyat)",
     "ajan2_red_kaniti_kontrolu": "BASARILI (VAL_STALE_DATA dogrulandi)",
     "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)"
@@ -47,6 +48,9 @@
   "onaylanan_urun_tablosu": [
     {
       "urun": "Elma",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-09T09:29:26Z",
+      "denetim_zamani": "2026-12-09T11:07:31Z",
       "hal_ortalama_maliyet": 42.5,
       "fire_lojistik_dahil_maliyet": 48.87,
       "onerilen_raf_fiyati": 61.09,
@@ -56,6 +60,9 @@
     },
     {
       "urun": "Biber",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-09T09:29:26Z",
+      "denetim_zamani": "2026-12-09T11:07:31Z",
       "hal_ortalama_maliyet": 42.5,
       "fire_lojistik_dahil_maliyet": 48.87,
       "onerilen_raf_fiyati": 61.09,
@@ -65,6 +72,9 @@
     },
     {
       "urun": "Domates",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-09T09:29:26Z",
+      "denetim_zamani": "2026-12-09T11:07:31Z",
       "hal_ortalama_maliyet": 42.5,
       "fire_lojistik_dahil_maliyet": 48.87,
       "onerilen_raf_fiyati": 61.09,
@@ -74,6 +84,9 @@
     },
     {
       "urun": "Salatalık",
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-09T09:29:26Z",
+      "denetim_zamani": "2026-12-09T11:07:31Z",
       "hal_ortalama_maliyet": 110.0,
       "fire_lojistik_dahil_maliyet": 126.5,
       "onerilen_raf_fiyati": 158.12,

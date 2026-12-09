@@ -1,0 +1,22 @@
+{
+  "oturum_id": "oturum-20261209-110825-8cdd",
+  "acp_session_id": null,
+  "baslangic_zamani": "2026-12-09T11:08:25Z",
+  "bitis_zamani": "2026-12-09T11:08:25Z",
+  "kullanici_gorevi": "Antalya hal guncel sebze-meyve fiyatlarini topla, RetailE G2 satis verisiyle birlestirip haftalik tedarik ve raf fiyati fizibilite raporu olustur.",
+  "secilen_acp_araci": "OpenCode (Zed ACP)",
+  "son_durum": "hata",
+  "toplam_geri_gonderme_turu": 0,
+  "maksimum_geri_gonderme_siniri": 2,
+  "ara_cikti_dosyalari": [],
+  "arac_izleri": [
+    {
+      "zaman_damgasi": "2026-12-09T11:08:25Z",
+      "ajan": "cekirdek",
+      "acp_araci": "OpenCode (Zed ACP)",
+      "asama": "hata",
+      "detay": "Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'opencode'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+    }
+  ],
+  "son_cikti_ozeti": "Calisma sirasinda hata olustu: Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'opencode'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+}
