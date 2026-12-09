@@ -129,7 +129,8 @@ def calistir():
     with open(AJAN2_RED_YOLU, mode="r", encoding="utf-8") as f:
         ajan2_red = json.load(f)
 
-    if ajan2_red.get("durum") != "REDDEDILDI" or ajan2_red.get("hata_kodu") != "VAL_STALE_DATA":
+    durum = str(ajan2_red.get("durum", "")).strip().lower()
+    if durum not in ("red", "reddedildi") or ajan2_red.get("hata_kodu") != "VAL_STALE_DATA":
         raise ValueError("Ajan 2 red kaniti dogrulanamadi.")
 
     csv_gercek = bagimsiz_csv_kontrolu()

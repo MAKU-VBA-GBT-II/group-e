@@ -35,6 +35,8 @@ Ajan 1'den gelen her bir ürün için sırasıyla şu 5 finansal metrik hesaplan
 4. Tahmini Brüt Kâr Marjı Yüzdesi (tahmini_brut_kar_marji_yuzde) = ((onerilen_raf_fiyati - hal_ortalama_maliyet) / onerilen_raf_fiyati) * 100
 5. Antalya Mağazası Sepet Fiyat Farkı (antalya_gida_ort_fiyat_karsilastirma) = onerilen_raf_fiyati - antalya_magaza_gida_ort_fiyat
 
+* Her ürün analiz kaydı, kullanılan dış kaynağı (`kaynak`) ve analizin üretildiği UTC zamanını (`uretim_zamani`) taşır; kaynak, Ajan 1 kaydındaki PDF/URL ile `data/perakende-satislari-g2.csv` yolu birleştirilerek yazılır. Bu alanlar ürün satırında, portföy özetinde ve genel özet metriklerinde bulunur.
+
 ### Adım 3: Otomatik Tedarik Önceliklendirme Kuralı
 * Kural 1 (hal_ortalama_maliyet <= 45.00 TL/kg): "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)"
 * Kural 2 (hal_ortalama_maliyet > 45.00 TL/kg): "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)"

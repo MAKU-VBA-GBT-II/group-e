@@ -19,9 +19,9 @@ data/ajan2-analiz-cikti.json dosyası aşağıdaki kök alanları eksiksiz barı
 * ureten_ajan (string): Sabit "ajan-2" kimliği.
 * hedef_ajan (string): Sabit "ajan-3" hedef kimliği.
 * arac_izi (object): Çalıştırılan ortam, tetiklenen skill listesi (["ajan2-alma", "ajan2-isleme", "ajan2-teslim"]), girdi dosya yolları ve birleştirme iş kuralı açıklaması.
-* sirket_gida_portfoy_ozeti (object): İç şirket Gıda ve Antalya mağazası referans metrikleri ile elenen kategoriler.
-* ozet_metrikler (object): Yeni ürün grubunun genel maliyet, raf fiyatı ve öncelik özeti.
-* urun_bazli_analizler (array): Her ürün için hesaplanan detaylı maliyet, raf fiyatı, kâr marjı ve tedarik kararı nesneleri.
+* sirket_gida_portfoy_ozeti (object): İç şirket Gıda ve Antalya mağazası referans metrikleri ile elenen kategoriler; `kaynak` ve `uretim_zamani` alanlarını taşır.
+* ozet_metrikler (object): Yeni ürün grubunun genel maliyet, raf fiyatı ve öncelik özeti; `kaynak` ve `uretim_zamani` alanlarını taşır.
+* urun_bazli_analizler (array): Her ürün için hesaplanan detaylı maliyet, raf fiyatı, kâr marjı ve tedarik kararı nesneleri; her nesne `kaynak` ve `uretim_zamani` alanlarını taşır.
 
 ## 4. Güvenlik, Kodlama ve Hijyen Kuralları
 1. Sır Güvenliği: Üretilen JSON dosyalarında veya loglarda hiçbir API anahtarı, .env içeriği, kullanıcı parolası veya kişisel erişim belirteci (token) bulunamaz.
@@ -31,4 +31,4 @@ data/ajan2-analiz-cikti.json dosyası aşağıdaki kök alanları eksiksiz barı
 ## 5. Teslim Kanıtı
 * Çalıştırma komutu: `python src/ajan2_analiz.py`
 * Beklenen çıktılar: `data/ajan2-analiz-cikti.json` (onaylanan analiz) ve `data/ajan2-red-cikti.json` (bayat tarihli bozuk girdi için gerekçeli red).
-* Red kanıtında `hata_kodu = VAL_STALE_DATA`, `hedef_ajan = "ajan-1"` ve `durum = "REDDEDILDI"` alanları birlikte görünür.
+* Red kanıtında `hata_kodu = VAL_STALE_DATA`, `hedef_ajan = "ajan-1"` ve `durum = "red"` alanları birlikte görünür.

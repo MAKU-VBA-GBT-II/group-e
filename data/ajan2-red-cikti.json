@@ -1,9 +1,9 @@
 {
   "mesaj_tipi": "hata_bildirimi",
-  "uretim_zamani": "2026-12-09T06:06:47Z",
+  "uretim_zamani": "2026-12-09T09:29:26Z",
   "ureten_ajan": "ajan-2",
   "hedef_ajan": "ajan-1",
-  "durum": "REDDEDILDI",
+  "durum": "red",
   "hata_kodu": "VAL_STALE_DATA",
   "red_gerekcesi": "Bayat veri: 2026-11-20 tarihli kayit 3 gunluk tazelik sinirini asiyor (19 gun).",
   "gerekce": "Bayat veri: 2026-11-20 tarihli kayit 3 gunluk tazelik sinirini asiyor (19 gun).",

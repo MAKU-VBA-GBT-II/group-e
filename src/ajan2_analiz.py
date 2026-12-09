@@ -1,12 +1,12 @@
 ﻿"""Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
 
 Girdi:
-  - data/ajan1-hal-cikti.json          (Ajan 1 canlı piyasa verisi)
-  - data/perakende-satislari-g2.csv    (şirketin sentetik G2 satış verisi)
+- data/ajan1-hal-cikti.json          (Ajan 1 canlı piyasa verisi)
+- data/perakende-satislari-g2.csv    (şirketin sentetik G2 satış verisi)
 
 Çıktı:
-  - data/ajan2-analiz-cikti.json       (Ajan 3'e teslim edilecek analiz zarfı)
-  - data/ajan2-red-cikti.json          (bayat/bozuk girdi için gerekçeli red kanıtı)
+- data/ajan2-analiz-cikti.json       (Ajan 3'e teslim edilecek analiz zarfı)
+- data/ajan2-red-cikti.json          (bayat/bozuk girdi için gerekçeli red kanıtı)
 
 Çalıştırma:
   python src/ajan2_analiz.py
@@ -14,13 +14,15 @@ Girdi:
 
 import csv
 import json
-import os
+import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
-HAL_VERI_YOLU = "data/ajan1-hal-cikti.json"
-SIRKET_CSV_YOLU = "data/perakende-satislari-g2.csv"
-ANALIZ_CIKTI_YOLU = "data/ajan2-analiz-cikti.json"
-RED_CIKTI_YOLU = "data/ajan2-red-cikti.json"
+ROOT_DIR = Path(__file__).resolve().parent.parent
+HAL_VERI_YOLU = ROOT_DIR / "data" / "ajan1-hal-cikti.json"
+SIRKET_CSV_YOLU = ROOT_DIR / "data" / "perakende-satislari-g2.csv"
+ANALIZ_CIKTI_YOLU = ROOT_DIR / "data" / "ajan2-analiz-cikti.json"
+RED_CIKTI_YOLU = ROOT_DIR / "data" / "ajan2-red-cikti.json"
 
 ZORUNLU_ALANLAR = [
     "urun",
@@ -57,10 +59,9 @@ def red_zarfi_olustur(hata_kodu, gerekce, hatali_kayit=None, sorunlu_alanlar=Non
         "uretim_zamani": simdi_utc(),
         "ureten_ajan": "ajan-2",
         "hedef_ajan": "ajan-1",
-        "durum": "REDDEDILDI",
+        "durum": "red",
         "hata_kodu": hata_kodu,
         "red_gerekcesi": gerekce,
-        # Ortak sözleşmedeki alan adlarıyla uyumluluk
         "gerekce": gerekce,
         "sorunlu_alanlar": sorunlu_alanlar or [],
         "hatali_ornek": hatali_kayit or {},
@@ -91,6 +92,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
             "VAL_SCHEMA_ERROR",
             "Gecersiz mesaj_tipi: 'piyasa_verisi' bekleniyordu.",
             None,
+            ["mesaj_tipi"],
         )
 
     kayitlar = veri.get("kayitlar", [])
@@ -100,17 +102,19 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
             "VAL_SCHEMA_ERROR",
             "Bos veya gecersiz kayit listesi: en az 1 piyasa kaydi gerekli.",
             None,
+            ["kayitlar"],
         )
 
     ref_tarih = datetime.strptime(referans_tarih_str, "%Y-%m-%d").date()
 
-    for kayit in kayitlar:
+    for idx, kayit in enumerate(kayitlar):
         if not isinstance(kayit, dict):
             return (
                 False,
                 "VAL_SCHEMA_ERROR",
                 "Kayit nesnesi sozluk (object) olmalidir.",
                 None,
+                [f"kayitlar[{idx}]"],
             )
 
         for alan in ZORUNLU_ALANLAR:
@@ -120,6 +124,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                     "VAL_MISSING_FIELD",
                     f"Eksik veya bos zorunlu alan: '{alan}'",
                     kayit,
+                    [f"kayitlar[{idx}].{alan}"],
                 )
 
         if str(kayit["kategori"]).strip() != "Gıda":
@@ -128,6 +133,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_MISSING_FIELD",
                 f"Kategori kapsam disi: '{kayit['kategori']}' yerine 'Gıda' bekleniyor.",
                 kayit,
+                [f"kayitlar[{idx}].kategori"],
             )
 
         if str(kayit["birim"]).strip() != "TL/kg":
@@ -136,6 +142,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_UNIT_MISMATCH",
                 f"Birim uyusmazligi: '{kayit['birim']}' yerine 'TL/kg' bekleniyor.",
                 kayit,
+                [f"kayitlar[{idx}].birim"],
             )
 
         if not _sayi_mi(kayit["piyasa_min_fiyat"]) or not _sayi_mi(kayit["piyasa_max_fiyat"]):
@@ -144,6 +151,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_SCHEMA_ERROR",
                 "Fiyat alanlari sayisal degere donusturulemedi.",
                 kayit,
+                [f"kayitlar[{idx}].piyasa_min_fiyat", f"kayitlar[{idx}].piyasa_max_fiyat"],
             )
 
         min_f = float(kayit["piyasa_min_fiyat"])
@@ -154,6 +162,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_SCHEMA_ERROR",
                 f"Gecersiz fiyat araligi: min={min_f}, max={max_f}",
                 kayit,
+                [f"kayitlar[{idx}].piyasa_min_fiyat", f"kayitlar[{idx}].piyasa_max_fiyat"],
             )
 
         try:
@@ -164,6 +173,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_SCHEMA_ERROR",
                 f"Gecersiz tarih bicimi: '{kayit['veri_tarihi']}' (YYYY-MM-DD bekleniyor).",
                 kayit,
+                [f"kayitlar[{idx}].veri_tarihi"],
             )
 
         gun_farki = (ref_tarih - veri_tarihi).days
@@ -173,6 +183,7 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_STALE_DATA",
                 f"Bayat veri: {kayit['veri_tarihi']} tarihli kayit 3 gunluk tazelik sinirini asiyor ({gun_farki} gun).",
                 kayit,
+                [f"kayitlar[{idx}].veri_tarihi"],
             )
         if gun_farki < 0:
             return (
@@ -180,16 +191,17 @@ def hal_verisini_dogrula(veri, referans_tarih_str=REFERANS_TARIH):
                 "VAL_SCHEMA_ERROR",
                 f"Gelecek tarihli kayit: {kayit['veri_tarihi']} referans tarihinden ({referans_tarih_str}) sonra.",
                 kayit,
+                [f"kayitlar[{idx}].veri_tarihi"],
             )
 
-    return True, "OK", "Dogrulama basarili.", None
+    return True, "OK", "Dogrulama basarili.", None, []
 
 
-def sirket_gida_ozeti_getir():
-    if not os.path.exists(SIRKET_CSV_YOLU):
-        raise FileNotFoundError(f"{SIRKET_CSV_YOLU} dosyasi bulunamadi.")
-    if os.path.getsize(SIRKET_CSV_YOLU) == 0:
-        raise ValueError(f"{SIRKET_CSV_YOLU} dosyasi bos.")
+def sirket_gida_ozeti_getir(uretim_zamani):
+    if not SIRKET_CSV_YOLU.exists():
+        raise FileNotFoundError(f"{SIRKET_CSV_YOLU.relative_to(ROOT_DIR)} dosyasi bulunamadi.")
+    if SIRKET_CSV_YOLU.stat().st_size == 0:
+        raise ValueError(f"{SIRKET_CSV_YOLU.relative_to(ROOT_DIR)} dosyasi bos.")
 
     with open(SIRKET_CSV_YOLU, mode="r", encoding="utf-8-sig", newline="") as f:
         ilk_satir = f.readline()
@@ -200,7 +212,7 @@ def sirket_gida_ozeti_getir():
         eksik_sutunlar = [s for s in SIRKET_ZORUNLU_SUTUNLAR if s not in (okuyucu.fieldnames or [])]
         if eksik_sutunlar:
             raise ValueError(
-                f"{SIRKET_CSV_YOLU} basligi eksik sutunlar iceriyor: {', '.join(eksik_sutunlar)}"
+                f"perakende-satislari-g2.csv basligi eksik sutunlar iceriyor: {', '.join(eksik_sutunlar)}"
             )
 
         gida_kayitlari = []
@@ -216,7 +228,7 @@ def sirket_gida_ozeti_getir():
                     adet = int(satir["adet"])
                 except (TypeError, ValueError) as hata:
                     raise ValueError(
-                        f"{SIRKET_CSV_YOLU} satir {satir_no}: sayisal alan hatasi ({hata})"
+                        f"perakende-satislari-g2.csv satir {satir_no}: sayisal alan hatasi ({hata})"
                     ) from hata
                 gida_kayitlari.append((fiyat, tutar, adet))
                 if (satir.get("magaza") or "").strip() == "Antalya":
@@ -225,9 +237,9 @@ def sirket_gida_ozeti_getir():
                 kapsam_disi.add(kat)
 
     if not gida_kayitlari:
-        raise ValueError(f"{SIRKET_CSV_YOLU} icinde kategori == 'Gıda' olan kayit bulunamadi.")
+        raise ValueError("perakende-satislari-g2.csv icinde kategori == 'Gıda' olan kayit bulunamadi.")
     if not antalya_gida_kayitlari:
-        raise ValueError(f"{SIRKET_CSV_YOLU} icinde Antalya magazasina ait Gıda kaydi bulunamadi.")
+        raise ValueError("perakende-satislari-g2.csv icinde Antalya magazasina ait Gıda kaydi bulunamadi.")
 
     genel_ort_fiyat = round(sum(x[0] for x in gida_kayitlari) / len(gida_kayitlari), 2)
     genel_toplam_ciro = round(sum(x[1] for x in gida_kayitlari), 2)
@@ -240,7 +252,9 @@ def sirket_gida_ozeti_getir():
     antalya_toplam_adet = sum(x[2] for x in antalya_gida_kayitlari)
 
     return {
-        "kaynak_dosya": SIRKET_CSV_YOLU,
+        "kaynak": "data/perakende-satislari-g2.csv",
+        "kaynak_dosya": "data/perakende-satislari-g2.csv",
+        "uretim_zamani": uretim_zamani,
         "alt_portfoy": "Mevcut Kuru/Paketli Gıda Portföyü",
         "eslestirme_anahtari": "kategori == 'Gıda' & magaza == 'Antalya'",
         "kapsam_disi_kategoriler": sorted(list(kapsam_disi)),
@@ -261,26 +275,31 @@ def _red_yaz(red):
 
 
 def calistir():
-    if not os.path.exists(HAL_VERI_YOLU):
-        raise FileNotFoundError(f"{HAL_VERI_YOLU} dosyasi bulunamadi.")
+    if not HAL_VERI_YOLU.exists():
+        raise FileNotFoundError("data/ajan1-hal-cikti.json dosyasi bulunamadi.")
 
     try:
         with open(HAL_VERI_YOLU, mode="r", encoding="utf-8") as f:
             hal_veri = json.load(f)
     except json.JSONDecodeError as hata:
-        red = red_zarfi_olustur("VAL_SCHEMA_ERROR", f"JSON ayristirma hatasi: {hata}")
+        red = red_zarfi_olustur(
+            "VAL_SCHEMA_ERROR",
+            f"JSON ayristirma hatasi: {hata}",
+            sorunlu_alanlar=["data/ajan1-hal-cikti.json"],
+        )
         _red_yaz(red)
         print(f"RED: {red['hata_kodu']} - {red['red_gerekcesi']}")
-        return
+        sys.exit(1)
 
-    gecerli, hata_kodu, mesaj, hatali = hal_verisini_dogrula(hal_veri)
+    gecerli, hata_kodu, mesaj, hatali, sorunlu_alanlar = hal_verisini_dogrula(hal_veri)
     if not gecerli:
-        red = red_zarfi_olustur(hata_kodu, mesaj, hatali)
+        red = red_zarfi_olustur(hata_kodu, mesaj, hatali, sorunlu_alanlar=sorunlu_alanlar)
         _red_yaz(red)
         print(f"RED: {red['hata_kodu']} - {red['red_gerekcesi']}")
-        return
+        sys.exit(1)
 
-    sirket_ozet = sirket_gida_ozeti_getir()
+    uretim_zamani = simdi_utc()
+    sirket_ozet = sirket_gida_ozeti_getir(uretim_zamani)
     urun_analizleri = []
 
     for kayit in hal_veri["kayitlar"]:
@@ -296,11 +315,16 @@ def calistir():
         else:
             karar = "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)"
 
+        kaynak_bilgisi = f"{kayit.get('kaynak', 'data/ajan1-hal-cikti.json')} + data/perakende-satislari-g2.csv"
+
         urun_analizleri.append(
             {
                 "urun": kayit["urun"],
                 "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
                 "birim": kayit["birim"],
+                "veri_tarihi": kayit["veri_tarihi"],
+                "kaynak": kaynak_bilgisi,
+                "uretim_zamani": uretim_zamani,
                 "hal_min_fiyat": min_f,
                 "hal_max_fiyat": max_f,
                 "hal_ortalama_maliyet": ort_maliyet,
@@ -320,18 +344,23 @@ def calistir():
 
     sonuc = {
         "mesaj_tipi": "analiz_sonucu",
-        "uretim_zamani": simdi_utc(),
+        "uretim_zamani": uretim_zamani,
         "ureten_ajan": "ajan-2",
         "hedef_ajan": "ajan-3",
         "arac_izi": {
             "arac": ARAC_ADI,
             "calistirma_komutu": "python src/ajan2_analiz.py",
             "uygulanan_beceriler": ["ajan2-alma", "ajan2-isleme", "ajan2-teslim"],
-            "girdi_dosyalari": [HAL_VERI_YOLU, SIRKET_CSV_YOLU],
+            "girdi_dosyalari": [
+                "data/ajan1-hal-cikti.json",
+                "data/perakende-satislari-g2.csv",
+            ],
             "birlestirme_kurali": "Sirket sentetik verisinde taze meyve-sebze SKU'su bulunmadigindan kategori == 'Gıda' ve Antalya magaza bolgesi uzerinden fizibilite ve kar marji birlestirmesi yapilmistir.",
         },
         "sirket_gida_portfoy_ozeti": sirket_ozet,
         "ozet_metrikler": {
+            "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
+            "uretim_zamani": uretim_zamani,
             "analiz_edilen_urun_sayisi": len(urun_analizleri),
             "yuksek_oncelikli_urun_sayisi": yuksek_oncelikli_sayisi,
             "ortalama_hal_maliyeti": round(
@@ -361,20 +390,19 @@ def calistir():
             }
         ],
     }
-    _, red_kodu, red_mesaji, red_kayit = hal_verisini_dogrula(bozuk_ornek)
+    _, red_kodu, red_mesaji, red_kayit, red_alanlar = hal_verisini_dogrula(bozuk_ornek)
     red_kanit = red_zarfi_olustur(
         red_kodu,
         red_mesaji,
         red_kayit,
-        sorunlu_alanlar=["kayitlar[0].veri_tarihi"],
+        sorunlu_alanlar=red_alanlar,
     )
     _red_yaz(red_kanit)
 
     print("Ajan 2 analiz ve red testi ciktilari basariyla uretildi.")
-    print(f"  - {ANALIZ_CIKTI_YOLU}")
-    print(f"  - {RED_CIKTI_YOLU} ({red_kodu})")
+    print("  - data/ajan2-analiz-cikti.json")
+    print(f"  - data/ajan2-red-cikti.json ({red_kodu})")
 
 
 if __name__ == "__main__":
     calistir()
-
