@@ -1,4 +1,4 @@
-"""Ajan 3 — Denetim, çapraz doğrulama ve final rapor üretimi.
+﻿"""Ajan 3 — Denetim, çapraz doğrulama ve final rapor üretimi.
 
 Girdi:
 - data/ajan2-analiz-cikti.json       (Ajan 2 analiz zarfı)
@@ -38,7 +38,7 @@ def red_zarfi_olustur(hata_kodu, gerekce, sorunlu_alanlar=None, hatali_ornek=Non
         "uretim_zamani": simdi_utc(),
         "ureten_ajan": "ajan-3",
         "hedef_ajan": "ajan-2",
-        "durum": "REDDEDILDI",
+        "durum": "red",
         "hata_kodu": hata_kodu,
         "red_gerekcesi": gerekce,
         "gerekce": gerekce,
