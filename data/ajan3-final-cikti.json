@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "final_rapor",
-  "uretim_zamani": "2026-12-09T11:45:59Z",
+  "uretim_zamani": "2026-12-14T14:59:01Z",
   "ureten_ajan": "ajan-3",
   "hedef_ajan": "yonetim",
   "durum": "ONAYLANDI",
@@ -35,22 +35,22 @@
       "Kozmetik"
     ],
     "mevcut_antalya_gida_ort_fiyat": 150.18,
-    "yeni_taze_portfoy_ort_raf_fiyati": 84.45,
+    "yeni_taze_portfoy_ort_raf_fiyati": 87.15,
     "yuksek_oncelikli_urunler": [
       "Elma",
-      "Biber",
       "Domates"
     ],
     "kontrollu_alim_urunleri": [
+      "Biber",
       "Salatalık"
     ]
   },
   "onaylanan_urun_tablosu": [
     {
       "urun": "Elma",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-09T11:45:37Z",
-      "denetim_zamani": "2026-12-09T11:45:59Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
+      "denetim_zamani": "2026-12-14T14:59:01Z",
       "hal_ortalama_maliyet": 42.5,
       "fire_lojistik_dahil_maliyet": 48.87,
       "onerilen_raf_fiyati": 61.09,
@@ -60,21 +60,21 @@
     },
     {
       "urun": "Biber",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-09T11:45:37Z",
-      "denetim_zamani": "2026-12-09T11:45:59Z",
-      "hal_ortalama_maliyet": 42.5,
-      "fire_lojistik_dahil_maliyet": 48.87,
-      "onerilen_raf_fiyati": 61.09,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
+      "denetim_zamani": "2026-12-14T14:59:01Z",
+      "hal_ortalama_maliyet": 55.0,
+      "fire_lojistik_dahil_maliyet": 63.25,
+      "onerilen_raf_fiyati": 79.06,
       "tahmini_brut_kar_marji_yuzde": 30.4,
-      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)",
+      "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)",
       "denetim_durumu": "ONAYLANDI"
     },
     {
       "urun": "Domates",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-09T11:45:37Z",
-      "denetim_zamani": "2026-12-09T11:45:59Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
+      "denetim_zamani": "2026-12-14T14:59:01Z",
       "hal_ortalama_maliyet": 45.0,
       "fire_lojistik_dahil_maliyet": 51.75,
       "onerilen_raf_fiyati": 64.69,
@@ -84,12 +84,12 @@
     },
     {
       "urun": "Salatalık",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/0f1574e4-d80b-4e1c-986f-5751af1bfa8b_09.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-09T11:45:37Z",
-      "denetim_zamani": "2026-12-09T11:45:59Z",
-      "hal_ortalama_maliyet": 105.0,
-      "fire_lojistik_dahil_maliyet": 120.75,
-      "onerilen_raf_fiyati": 150.94,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
+      "denetim_zamani": "2026-12-14T14:59:01Z",
+      "hal_ortalama_maliyet": 100.0,
+      "fire_lojistik_dahil_maliyet": 115.0,
+      "onerilen_raf_fiyati": 143.75,
       "tahmini_brut_kar_marji_yuzde": 30.4,
       "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)",
       "denetim_durumu": "ONAYLANDI"
