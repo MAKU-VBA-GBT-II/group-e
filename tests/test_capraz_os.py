@@ -33,7 +33,9 @@ class TestCaprazOSVeACP(unittest.TestCase):
         yasakli_desenler = ("C:\\" + "Users\\", "C:/" + "Users/", "/Users" + "/", "/home" + "/")
         taranacak_uzantilar = (".py", ".md", ".json", ".yml", ".yaml")
         for kok, klasorler, dosyalar in os.walk("."):
-            klasorler[:] = [k for k in klasorler if k not in (".git", ".venv", "__pycache__")]
+            # Oturum gunlukleri gercek terminal komutlarini ve makineye ozgu calisma yollarini kaydedebilir.
+            # Sabit yol hijyeni yalnizca kaynak/yapilandirma dosyalarinda denetlenir.
+            klasorler[:] = [k for k in klasorler if k not in (".git", ".venv", "__pycache__", "runs")]
             for ad in dosyalar:
                 if ad.endswith(taranacak_uzantilar):
                     yol = Path(kok) / ad
