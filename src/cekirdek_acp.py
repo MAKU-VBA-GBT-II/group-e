@@ -1,8 +1,11 @@
 import json
 import os
+import queue
 import shutil
 import subprocess
 import sys
+import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -62,6 +65,7 @@ class GercekZedACPIstemcisi:
         calisma_dizini: str,
         izin_callback=None,
         olay_callback=None,
+        zaman_asimi_sn: int | None = None,
     ):
         self.arac_anahtari = arac_anahtari
         self.arac_ayari = arac_ayari
@@ -69,8 +73,11 @@ class GercekZedACPIstemcisi:
         self.alt_ortam = izole_ortam_olustur(self.calisma_dizini)
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
+        self.zaman_asimi_sn = int(zaman_asimi_sn) if zaman_asimi_sn else None
         self.istek_id = 0
         self.proc = None
+        self.cikti_kuyrugu: queue.Queue = queue.Queue()
+        self.okuyucu_is_parcacigi = None
         self.acp_ajan_bilgisi = arac_ayari.get("ad", arac_anahtari)
         self.acp_session_id = None
         self.terminaller: dict[str, dict] = {}
@@ -124,7 +131,12 @@ class GercekZedACPIstemcisi:
                 "clientInfo": {"name": "retaile-group-e-cekirdek", "version": "3.0.0"},
             },
         )
-        init_res, _ = self._yanit_bekle("cekirdek", init_id)
+        self.okuyucu_is_parcacigi = threading.Thread(target=self._cikti_okuyucu, daemon=True)
+        self.okuyucu_is_parcacigi.start()
+        try:
+            init_res, _ = self._yanit_bekle("cekirdek", init_id)
+        except (RuntimeError, TimeoutError) as hata:
+            raise RuntimeError(self._baslatma_hatasi_mesaji(hata)) from hata
         agent_info = init_res.get("agentInfo", {})
         if agent_info:
             self.acp_ajan_bilgisi = f"{agent_info.get('title', agent_info.get('name', self.arac_anahtari))} ({agent_info.get('version', '')})".strip()
@@ -134,9 +146,36 @@ class GercekZedACPIstemcisi:
             "session/new",
             {"cwd": self.calisma_dizini, "mcpServers": []},
         )
-        sess_res, _ = self._yanit_bekle("cekirdek", sess_id)
+        try:
+            sess_res, _ = self._yanit_bekle("cekirdek", sess_id)
+        except (RuntimeError, TimeoutError) as hata:
+            raise RuntimeError(self._baslatma_hatasi_mesaji(hata)) from hata
         self.acp_session_id = sess_res.get("sessionId") or f"acp-{uuid.uuid4().hex[:8]}"
         self.iz_ekle("cekirdek", "acp_session_new", f"ACP Session ID: {self.acp_session_id}")
+
+    def _cikti_okuyucu(self):
+        """Alt surec stdout'unu arka planda okur; akis kapaninca None isareti koyar."""
+        try:
+            for satir in self.proc.stdout:
+                self.cikti_kuyrugu.put(satir)
+        except Exception:
+            pass
+        finally:
+            self.cikti_kuyrugu.put(None)
+
+    def _baslatma_hatasi_mesaji(self, hata: Exception) -> str:
+        metin = str(hata).lower()
+        if any(k in metin for k in ("authrequired", "auth", "login", "kimlik")):
+            return (
+                "ACP araci kimlik dogrulamasi gerektiriyor. Once terminalde 'vibe' "
+                "komutunu calistirip oturum acin; ardindan zinciri yeniden baslatin. "
+                f"Orijinal hata: {hata}"
+            )
+        return str(hata)
+
+    def _alt_surec_hata_mesaji(self) -> str:
+        kod = self.proc.poll() if self.proc else None
+        return f"Zed ACP alt sureci kapandi (cikis kodu: {kod})."
 
     def _gonder(self, paket: dict):
         if not self.proc or self.proc.poll() is not None:
@@ -197,6 +236,21 @@ class GercekZedACPIstemcisi:
         )
         return karar
 
+    @staticmethod
+    def _izin_seceneni_bul(options: list, izinli: bool):
+        """ACP izin secenegini kind, yoksa optionId metninden secer."""
+        hedef_kindler = ("allow_once", "allow_always") if izinli else ("reject_once", "reject_always")
+        anahtar = "allow" if izinli else "reject"
+        for kind in hedef_kindler:
+            for secenek in options:
+                if secenek.get("kind") == kind and secenek.get("optionId"):
+                    return secenek["optionId"]
+        for secenek in options:
+            option_id = str(secenek.get("optionId", "")).lower()
+            if anahtar in option_id:
+                return secenek.get("optionId")
+        return None
+
     def _istemci_istegini_isle(self, aktif_ajan: str, mesaj: dict):
         istek_id = mesaj.get("id")
         method = mesaj.get("method")
@@ -215,18 +269,11 @@ class GercekZedACPIstemcisi:
             )
             onay = self._izin_iste(aktif_ajan, baslik, tool_call.get("kind", "tool"), str(hedef))
             options = params.get("options", [])
-            if onay:
-                secilen = next(
-                    (o.get("optionId") for o in options if "allow" in o.get("optionId", "")),
-                    "allow_once",
-                )
+            secilen = self._izin_seceneni_bul(options, onay)
+            if secilen is not None:
                 self._yanit_gonder(istek_id, {"outcome": {"outcome": "selected", "optionId": secilen}})
             else:
-                secilen = next(
-                    (o.get("optionId") for o in options if "reject" in o.get("optionId", "")),
-                    "reject_once",
-                )
-                self._yanit_gonder(istek_id, {"outcome": {"outcome": "selected", "optionId": secilen}})
+                self._yanit_gonder(istek_id, {"outcome": {"outcome": "cancelled"}})
             return
 
         if method == "fs/read_text_file":
@@ -325,14 +372,25 @@ class GercekZedACPIstemcisi:
 
     def _yanit_bekle(self, aktif_ajan: str, hedef_id: int) -> tuple[dict, str]:
         yanit_parcalari: list[str] = []
+        son_etkinlik = time.monotonic()
         while True:
-            satir = self.proc.stdout.readline()
-            if not satir:
-                stderr_metin = ""
-                if self.proc.stderr:
-                    stderr_metin = self.proc.stderr.read()[:500]
-                raise RuntimeError(f"Zed ACP alt sureci kapandi. Detay: {stderr_metin}")
-
+            bekleme = 0.5
+            if self.zaman_asimi_sn:
+                kalan = self.zaman_asimi_sn - (time.monotonic() - son_etkinlik)
+                if kalan <= 0:
+                    raise TimeoutError(
+                        f"Zed ACP {self.zaman_asimi_sn} saniye yanit vermedi "
+                        f"(oturum: {self.acp_session_id})."
+                    )
+                bekleme = min(bekleme, kalan)
+            try:
+                satir = self.cikti_kuyrugu.get(timeout=bekleme)
+            except queue.Empty:
+                # Surec kapandiysa okuyucu once kuyruktaki tum satirlari, sonra None koyar.
+                continue
+            if satir is None:
+                raise RuntimeError(self._alt_surec_hata_mesaji())
+            son_etkinlik = time.monotonic()
             satir = satir.strip()
             if not satir or not satir.startswith("{"):
                 continue
@@ -343,7 +401,9 @@ class GercekZedACPIstemcisi:
                 continue
 
             if "method" in veri and "id" in veri:
+                # Kullanici izin karari verirken zaman asimi sayacini durdur.
                 self._istemci_istegini_isle(aktif_ajan, veri)
+                son_etkinlik = time.monotonic()
                 continue
 
             if veri.get("method") == "session/update":
@@ -477,6 +537,7 @@ class CokAjanliOrkestrator:
             calisma_dizini=arac_ayari.get("calisma_dizini", "."),
             izin_callback=self.izin_callback,
             olay_callback=self.olay_callback,
+            zaman_asimi_sn=self.ayarlar.get("zaman_asimi_sn"),
         )
 
         try:
