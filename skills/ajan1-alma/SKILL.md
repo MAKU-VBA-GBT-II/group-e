@@ -1,6 +1,6 @@
 ---
 name: ajan1-alma
-description: Antalya hal fiyatlarini toplar ve gecerli yerel yedek veriyi secer.
+description: Antalya hal fiyatlarini yalnizca canli kaynaktan toplar ve dogrular.
 ---
 
 # Ajan 1 - Veri Alma
@@ -19,8 +19,8 @@ https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat
 ## İşlem Adımları
 1. Kaynak kullanım koşullarını kontrol et.
 2. İzin doğrulanmışsa güncel fiyat listesini tarayıcı (`Playwright + Chromium`) ile temin et.
-3. Canlı erişim başarısızsa yerel PDF dosyalarını kontrol et.
-4. En güncel geçerli PDF dosyasını seç.
+3. Canlı erişim başarısızsa işlemi hata koduyla durdur; yerel PDF veya eski JSON yedeğini canlı veri gibi kullanma.
+4. Kaynaktan alınan PDF'nin tarihini doğrula.
 5. Üç günden eski veya ileri tarihli verileri reddet.
 6. Aşağıdaki Python betiğini çalıştır:
    ```bash
