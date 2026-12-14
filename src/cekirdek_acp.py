@@ -1,10 +1,8 @@
-﻿import json
+import json
 import os
 import shutil
 import subprocess
 import sys
-import threading
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,18 +13,43 @@ def zaman_damgasi() -> str:
 
 
 def ayarlari_yukle(yol: str = "config.json") -> dict:
-    with open(yol, "r", encoding="utf-8-sig") as f:
+    hedef = Path(yol)
+    if not hedef.exists() and Path("config.example.json").exists():
+        hedef = Path("config.example.json")
+    with open(hedef, "r", encoding="utf-8-sig") as f:
         return json.load(f)
 
 
-def komut_yolunu_coz(komut: str) -> str:
-    bulunan = shutil.which(komut)
+def izole_ortam_olustur(calisma_dizini: str | Path = ".") -> dict[str, str]:
+    """ACP alt surecine .venv/bin (veya .venv\\Scripts) PATH'i ve PYTHONUTF8=1 aktarir."""
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    kok = Path(calisma_dizini).resolve()
+    venv_bin = kok / ".venv" / ("Scripts" if os.name == "nt" else "bin")
+    if venv_bin.exists():
+        mevcut_path = env.get("PATH", "")
+        env["PATH"] = str(venv_bin) + os.pathsep + mevcut_path
+    return env
+
+
+def acp_komutunu_coz(arac_ayari: dict, env: dict[str, str] | None = None) -> tuple[str, list[str]]:
+    """Yerel ikili varsa onu, yoksa tanimli komutu (Windows .cmd/.exe dahil) shutil.which ile cozer."""
+    arama_path = (env or os.environ).get("PATH")
+    alternatifler = arac_ayari.get("alternatif_komutlar", [])
+    for alt in alternatifler:
+        bulunan_alt = shutil.which(alt, path=arama_path)
+        if bulunan_alt and alt != arac_ayari.get("komut"):
+            return bulunan_alt, []
+
+    komut = arac_ayari["komut"]
+    argumanlar = list(arac_ayari.get("argumanlar", []))
+    bulunan = shutil.which(komut, path=arama_path)
     if not bulunan:
         raise FileNotFoundError(
             f"Secilen Zed ACP araci sistem PATH icinde bulunamadi: '{komut}'. "
             f"Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
         )
-    return bulunan
+    return bulunan, argumanlar
 
 
 class GercekZedACPIstemcisi:
@@ -42,7 +65,8 @@ class GercekZedACPIstemcisi:
     ):
         self.arac_anahtari = arac_anahtari
         self.arac_ayari = arac_ayari
-        self.calisma_dizini = os.path.abspath(calisma_dizini)
+        self.calisma_dizini = str(Path(calisma_dizini).resolve())
+        self.alt_ortam = izole_ortam_olustur(self.calisma_dizini)
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
         self.istek_id = 0
@@ -70,8 +94,7 @@ class GercekZedACPIstemcisi:
         self._olay_yayinla("iz", kayit)
 
     def baslat(self):
-        cozulmus_komut = komut_yolunu_coz(self.arac_ayari["komut"])
-        argumanlar = self.arac_ayari.get("argumanlar", [])
+        cozulmus_komut, argumanlar = acp_komutunu_coz(self.arac_ayari, self.alt_ortam)
         self.proc = subprocess.Popen(
             [cozulmus_komut] + argumanlar,
             stdin=subprocess.PIPE,
@@ -82,14 +105,14 @@ class GercekZedACPIstemcisi:
             errors="replace",
             bufsize=1,
             cwd=self.calisma_dizini,
+            env=self.alt_ortam,
         )
         self.iz_ekle(
             "cekirdek",
             "acp_alt_surec_baslatildi",
-            f"{cozulmus_komut} {' '.join(argumanlar)}",
+            f"{Path(cozulmus_komut).name} {' '.join(argumanlar)}".strip(),
         )
 
-        # Initialize el sikismasi
         init_id = self._istek_gonder(
             "initialize",
             {
@@ -98,7 +121,7 @@ class GercekZedACPIstemcisi:
                     "fs": {"readTextFile": True, "writeTextFile": True},
                     "terminal": True,
                 },
-                "clientInfo": {"name": "retaile-group-e-cekirdek", "version": "2.0.0"},
+                "clientInfo": {"name": "retaile-group-e-cekirdek", "version": "3.0.0"},
             },
         )
         init_res, _ = self._yanit_bekle("cekirdek", init_id)
@@ -107,7 +130,6 @@ class GercekZedACPIstemcisi:
             self.acp_ajan_bilgisi = f"{agent_info.get('title', agent_info.get('name', self.arac_anahtari))} ({agent_info.get('version', '')})".strip()
         self.iz_ekle("cekirdek", "acp_initialize_tamam", f"Baglanilan Zed ACP: {self.acp_ajan_bilgisi}")
 
-        # Yeni ACP oturumu
         sess_id = self._istek_gonder(
             "session/new",
             {"cwd": self.calisma_dizini, "mcpServers": []},
@@ -180,7 +202,6 @@ class GercekZedACPIstemcisi:
         method = mesaj.get("method")
         params = mesaj.get("params", {})
 
-        # 1. ACP resmi izin istegi
         if method == "session/request_permission":
             tool_call = params.get("toolCall", {})
             baslik = tool_call.get("title") or tool_call.get("kind") or "Bilgisayar araci calistirma"
@@ -208,7 +229,6 @@ class GercekZedACPIstemcisi:
                 self._yanit_gonder(istek_id, {"outcome": {"outcome": "selected", "optionId": secilen}})
             return
 
-        # 2. Dosya okuma
         if method == "fs/read_text_file":
             yol = params.get("path", "")
             try:
@@ -220,7 +240,6 @@ class GercekZedACPIstemcisi:
                 self._gonder({"jsonrpc": "2.0", "id": istek_id, "error": {"code": -32000, "message": str(e)}})
             return
 
-        # 3. Dosya yazma (kullanici izniyle)
         if method == "fs/write_text_file":
             yol = params.get("path", "")
             if not self._izin_iste(aktif_ajan, "Dosya yazma (fs/write_text_file)", "file_write", yol):
@@ -236,7 +255,6 @@ class GercekZedACPIstemcisi:
                 self._gonder({"jsonrpc": "2.0", "id": istek_id, "error": {"code": -32000, "message": str(e)}})
             return
 
-        # 4. Terminal komutu calistirma (kullanici izniyle)
         if method == "terminal/create":
             komut = params.get("command", "")
             args = params.get("args", [])
@@ -254,6 +272,7 @@ class GercekZedACPIstemcisi:
                 encoding="utf-8",
                 errors="replace",
                 cwd=self.calisma_dizini,
+                env=self.alt_ortam,
             )
             self.terminaller[term_id] = {"proc": alt_proc, "cikti": ""}
             self.iz_ekle(aktif_ajan, "arac_terminal_create", f"Komut calistirildi: {tam_komut}")
@@ -301,7 +320,6 @@ class GercekZedACPIstemcisi:
             self._yanit_gonder(istek_id, {})
             return
 
-        # Diger bilinmeyen istekler icin bos basari
         if istek_id is not None:
             self._yanit_gonder(istek_id, {})
 
@@ -324,12 +342,10 @@ class GercekZedACPIstemcisi:
             except json.JSONDecodeError:
                 continue
 
-            # Sunucudan istemciye gelen istek (izin, dosya, terminal)
             if "method" in veri and "id" in veri:
                 self._istemci_istegini_isle(aktif_ajan, veri)
                 continue
 
-            # Bildirimler (session/update)
             if veri.get("method") == "session/update":
                 update = veri.get("params", {}).get("update", {})
                 session_update = update.get("sessionUpdate", "")
@@ -347,7 +363,6 @@ class GercekZedACPIstemcisi:
                     self.iz_ekle(aktif_ajan, f"acp_{session_update}", str(baslik))
                 continue
 
-            # Beklenen JSON-RPC yaniti
             if veri.get("id") == hedef_id:
                 if "error" in veri:
                     raise RuntimeError(f"ACP hatasi ({aktif_ajan}): {veri['error']}")
@@ -373,11 +388,28 @@ class GercekZedACPIstemcisi:
     def kapat(self):
         for bilgi in self.terminaller.values():
             p = bilgi.get("proc")
-            if p and p.poll() is None:
-                p.terminate()
-        if self.proc and self.proc.poll() is None:
-            self.proc.terminate()
-
+            if p:
+                if p.poll() is None:
+                    p.terminate()
+                    try:
+                        p.wait(timeout=2)
+                    except Exception:
+                        p.kill()
+                if p.stdout:
+                    p.stdout.close()
+        if self.proc:
+            for akis in (self.proc.stdin, self.proc.stdout, self.proc.stderr):
+                if akis:
+                    try:
+                        akis.close()
+                    except Exception:
+                        pass
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                try:
+                    self.proc.wait(timeout=3)
+                except Exception:
+                    self.proc.kill()
 
 class CokAjanliOrkestrator:
     """Kullanicidan tek is alir; Ajan 1 -> Ajan 2 -> Ajan 3 zincirini Zed ACP ile yurutur."""
@@ -390,7 +422,7 @@ class CokAjanliOrkestrator:
         olay_callback=None,
     ):
         self.ayarlar = ayarlar or ayarlari_yukle()
-        self.secilen_arac = secilen_arac or self.ayarlar.get("varsayilan_acp_araci", "gemini")
+        self.secilen_arac = secilen_arac or self.ayarlar.get("varsayilan_acp_araci", "claude")
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
         self.oturum_id = f"oturum-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
@@ -423,7 +455,7 @@ class CokAjanliOrkestrator:
         if p.exists():
             hedef = self.runs_klasoru / f"{etiket}_{p.name}"
             shutil.copy2(p, hedef)
-            return str(hedef).replace("\\", "/")
+            return hedef.as_posix()
         return None
 
     def kosuyu_yurut(self, kullanici_gorevi: str, red_senaryosu_testi: bool = False) -> dict:
@@ -451,11 +483,9 @@ class CokAjanliOrkestrator:
             self._durum_bildir("cekirdek", 0, f"Zed ACP ({arac_ayari['ad']}) baslatiliyor...")
             istemci.baslat()
 
-            # Eger red senaryosu testi secildiyse ilk turda Ajan 2'ye bayat veri verilerek gercek red zarfi uretilir
             simule_bayat_aktif = red_senaryosu_testi
 
             while True:
-                # --- AJAN 1 ---
                 if hedef_ajan == "ajan-1":
                     self._durum_bildir(
                         "ajan-1",
@@ -479,7 +509,6 @@ class CokAjanliOrkestrator:
                     if yedek1:
                         ara_dosyalar.append(yedek1)
 
-                    # Red senaryosu testi aktifse ilk turda bayat tarihli Ajan 1 ciktisi birakilir ki Ajan 2 gercek red zarfi uretsin
                     if simule_bayat_aktif:
                         ajan1_veri = self._json_oku("data/ajan1-hal-cikti.json")
                         if ajan1_veri.get("kayitlar"):
@@ -497,7 +526,6 @@ class CokAjanliOrkestrator:
 
                     hedef_ajan = "ajan-2"
 
-                # --- AJAN 2 ---
                 if hedef_ajan == "ajan-2":
                     self._durum_bildir(
                         "ajan-2",
@@ -518,7 +546,6 @@ class CokAjanliOrkestrator:
                     )
                     yanit2 = istemci.ajan_cagir("ajan-2", p2)
 
-                    # Ajan 1 ciktisinda bayat tarih varsa Ajan 2'nin urettigi standart red zarfini oku
                     ajan1_kontrol = self._json_oku("data/ajan1-hal-cikti.json")
                     bayat_var = any(
                         k.get("veri_tarihi", "") < "2026-12-06"
@@ -553,7 +580,6 @@ class CokAjanliOrkestrator:
                         ara_dosyalar.append(yedek2)
                     hedef_ajan = "ajan-3"
 
-                # --- AJAN 3 ---
                 if hedef_ajan == "ajan-3":
                     self._durum_bildir(
                         "ajan-3",
