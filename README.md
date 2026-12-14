@@ -1,34 +1,51 @@
-# RetailE — Grup E
+﻿# RetailE – Grup E
 
-VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
+VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **çok ajanlı perakende veri şirketi simülasyonu** çalışma deposudur.
 
-## Şirket
+## Şirket Senaryosu ve Ekip
 
-| Alan | Değer |
-|---|---|
-| Şirket adı | RetailE |
-| Sektör | Perakende |
-| Teknoloji kararı | Python · Pandas · Faker · Matplotlib · Seaborn · Streamlit · FastAPI · Pydantic |
+RetailE; canlı perakende fiyat/kampanya akışı üreten, marj ve segment analizi çıkaran ve kalite denetimiyle hatalı çıktıları revizyona gönderen 3 ajanlı bir veri şirketini simüle eder.
 
-> Teknoloji serbesttir; karar Hafta 1'de şirketçe verilip buraya yazılır.
+| Ekip Üyesi | GitHub | Proje ve Ajan Sorumluluğu |
+|---|---|---|
+| Emin Umut KILIÇ | `@Umutklcc` | Proje Lideri (PM) & Çekirdek ACP Orkestrasyonu (`src/cekirdek_acp.py`, `baslat.py`) |
+| Yaşar COŞKUN | `@yasar07488` | Ajan 1 – Canlı Veri Üretimi ve Pazar Eşleştirme (`src/ajan1_canli.py`) |
+| Burak Talha DEMİR | `@buraktalhademir` | Ajan 2 – Kampanya/Marj Analizi ve Web Arayüzü (`src/ajan2_analiz.py`, `src/arayuz_web.py`) |
+| Sena ÇİFTÇİ | `@senacifci5-prog` | Ajan 3 – Otomatik Kalite Denetimi ve Revizyon Döngüsü (`src/ajan3_denetim.py`) |
 
-## Üyeler
+## Ön Koşullar
 
-Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer üç üye PM'nin işe alımıyla başlangıç rollerine yerleştirilir. Roller Görev 1–3 boyunca dönem planı §1.3'e göre döner:
+* **Python 3.10+**
+* **Node.js** (`npx` tabanlı ACP araçları için)
+* Yerel oturumu açık en az 1 Zed ACP aracı (`vibe-acp`, `claude-agent-acp`, `codex-acp` veya `opencode`)
 
-- Emin Umut KILIÇ — PM (Umutklcc)
-- Yaşar COŞKUN — BE (yasar07488)
-- Burak Talha DEMİR — FE (buraktalhademir)
-- Sena ÇİFTÇİ  — DQ (senacifci5-prog)
+## İndirip Doğrudan Çalıştırma (Windows · macOS · Linux)
 
-## Klasör Yapısı
+Depoyu klonladıktan veya `final` Release ZIP'ini indirdikten sonra tek komutla izole `.venv` sanal ortamını kurar, bağımlılıkları ve Playwright Chromium tarayıcısını yükler ve web arayüzünü açar:
 
-| Yol | Amaç |
-|---|---|
-| `src/` | Kod: simülasyon, analiz ve görselleştirme betikleri |
-| `data/` | Üretilen veri dosyaları (`.csv`, `.json`) |
-| `visuals/` | Dışa aktarılmış grafikler (`.png`) |
-| `docs/` | `veri-sozlugu.md`, `requirements.md`, `user-manual.md` |
-| `tests/` | `test-cases.md`, `test-log.md` |
-| `reports/` | Haftalık sprint raporları (`report-wXX.md`) |
-| `exchange/` | Görev 3 veri değişimi (`output.csv`) |
+    git clone https://github.com/MAKU-VBA-GBT-II/group-e.git
+    cd group-e
+    python baslat.py
+
+*(macOS/Linux sistemlerde `python3 baslat.py` kullanılabilir. Yalnızca kurulum doğrulaması için `python baslat.py --sadece-kur` çalıştırılır.)*
+
+## Çok Ajanlı Zed ACP Mimarisi ve Araçlar
+
+1. **Ajan 1 (`src/ajan1_canli.py`):** Canlı perakende verisi üretimi ve rakip fiyat/bant eşleştirme.
+2. **Ajan 2 (`src/ajan2_analiz.py`):** Kampanya etkisi, kârlılık ve segment bazlı analitik raporlama.
+3. **Ajan 3 (`src/ajan3_denetim.py`):** Otomatik kalite denetimi (DQ); tutarsızlık tespitinde geri bildirimle revizyon döngüsü başlatır.
+
+Anahtarsız ve 3 resmî demo aracını hazır içeren şablon dosya **`config.example.json`** içinde tanımlıdır:
+
+| Anahtar | Demo Aracı | Resmî Zed ACP Komutu |
+|---|---|---|
+| `vibe` | Mistral Vibe | `vibe-acp` |
+| `claude` | Claude Code | `npx -y @agentclientprotocol/claude-agent-acp` |
+| `codex` | Codex (ChatGPT) | `npx -y @agentclientprotocol/codex-acp` |
+
+## Örnek Uçtan Uca Koşu Özeti (`runs/`)
+
+    [1/3] Ajan 1 (ajan1_canli)  -> 120 perakende satiri ve rakip fiyat bandi uretildi (OK)
+    [2/3] Ajan 2 (ajan2_analiz) -> Kampanya ve marj ozeti + grafik ciktilari olusturuldu (OK)
+    [3/3] Ajan 3 (ajan3_denetim)-> Veri tutarlilik ve format denetimi gecti -> ONAYLANDI
+    Kayit: runs/oturum-20261209-114408-5e1e/oturum_kaydi.json
