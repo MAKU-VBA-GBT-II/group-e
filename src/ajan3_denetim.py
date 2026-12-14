@@ -1,4 +1,4 @@
-﻿"""Ajan 3 — Denetim, çapraz doğrulama ve final rapor üretimi.
+"""Ajan 3 — Denetim, çapraz doğrulama ve final rapor üretimi.
 
 Girdi:
 - data/ajan2-analiz-cikti.json       (Ajan 2 analiz zarfı)

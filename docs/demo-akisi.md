@@ -1,4 +1,4 @@
-﻿# RetailE (Grup E) – Canlı Demo ve Ortak Anlatıcı Rehberi
+# RetailE (Grup E) – Canlı Demo ve Ortak Anlatıcı Rehberi
 
 Öğretim elemanının bilgisayarında rastgele anlatıcı seçimiyle yapılacak canlı demo için 4 üyenin ortak uçtan uca akış özetidir.
 
