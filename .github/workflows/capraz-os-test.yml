@@ -1,0 +1,36 @@
+name: Capraz-OS Kurulum ve ACP Uctan Uca Testi
+
+on:
+  push:
+    branches: [ main, "feat/**", "fix/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  capraz-os-dogrulama:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Tek komutla izole kurulum (--sadece-kur)
+        run: python baslat.py --sadece-kur
+
+      - name: Birim testleri ve 3-OS ACP zincir dogrulamasi
+        shell: bash
+        run: |
+          if [ -f ".venv/Scripts/python.exe" ]; then
+            .venv/Scripts/python.exe -m unittest discover -s tests -v
+          else
+            .venv/bin/python -m unittest discover -s tests -v
+          fi

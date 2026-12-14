@@ -1,14 +1,9 @@
-# macOS
-.DS_Store
-
-# Python
+.venv/
+venv/
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
-
-# R
-.Rhistory
-.RData
-
-# Geçici çıktılar
-*.tmp
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.DS_Store
+Thumbs.db

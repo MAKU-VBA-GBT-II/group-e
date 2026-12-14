@@ -1,31 +1,35 @@
-﻿{
+{
   "proje": "MAKU-VBA-GBT-II/group-e",
   "sirket": "RetailE",
   "rol": "Cekirdek ve Arayuz",
-  "varsayilan_acp_araci": "opencode",
+  "varsayilan_acp_araci": "claude",
   "acp_araclari": {
-    "gemini": {
-      "ad": "Gemini CLI (Zed ACP)",
-      "komut": "gemini",
-      "argumanlar": ["--experimental-acp"],
-      "calisma_dizini": "."
-    },
     "vibe": {
       "ad": "Mistral Vibe (Zed ACP)",
-      "komut": "vibe",
-      "argumanlar": ["--acp"],
+      "komut": "vibe-acp",
+      "alternatif_komutlar": ["vibe-acp"],
+      "argumanlar": [],
+      "calisma_dizini": "."
+    },
+    "claude": {
+      "ad": "Claude Code (Zed ACP)",
+      "komut": "npx",
+      "alternatif_komutlar": ["claude-agent-acp"],
+      "argumanlar": ["-y", "@agentclientprotocol/claude-agent-acp"],
+      "calisma_dizini": "."
+    },
+    "codex": {
+      "ad": "Codex / ChatGPT (Zed ACP)",
+      "komut": "npx",
+      "alternatif_komutlar": ["codex-acp"],
+      "argumanlar": ["-y", "@agentclientprotocol/codex-acp"],
       "calisma_dizini": "."
     },
     "opencode": {
       "ad": "OpenCode (Zed ACP)",
       "komut": "opencode",
+      "alternatif_komutlar": ["opencode"],
       "argumanlar": ["acp"],
-      "calisma_dizini": "."
-    },
-    "claude": {
-      "ad": "Claude Code (Zed ACP)",
-      "komut": "claude",
-      "argumanlar": ["--acp"],
       "calisma_dizini": "."
     }
   },
@@ -44,4 +48,3 @@
   },
   "zaman_asimi_sn": 180
 }
-
