@@ -1,4 +1,4 @@
-﻿"""Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
+"""Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
 
 Girdi:
 - data/ajan1-hal-cikti.json          (Ajan 1 canlı piyasa verisi)

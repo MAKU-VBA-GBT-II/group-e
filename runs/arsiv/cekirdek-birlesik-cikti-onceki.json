@@ -1,4 +1,4 @@
-﻿{
+{
   "oturum_id": "oturum-20261209-114408-5e1e",
   "acp_session_id": "ses_da561adc9ffeBu4sL6vegDvcQ6",
   "baslangic_zamani": "2026-12-09T11:44:08Z",
@@ -20,7 +20,7 @@
       "ajan": "cekirdek",
       "acp_araci": "OpenCode (Zed ACP)",
       "asama": "acp_alt_surec_baslatildi",
-      "detay": "C:\\Users\\UmutUtku\\AppData\\Roaming\\npm\\opencode.CMD acp"
+      "detay": ". acp"
     },
     {
       "zaman_damgasi": "2026-12-09T11:44:12Z",

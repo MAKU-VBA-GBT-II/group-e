@@ -1,8 +1,8 @@
-﻿# RetailE – Yapay Zekâ Ajan Skill Envanteri (AGENTS.md)
+# RetailE – Yapay Zekâ Ajan Skill Envanteri (AGENTS.md)
 
 Bu dosya, İnşa Haftası 1 kapsamında projede yer alan tüm rollerin Zed ACP uyumlu yapay zekâ ajanları ile icra edeceği skill'lerin merkezi envanteridir.
 
-## 1. İnşa Haftası 1 – Rol ve Skill Envanteri
+## 1. Rol ve Skill Envanteri
 
 | Rol | Sorumlu | GitHub | ACP Aracı | Skill Yolları | Durum |
 | :--- | :--- | :--- | :--- | :--- | :---: |
@@ -23,11 +23,11 @@ Bu dosya, İnşa Haftası 1 kapsamında projede yer alan tüm rollerin Zed ACP u
 - **Doğrulama:** `python src/ajan1_dogrulama.py`
 - **Çıktı:** `data/ajan1-hal-cikti.json`
 - **Kurallar ve Doğrulanan Kriterler:**
-  - Canlı veri toplama (Playwright + Chromium + pdfplumber) ve `02.12.2026` tarihli 4 ürün kaydı (`Elma`, `Biber`, `Domates`, `Salatalık`) doğrulandı.
+  - Canlı veri toplama (Playwright + Chromium + pdfplumber) ve `14.12.2026` tarihli 4 ürün kaydı (`Elma`, `Biber`, `Domates`, `Salatalık`) doğrulandı.
   - Üç günden eski veya ileri tarihli veriler otomatik reddedilir.
   - Tüm kayıtlarda `TL/kg` ölçü birimi, kaynak adresi ve ISO-8601 UTC üretim zamanı korunur.
-  - Hata durumunda geçerli yerel PDF yedek mekanizması devreye girer.
-  - Mistral Vibe 3.2.0 (`vibe --acp`) üzerinden ACP oturum ve görev akışı doğrulandı; repoda hiçbir API anahtarı veya `.env` dosyası yer almaz.
+  - Canlı kaynak erişilemezse işlem hata koduyla sonlanır; yerel PDF veya eski JSON çıktısı canlı veri yerine kullanılmaz.
+  - Mistral Vibe 3.2.3 (`vibe-acp`) üzerinden ACP oturum ve görev akışı doğrulandı; repoda hiçbir API anahtarı veya `.env` dosyası yer almaz.
 
 ### Ajan 2 – Hesaplama ve Karar Motoru (Tamamlandı)
 - **Skill Dosyaları:**
@@ -56,9 +56,10 @@ Bu dosya, İnşa Haftası 1 kapsamında projede yer alan tüm rollerin Zed ACP u
   - Hatalı raf fiyatı formülü içeren test senaryosu `AUD_FORMULA_MISMATCH` koduyla reddedildi (`data/ajan3-red-cikti.json`).
   - Ajan 1 → Ajan 2 bayat veri red kanıtı (`VAL_STALE_DATA`) ve gizli anahtar/API hijyeni doğrulandı.
 
-### Çekirdek / PM – Uçtan Uca Sözleşme Doğrulaması (Tamamlandı)
+### Çekirdek / PM – Uçtan Uca Sözleşme ve ACP Doğrulaması (Tamamlandı)
 - **Doğrulama Komutu:** `python -m unittest discover -s tests -v`
-- **Test Dosyası:** `tests/test_mesaj_bicimi.py`
+- **Test Dosyaları:** `tests/test_mesaj_bicimi.py`, `tests/test_cekirdek_acp.py`, `tests/test_capraz_os.py`
+- **ACP Kaydı:** `runs/oturum-20261214-145802-fe77/oturum_kaydi.json` (Mistral Vibe 3.2.3, üç ajanlı oturum)
 
 ## 3. Arşiv: Önceki Aşamalar (G1 / G2)
 

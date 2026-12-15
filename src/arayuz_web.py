@@ -1,4 +1,4 @@
-﻿import json
+import json
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

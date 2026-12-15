@@ -62,7 +62,7 @@
       "ajan": "ajan-1",
       "acp_araci": "Mistral Vibe (3.2.3)",
       "asama": "acp_tool_call",
-      "detay": "bash: cd /c/Users/kemal/group-e && python src/ajan1_canli.py"
+      "detay": "bash: cd /c. && python src/ajan1_canli.py"
     },
     {
       "zaman_damgasi": "2026-12-14T14:58:19Z",
@@ -76,7 +76,7 @@
       "ajan": "ajan-1",
       "acp_araci": "Mistral Vibe (3.2.3)",
       "asama": "acp_tool_call",
-      "detay": "bash: cd /c/Users/kemal/group-e && python src/ajan1_dogrulama.py && ls -la data/ajan1-hal-cikti.json"
+      "detay": "bash: cd /c. && python src/ajan1_dogrulama.py && ls -la data/ajan1-hal-cikti.json"
     },
     {
       "zaman_damgasi": "2026-12-14T14:58:20Z",
@@ -132,7 +132,7 @@
       "ajan": "ajan-2",
       "acp_araci": "Mistral Vibe (3.2.3)",
       "asama": "acp_tool_call",
-      "detay": "bash: cd /c/Users/kemal/group-e && python src/ajan2_analiz.py"
+      "detay": "bash: cd /c. && python src/ajan2_analiz.py"
     },
     {
       "zaman_damgasi": "2026-12-14T14:58:51Z",
@@ -183,7 +183,7 @@
       "ajan": "ajan-3",
       "acp_araci": "Mistral Vibe (3.2.3)",
       "asama": "acp_tool_call",
-      "detay": "bash: cd /c/Users/kemal/group-e && python src/ajan3_denetim.py"
+      "detay": "bash: cd /c. && python src/ajan3_denetim.py"
     },
     {
       "zaman_damgasi": "2026-12-14T14:59:01Z",
