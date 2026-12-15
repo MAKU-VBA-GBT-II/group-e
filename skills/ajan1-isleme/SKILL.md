@@ -40,8 +40,8 @@ python src/ajan1_canli.py
 
 ## Hata Yonetimi
 
-PDF okunamazsa gecerli yerel yedek denenir.
-Gecerli veri bulunamazsa islem durdurulur.
+Canli kaynaktan indirilen PDF okunamazsa islem hata koduyla durdurulur.
+Yerel PDF veya onceki JSON ciktisi canli veri yerine kullanilmaz.
 
 ## Cikti
 
