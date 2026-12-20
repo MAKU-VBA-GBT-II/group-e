@@ -1,4 +1,6 @@
+import hmac
 import json
+import secrets
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -6,6 +8,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from cekirdek_acp import CokAjanliOrkestrator, ayarlari_yukle
+
+CSRF_TOKEN = secrets.token_urlsafe(32)
 
 HTML_SAYFA = """<!DOCTYPE html>
 <html lang="tr">
@@ -145,6 +149,7 @@ HTML_SAYFA = """<!DOCTYPE html>
 </div>
 
 <script>
+const CSRF_TOKEN = "__CSRF_TOKEN__";
 let sonIzSayisi = 0;
 let aktifIzinId = null;
 
@@ -176,7 +181,7 @@ async function baslat() {
 
   await fetch('/api/start', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN},
     body: JSON.stringify({gorev, arac, red_test: redTest})
   });
 }
@@ -185,7 +190,7 @@ async function izinYanitla(onay) {
   if (!aktifIzinId) return;
   await fetch('/api/permission', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': CSRF_TOKEN},
     body: JSON.stringify({id: aktifIzinId, onay})
   });
   aktifIzinId = null;
@@ -245,7 +250,11 @@ async function durumGuncelle() {
       for (let i = sonIzSayisi; i < st.izler.length; i++) {
         const z = st.izler[i];
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${z.zaman_damgasi}</td><td>${z.ajan}</td><td>${z.acp_araci}</td><td>${z.asama}</td><td>${z.detay}</td>`;
+        for (const deger of [z.zaman_damgasi, z.ajan, z.acp_araci, z.asama, z.detay]) {
+          const td = document.createElement('td');
+          td.textContent = deger == null ? '' : String(deger);
+          tr.appendChild(td);
+        }
         tbody.appendChild(tr);
       }
       sonIzSayisi = st.izler.length;
@@ -272,10 +281,12 @@ setInterval(durumGuncelle, 700);
 
 
 class DurumYoneticisi:
-    def __init__(self):
+    def __init__(self, izin_zaman_asimi_sn=300):
         self.lock = threading.Lock()
         self.izin_event = threading.Event()
-        self.izin_karari = True
+        self.izin_zaman_asimi_sn = izin_zaman_asimi_sn
+        # Fail-closed: kullanici yanit vermezse izin reddedilmis sayilir.
+        self.izin_karari = False
         self.state = {
             "calisiyor": False,
             "durum": "hazir",
@@ -293,10 +304,14 @@ class DurumYoneticisi:
     def izin_iste(self, istek: dict) -> bool:
         with self.lock:
             self.state["bekleyen_izin"] = istek
+            # Her yeni istek icin önceki onaydan bagimsiz olarak red varsayilaniyla basla.
+            self.izin_karari = False
             self.izin_event.clear()
-        self.izin_event.wait(timeout=300)
+        tamamlandi = self.izin_event.wait(timeout=self.izin_zaman_asimi_sn)
         with self.lock:
             self.state["bekleyen_izin"] = None
+            if not tamamlandi:
+                self.izin_karari = False
             return self.izin_karari
 
     def izin_cevapla(self, onay: bool):
@@ -360,10 +375,23 @@ class ArayuzHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(govde)
 
+    def _host_gecerli_mi(self) -> bool:
+        """DNS rebinding'i engellemek icin yalniz yerel Host basliklarina izin verir."""
+        host = (self.headers.get("Host") or "").strip().lower()
+        port = self.server.server_address[1]
+        return host in {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    def _csrf_gecerli_mi(self) -> bool:
+        gelen = self.headers.get("X-CSRF-Token") or ""
+        return hmac.compare_digest(gelen, CSRF_TOKEN)
+
     def do_GET(self):
+        if not self._host_gecerli_mi():
+            self._json_gonder({"ok": False, "hata": "Gecersiz Host basligi."}, 403)
+            return
         yol = urlparse(self.path).path
         if yol == "/":
-            govde = HTML_SAYFA.encode("utf-8")
+            govde = HTML_SAYFA.replace("__CSRF_TOKEN__", CSRF_TOKEN).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(govde)))
@@ -378,18 +406,40 @@ class ArayuzHandler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if not self._host_gecerli_mi():
+            self._json_gonder({"ok": False, "hata": "Gecersiz Host basligi."}, 403)
+            return
+        if not self._csrf_gecerli_mi():
+            self._json_gonder({"ok": False, "hata": "Gecersiz CSRF token."}, 403)
+            return
+
         yol = urlparse(self.path).path
-        uzunluk = int(self.headers.get("Content-Length", 0))
-        veri = json.loads(self.rfile.read(uzunluk).decode("utf-8")) if uzunluk else {}
+        try:
+            uzunluk = int(self.headers.get("Content-Length", 0))
+            ham = self.rfile.read(uzunluk) if uzunluk > 0 else b""
+            veri = json.loads(ham.decode("utf-8")) if ham else {}
+        except (ValueError, UnicodeDecodeError):
+            self._json_gonder({"ok": False, "hata": "Gecersiz JSON govdesi."}, 400)
+            return
+        if not isinstance(veri, dict):
+            self._json_gonder({"ok": False, "hata": "JSON govdesi nesne olmalidir."}, 400)
+            return
+
         if yol == "/api/start":
-            YONETICI.baslat(
-                veri.get("gorev", ""),
-                veri.get("arac", "gemini"),
-                bool(veri.get("red_test", False)),
-            )
+            ayarlar = ayarlari_yukle()
+            arac = str(veri.get("arac") or ayarlar.get("varsayilan_acp_araci") or "vibe")
+            if arac not in ayarlar.get("acp_araclari", {}):
+                self._json_gonder({"ok": False, "hata": f"Tanimsiz ACP araci: {arac}"}, 400)
+                return
+            gorev = str(veri.get("gorev", "")).strip()
+            if not gorev:
+                self._json_gonder({"ok": False, "hata": "Gorev bos olamaz."}, 400)
+                return
+            YONETICI.baslat(gorev, arac, bool(veri.get("red_test", False)))
             self._json_gonder({"ok": True})
         elif yol == "/api/permission":
-            YONETICI.izin_cevapla(bool(veri.get("onay", True)))
+            # Eksik veya gecersiz 'onay' alani fail-closed olarak red sayilir.
+            YONETICI.izin_cevapla(bool(veri.get("onay", False)))
             self._json_gonder({"ok": True})
         else:
             self.send_error(404)

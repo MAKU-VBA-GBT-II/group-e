@@ -47,6 +47,11 @@ SIRKET_ZORUNLU_SUTUNLAR = [
 REFERANS_TARIH = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 ARAC_ADI = "Python 3.12 + OpenCode (ACP uyumlu)"
 
+# Gercek perakende marji hesabi icin varsayilan parametreler.
+VARSAYILAN_FIRE_LOJISTIK_ORANI = 0.15
+VARSAYILAN_YUKSEK_MARJ_ESIGI = 25.0
+VARSAYILAN_ORTA_MARJ_ESIGI = 10.0
+
 
 def simdi_utc():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -274,7 +279,102 @@ def _red_yaz(red):
         json.dump(red, f, ensure_ascii=False, indent=2)
 
 
-def calistir():
+def gercek_kar_marji_hesapla(
+    hal_ortalama_maliyet,
+    perakende_medyan,
+    fire_lojistik_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI,
+):
+    """Gercek perakende medyan fiyatina gore net kar marjini hesaplar.
+
+    Formul (Issue #62):
+      gercek_birim_maliyet = hal_ort * (1 + fire_lojistik_orani)
+      gercek_kar_tl        = perakende_medyan - gercek_birim_maliyet
+      gercek_net_marj      = (gercek_kar_tl / perakende_medyan) * 100
+    """
+    hal_ortalama_maliyet = float(hal_ortalama_maliyet)
+    perakende_medyan = float(perakende_medyan)
+    fire_lojistik_orani = float(fire_lojistik_orani)
+    if perakende_medyan <= 0:
+        raise ValueError("perakende_medyan pozitif olmalidir.")
+    if fire_lojistik_orani < 0:
+        raise ValueError("fire_lojistik_orani negatif olamaz.")
+
+    gercek_birim_maliyet = round(hal_ortalama_maliyet * (1.0 + fire_lojistik_orani), 2)
+    gercek_kar_tl = round(perakende_medyan - gercek_birim_maliyet, 2)
+    gercek_net_marj_yuzde = round((gercek_kar_tl / perakende_medyan) * 100.0, 1)
+    return {
+        "gercek_birim_maliyet": gercek_birim_maliyet,
+        "gercek_kar_tl": gercek_kar_tl,
+        "gercek_net_marj_yuzde": gercek_net_marj_yuzde,
+    }
+
+
+def kar_marji_siniflandir(
+    gercek_net_marj_yuzde,
+    yuksek_esik=VARSAYILAN_YUKSEK_MARJ_ESIGI,
+    orta_esik=VARSAYILAN_ORTA_MARJ_ESIGI,
+):
+    """Net kar marjini Issue #62'deki uc firsat sinifina ayirir."""
+    yuksek_esik = float(yuksek_esik)
+    orta_esik = float(orta_esik)
+    if yuksek_esik < orta_esik:
+        raise ValueError("yuksek_esik, orta_esik degerinden kucuk olamaz.")
+    marj = float(gercek_net_marj_yuzde)
+    if marj >= yuksek_esik:
+        return "Yüksek Kâr Fırsatı"
+    if marj >= orta_esik:
+        return "Orta Marj"
+    return "Düşük / Negatif Marj (Riskli)"
+
+
+def gercek_marj_alanlari_olustur(
+    kayit,
+    hal_ortalama_maliyet,
+    fire_lojistik_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI,
+    yuksek_esik=VARSAYILAN_YUKSEK_MARJ_ESIGI,
+    orta_esik=VARSAYILAN_ORTA_MARJ_ESIGI,
+):
+    """Ajan 1 kaydinda perakende_medyan varsa gercek marj alanlarini dondurur.
+
+    Perakende verisi yoksa None dondurur; mevcut Ajan 2/Ajan 3 sozlesmesi
+    degismeden korunur (geriye donuk uyumlu ek alanlar).
+    """
+    ham_medyan = kayit.get("perakende_medyan")
+    if _bos_mu(ham_medyan):
+        return None
+    try:
+        perakende_medyan = float(ham_medyan)
+    except (TypeError, ValueError):
+        return None
+    if perakende_medyan <= 0:
+        return None
+
+    hesap = gercek_kar_marji_hesapla(
+        hal_ortalama_maliyet,
+        perakende_medyan,
+        fire_lojistik_orani,
+    )
+    alanlar = {
+        "perakende_medyan": round(perakende_medyan, 2),
+        "gercek_birim_maliyet": hesap["gercek_birim_maliyet"],
+        "gercek_kar_tl": hesap["gercek_kar_tl"],
+        "gercek_net_marj_yuzde": hesap["gercek_net_marj_yuzde"],
+        "kar_marji_sinifi": kar_marji_siniflandir(
+            hesap["gercek_net_marj_yuzde"], yuksek_esik, orta_esik
+        ),
+    }
+    for alan in ("perakende_min_fiyat", "perakende_max_fiyat"):
+        ham = kayit.get(alan)
+        if _bos_mu(ham):
+            continue
+        try:
+            alanlar[alan] = round(float(ham), 2)
+        except (TypeError, ValueError):
+            pass
+    return alanlar
+
+
+def calistir(fire_lojistik_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI):
     if not HAL_VERI_YOLU.exists():
         raise FileNotFoundError("data/ajan1-hal-cikti.json dosyasi bulunamadi.")
 
@@ -301,12 +401,16 @@ def calistir():
     uretim_zamani = simdi_utc()
     sirket_ozet = sirket_gida_ozeti_getir(uretim_zamani)
     urun_analizleri = []
+    firsat_kayitlari = []
 
     for kayit in hal_veri["kayitlar"]:
         min_f = float(kayit["piyasa_min_fiyat"])
         max_f = float(kayit["piyasa_max_fiyat"])
         ort_maliyet = round((min_f + max_f) / 2, 2)
-        fire_lojistik_maliyet = round(ort_maliyet * 1.15, 2)
+        fire_lojistik_maliyet = round(ort_maliyet * (1.0 + fire_lojistik_orani), 2)
+        # Geriye donuk uyumluluk: Ajan 3 eski sozlesmeyi dogruladigi surece
+        # sabit %25'lik raf carpani korunur. Gercek retail marji alanlari
+        # asagida ek alan olarak uretilir; eski alanlar kaldirilmaz.
         onerilen_raf = round(fire_lojistik_maliyet * 1.25, 2)
         kar_marji = round(((onerilen_raf - ort_maliyet) / onerilen_raf) * 100, 1)
 
@@ -317,26 +421,37 @@ def calistir():
 
         kaynak_bilgisi = f"{kayit.get('kaynak', 'data/ajan1-hal-cikti.json')} + data/perakende-satislari-g2.csv"
 
-        urun_analizleri.append(
-            {
-                "urun": kayit["urun"],
-                "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
-                "birim": kayit["birim"],
-                "veri_tarihi": kayit["veri_tarihi"],
-                "kaynak": kaynak_bilgisi,
-                "uretim_zamani": uretim_zamani,
-                "hal_min_fiyat": min_f,
-                "hal_max_fiyat": max_f,
-                "hal_ortalama_maliyet": ort_maliyet,
-                "fire_lojistik_dahil_maliyet": fire_lojistik_maliyet,
-                "onerilen_raf_fiyati": onerilen_raf,
-                "tahmini_brut_kar_marji_yuzde": kar_marji,
-                "antalya_gida_ort_fiyat_karsilastirma": round(
-                    onerilen_raf - sirket_ozet["antalya_magaza_gida_ort_fiyat"], 2
-                ),
-                "tedarik_karari": karar,
-            }
+        urun_kaydi = {
+            "urun": kayit["urun"],
+            "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+            "birim": kayit["birim"],
+            "veri_tarihi": kayit["veri_tarihi"],
+            "kaynak": kaynak_bilgisi,
+            "uretim_zamani": uretim_zamani,
+            "hal_min_fiyat": min_f,
+            "hal_max_fiyat": max_f,
+            "hal_ortalama_maliyet": ort_maliyet,
+            "fire_lojistik_dahil_maliyet": fire_lojistik_maliyet,
+            "onerilen_raf_fiyati": onerilen_raf,
+            "tahmini_brut_kar_marji_yuzde": kar_marji,
+            "antalya_gida_ort_fiyat_karsilastirma": round(
+                onerilen_raf - sirket_ozet["antalya_magaza_gida_ort_fiyat"], 2
+            ),
+            "tedarik_karari": karar,
+        }
+        gercek_alanlar = gercek_marj_alanlari_olustur(
+            kayit, ort_maliyet, fire_lojistik_orani
         )
+        if gercek_alanlar:
+            urun_kaydi.update(gercek_alanlar)
+            firsat_kayitlari.append(
+                (
+                    gercek_alanlar["gercek_net_marj_yuzde"],
+                    kayit["urun"],
+                    gercek_alanlar["kar_marji_sinifi"],
+                )
+            )
+        urun_analizleri.append(urun_kaydi)
 
     yuksek_oncelikli_sayisi = sum(
         1 for u in urun_analizleri if u["tedarik_karari"].startswith("Yüksek Öncelikli")
@@ -372,6 +487,31 @@ def calistir():
         },
         "urun_bazli_analizler": urun_analizleri,
     }
+
+    # Gercek perakende verisi bulunan urunler icin firsat siralamasi (Issue #62).
+    if firsat_kayitlari:
+        sirali = sorted(firsat_kayitlari, key=lambda x: (-x[0], x[1]))
+        sonuc["firsat_siralamasi"] = [
+            {
+                "sira": i,
+                "urun": urun,
+                "gercek_net_marj_yuzde": marj,
+                "kar_marji_sinifi": sinif,
+            }
+            for i, (marj, urun, sinif) in enumerate(sirali, start=1)
+        ]
+        sinif_sayilari = {}
+        for _, _, sinif in firsat_kayitlari:
+            sinif_sayilari[sinif] = sinif_sayilari.get(sinif, 0) + 1
+        sonuc["ozet_metrikler"].update(
+            {
+                "gercek_marj_hesaplanan_urun_sayisi": len(firsat_kayitlari),
+                "ortalama_gercek_net_marj_yuzde": round(
+                    sum(x[0] for x in firsat_kayitlari) / len(firsat_kayitlari), 1
+                ),
+                "kar_marji_siniflandirmasi": sinif_sayilari,
+            }
+        )
 
     with open(ANALIZ_CIKTI_YOLU, mode="w", encoding="utf-8") as f:
         json.dump(sonuc, f, ensure_ascii=False, indent=2)
