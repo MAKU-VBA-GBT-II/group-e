@@ -7,3 +7,5 @@ __pycache__/
 .env.*
 .DS_Store
 Thumbs.db
+runs/_yuklenen_csv/
+runs/_aktif_parametreler.json

@@ -16,7 +16,10 @@ Girdi:
 
 import csv
 import json
+import math
+import re
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +32,83 @@ FINAL_JSON_YOLU = ROOT_DIR / "data" / "ajan3-final-cikti.json"
 REPORTS_DIR = ROOT_DIR / "reports"
 FINAL_MD_YOLU = REPORTS_DIR / "final-yonetici-raporu.md"
 AJAN3_RED_YOLU = ROOT_DIR / "data" / "ajan3-red-cikti.json"
+AKTIF_PARAM_YOLU = ROOT_DIR / "runs" / "_aktif_parametreler.json"
+
+
+_TR_CEVIR = str.maketrans({
+    "ı": "i", "İ": "i", "I": "i",
+    "ş": "s", "Ş": "s",
+    "ğ": "g", "Ğ": "g",
+    "ü": "u", "Ü": "u",
+    "ö": "o", "Ö": "o",
+    "ç": "c", "Ç": "c",
+})
+
+
+def _turkce_norm(metin):
+    temiz = unicodedata.normalize("NFC", re.sub(r"\s+", " ", str(metin or "").strip()))
+    return temiz.translate(_TR_CEVIR).casefold().replace("\u0307", "")
+
+
+def _csv_ayrac_belirle(ilk_satir):
+    if "\t" in ilk_satir and ilk_satir.count("\t") >= max(ilk_satir.count(","), ilk_satir.count(";")):
+        return "\t"
+    if ";" in ilk_satir and ilk_satir.count(";") >= ilk_satir.count(","):
+        return ";"
+    return ","
+
+
+def _filtre_tokenleri(urun_filtresi):
+    return [p.strip() for p in re.split(r"[,;]+", str(urun_filtresi or "").strip()) if p.strip()]
+
+
+def aktif_parametreleri_yukle():
+    """Web arayuzunden yazilan gecici parametre dosyasini guvenli sekilde okur."""
+    if not AKTIF_PARAM_YOLU.exists():
+        return None
+    try:
+        veri = json.loads(AKTIF_PARAM_YOLU.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Gecersiz aktif parametre dosyasi: {exc}") from exc
+    if not isinstance(veri, dict):
+        raise ValueError("Aktif parametre dosyasi JSON nesnesi olmalidir.")
+
+    ham_fire = veri.get("fire_lojistik_orani", 0.15)
+    if isinstance(ham_fire, bool):
+        raise ValueError("fire_lojistik_orani sayisal olmalidir.")
+    fire_orani = float(ham_fire)
+    if not math.isfinite(fire_orani) or fire_orani < 0.0 or fire_orani > 0.95:
+        raise ValueError("fire_lojistik_orani 0 ile 0.95 arasinda olmalidir.")
+
+    ham_marj = veri.get("min_kar_marji_yuzde")
+    min_marj = None
+    if ham_marj is not None:
+        if isinstance(ham_marj, bool):
+            raise ValueError("min_kar_marji_yuzde sayisal olmalidir.")
+        min_marj = float(ham_marj)
+        if not math.isfinite(min_marj) or min_marj < 0.0 or min_marj > 100.0:
+            raise ValueError("min_kar_marji_yuzde 0 ile 100 arasinda olmalidir.")
+
+    urun_filtresi = str(veri.get("urun_filtresi") or "").strip()[:200]
+    satis_csv_yolu = None
+    ham_csv = veri.get("satis_csv_yolu")
+    if ham_csv:
+        aday = Path(str(ham_csv))
+        if not aday.is_absolute():
+            aday = ROOT_DIR / aday
+        aday = aday.resolve()
+        if ROOT_DIR.resolve() not in aday.parents or aday.suffix.lower() != ".csv":
+            raise ValueError(f"Gecersiz satis CSV yolu: {ham_csv}")
+        if not aday.is_file():
+            raise FileNotFoundError(f"Yuklenen satis CSV dosyasi bulunamadi: {ham_csv}")
+        satis_csv_yolu = aday
+
+    return {
+        "urun_filtresi": urun_filtresi,
+        "fire_lojistik_orani": fire_orani,
+        "min_kar_marji_yuzde": min_marj,
+        "satis_csv_yolu": satis_csv_yolu,
+    }
 
 
 def simdi_utc():
@@ -50,10 +130,11 @@ def red_zarfi_olustur(hata_kodu, gerekce, sorunlu_alanlar=None, hatali_ornek=Non
     }
 
 
-def bagimsiz_csv_kontrolu():
-    with open(SIRKET_CSV_YOLU, mode="r", encoding="utf-8-sig", newline="") as f:
+def bagimsiz_csv_kontrolu(csv_yolu=None):
+    hedef_csv = Path(csv_yolu) if csv_yolu else SIRKET_CSV_YOLU
+    with open(hedef_csv, mode="r", encoding="utf-8-sig", newline="") as f:
         ilk = f.readline()
-        ayirac = "\t" if "\t" in ilk else ","
+        ayirac = _csv_ayrac_belirle(ilk)
         f.seek(0)
         okuyucu = csv.DictReader(f, delimiter=ayirac)
         gida_fiyatlar = []
@@ -64,14 +145,22 @@ def bagimsiz_csv_kontrolu():
                 gida_fiyatlar.append(fiyat)
                 if (satir.get("magaza") or "").strip() == "Antalya":
                     antalya_fiyatlar.append(fiyat)
+    if not gida_fiyatlar or not antalya_fiyatlar:
+        raise ValueError("CSV icinde Antalya magazasina ait Gıda kaydi bulunamadi.")
     return {
         "genel_gida_islem": len(gida_fiyatlar),
         "antalya_gida_islem": len(antalya_fiyatlar),
         "antalya_ort_fiyat": round(sum(antalya_fiyatlar) / len(antalya_fiyatlar), 2),
     }
 
-
-def ajan2_ciktisini_denetle(ajan2, csv_gercek):
+def ajan2_ciktisini_denetle(
+    ajan2,
+    csv_gercek,
+    fire_lojistik_orani=0.15,
+    urun_filtresi="",
+    beklenen_csv_kaynak=None,
+    min_kar_marji_yuzde=None,
+):
     if not isinstance(ajan2, dict) or ajan2.get("mesaj_tipi") != "analiz_sonucu":
         return False, "AUD_CONTRACT_VIOLATION", "Gecersiz mesaj_tipi: 'analiz_sonucu' bekleniyor.", ["mesaj_tipi"], ajan2
 
@@ -82,6 +171,15 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
         return False, "AUD_MISSING_AUDIT_TRAIL", "Ajan 2 arac_izi veya uygulanan_beceriler bilgisi eksik.", ["arac_izi"], ajan2
 
     ozet = ajan2.get("sirket_gida_portfoy_ozeti", {})
+    if beklenen_csv_kaynak and ozet.get("kaynak_dosya") != beklenen_csv_kaynak:
+        return (
+            False,
+            "AUD_DATA_MISMATCH",
+            f"Ajan 2 kaynak CSV uyusmuyor (beklenen: {beklenen_csv_kaynak}, gelen: {ozet.get('kaynak_dosya')}).",
+            ["sirket_gida_portfoy_ozeti.kaynak_dosya"],
+            ozet,
+        )
+
     if (
         csv_gercek["genel_gida_islem"] != ozet.get("genel_gida_islem_sayisi")
         or csv_gercek["antalya_gida_islem"] != ozet.get("antalya_magaza_gida_islem_sayisi")
@@ -99,6 +197,21 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
     if not urunler:
         return False, "AUD_EMPTY_ANALYSIS", "urun_bazli_analizler listesi bos.", ["urun_bazli_analizler"], ajan2
 
+    tokenler = _filtre_tokenleri(urun_filtresi)
+    hedef_normlar = {_turkce_norm(t) for t in tokenler}
+    if hedef_normlar and "gida" not in hedef_normlar:
+        kapsam_disi_gelen = [
+            u.get("urun") for u in urunler if _turkce_norm(u.get("urun")) not in hedef_normlar
+        ]
+        if kapsam_disi_gelen:
+            return (
+                False,
+                "AUD_FILTER_MISMATCH",
+                f"Filtre disi urun tespit edildi: {', '.join(map(str, kapsam_disi_gelen))} (beklenen: {', '.join(tokenler)}).",
+                ["urun_bazli_analizler"],
+                kapsam_disi_gelen,
+            )
+
     for idx, u in enumerate(urunler):
         if not u.get("kaynak") or not u.get("uretim_zamani"):
             return (
@@ -110,7 +223,7 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
             )
 
         beklenen_ort = round((u["hal_min_fiyat"] + u["hal_max_fiyat"]) / 2, 2)
-        beklenen_fire = round(beklenen_ort * 1.15, 2)
+        beklenen_fire = round(beklenen_ort * (1.0 + fire_lojistik_orani), 2)
         beklenen_raf = round(beklenen_fire * 1.25, 2)
         beklenen_marj = round(((beklenen_raf - beklenen_ort) / beklenen_raf) * 100, 1)
 
@@ -128,13 +241,34 @@ def ajan2_ciktisini_denetle(ajan2, csv_gercek):
                 u,
             )
 
+        if min_kar_marji_yuzde is not None and "hedef_marj_saglandi" in u:
+            beklenen_saglandi = beklenen_marj >= min_kar_marji_yuzde
+            if u.get("hedef_marj_saglandi") is not beklenen_saglandi:
+                return (
+                    False,
+                    "AUD_FORMULA_MISMATCH",
+                    f"{u.get('urun')} urunu icin hedef marj kontrolu tutarsiz.",
+                    [f"urun_bazli_analizler[{idx}].hedef_marj_saglandi"],
+                    u,
+                )
+
     return True, "OK", "Tum denetim kurallari basariyla gecti.", [], None
 
-
 def calistir():
-    for yol in (ANALIZ_GIRIS_YOLU, AJAN2_RED_YOLU, SIRKET_CSV_YOLU):
+    aktif = aktif_parametreleri_yukle() or {}
+    fire_lojistik_orani = float(aktif.get("fire_lojistik_orani", 0.15))
+    fire_yuzde = round(fire_lojistik_orani * 100.0, 2)
+    urun_filtresi = str(aktif.get("urun_filtresi") or "").strip()
+    min_kar_marji_yuzde = aktif.get("min_kar_marji_yuzde")
+    aktif_csv_yolu = aktif.get("satis_csv_yolu") or SIRKET_CSV_YOLU
+    try:
+        csv_kaynak_etiket = str(Path(aktif_csv_yolu).resolve().relative_to(ROOT_DIR.resolve())).replace("\\", "/")
+    except ValueError:
+        csv_kaynak_etiket = Path(aktif_csv_yolu).name
+
+    for yol in (ANALIZ_GIRIS_YOLU, AJAN2_RED_YOLU, Path(aktif_csv_yolu)):
         if not yol.exists():
-            raise FileNotFoundError(f"Gerekli girdi dosyasi bulunamadi: {yol.relative_to(ROOT_DIR)}")
+            raise FileNotFoundError(f"Gerekli girdi dosyasi bulunamadi: {yol}")
 
     with open(ANALIZ_GIRIS_YOLU, mode="r", encoding="utf-8") as f:
         ajan2 = json.load(f)
@@ -145,8 +279,15 @@ def calistir():
     if durum not in ("red", "reddedildi") or ajan2_red.get("hata_kodu") != "VAL_STALE_DATA":
         raise ValueError("Ajan 2 red kaniti dogrulanamadi.")
 
-    csv_gercek = bagimsiz_csv_kontrolu()
-    onayli, kod, mesaj, alanlar, hatali = ajan2_ciktisini_denetle(ajan2, csv_gercek)
+    csv_gercek = bagimsiz_csv_kontrolu(csv_yolu=aktif_csv_yolu)
+    onayli, kod, mesaj, alanlar, hatali = ajan2_ciktisini_denetle(
+        ajan2,
+        csv_gercek,
+        fire_lojistik_orani=fire_lojistik_orani,
+        urun_filtresi=urun_filtresi,
+        beklenen_csv_kaynak=csv_kaynak_etiket if aktif else None,
+        min_kar_marji_yuzde=min_kar_marji_yuzde,
+    )
     if not onayli:
         red = red_zarfi_olustur(kod, mesaj, alanlar, hatali)
         with open(AJAN3_RED_YOLU, mode="w", encoding="utf-8") as f:
@@ -159,14 +300,18 @@ def calistir():
     denetlenen_urunler = []
     yuksek_oncelikli = []
     kontrollu_alim = []
+    hedef_alti = []
 
     for u in ajan2["urun_bazli_analizler"]:
-        if str(u["tedarik_karari"]).startswith("Yüksek Öncelikli"):
+        karar_str = str(u["tedarik_karari"])
+        if karar_str.startswith("Hedef Marj Altında"):
+            hedef_alti.append(u["urun"])
+        elif karar_str.startswith("Yüksek Öncelikli"):
             yuksek_oncelikli.append(u["urun"])
         else:
             kontrollu_alim.append(u["urun"])
 
-        denetlenen_urunler.append({
+        kayit_satir = {
             "urun": u["urun"],
             "kaynak": u["kaynak"],
             "kaynak_uretim_zamani": u["uretim_zamani"],
@@ -177,7 +322,11 @@ def calistir():
             "tahmini_brut_kar_marji_yuzde": u["tahmini_brut_kar_marji_yuzde"],
             "tedarik_karari": u["tedarik_karari"],
             "denetim_durumu": "ONAYLANDI",
-        })
+        }
+        if "hedef_marj_saglandi" in u:
+            kayit_satir["hedef_kar_marji_yuzde"] = u.get("hedef_kar_marji_yuzde")
+            kayit_satir["hedef_marj_saglandi"] = u.get("hedef_marj_saglandi")
+        denetlenen_urunler.append(kayit_satir)
 
     # 1. ONAYLANAN FINAL ÇIKTI (data/ajan3-final-cikti.json)
     final_zarf = {
@@ -193,7 +342,7 @@ def calistir():
             "denetlenen_dosyalar": [
                 "data/ajan2-analiz-cikti.json",
                 "data/ajan2-red-cikti.json",
-                "data/perakende-satislari-g2.csv",
+                csv_kaynak_etiket,
             ],
         },
         "denetim_ozeti": {
@@ -214,6 +363,15 @@ def calistir():
         },
         "onaylanan_urun_tablosu": denetlenen_urunler,
     }
+    if hedef_alti:
+        final_zarf["yonetici_ozeti"]["hedef_marj_alti_urunler"] = hedef_alti
+    if aktif:
+        final_zarf["yonetici_ozeti"]["uygulanan_parametreler"] = {
+            "urun_filtresi": urun_filtresi or "Tümü (Antalya Hal Pilot)",
+            "fire_lojistik_yuzde": fire_yuzde,
+            "min_kar_marji_yuzde": round(min_kar_marji_yuzde, 2) if min_kar_marji_yuzde is not None else None,
+            "satis_csv": csv_kaynak_etiket,
+        }
 
     with open(FINAL_JSON_YOLU, mode="w", encoding="utf-8") as f:
         json.dump(final_zarf, f, ensure_ascii=False, indent=2)
@@ -231,16 +389,31 @@ def calistir():
         "**Denetim Sonucu:** ONAYLANDI (Tüm Şema, Matematik ve Kalite Kapısı Kontrolleri Başarılı)",
         "",
         "## 1. Yönetici Özeti ve Stratejik Karar",
-        "Şirketin mevcut kuru/paketli gıda satış verisi (`data/perakende-satislari-g2.csv`) ile Antalya Toptancı Hali günlük bülteni (`data/ajan1-hal-cikti.json`) kategori bazlı referans fiyat modeliyle birleştirilmiş ve Ajan 3 tarafından bağımsız denetimden geçirilmiştir.",
+        f"Şirketin mevcut kuru/paketli gıda satış verisi (`{csv_kaynak_etiket}`) ile Antalya Toptancı Hali günlük bülteni (`data/ajan1-hal-cikti.json`) kategori bazlı referans fiyat modeliyle birleştirilmiş ve Ajan 3 tarafından bağımsız denetimden geçirilmiştir.",
+    ]
+    if aktif:
+        marj_metin = f"%{min_kar_marji_yuzde:g}" if min_kar_marji_yuzde is not None else "Varsayılan"
+        satirlar.append(
+            f"* **Uygulanan Parametreler:** Filtre: {urun_filtresi or 'Tümü (Antalya Hal Pilot)'} | "
+            f"Fire+Lojistik: %{fire_yuzde:g} | Min. Hedef Kâr Marjı: {marj_metin} | Satış CSV: `{csv_kaynak_etiket}`"
+        )
+    tedarik_satiri = (
+        f"* **Tedarik Aksiyonu:** **{yuksek_str}** (`<= 45.00 TL/kg` toptan maliyet eşiği altında) Antalya mağazası taze reyonu için **Yüksek Öncelikli Alım** olarak onaylanmıştır. "
+        f"**{kontrollu_str}** yüksek birim maliyet nedeniyle **Kontrollü Alım** kapsamına alınmıştır."
+    )
+    if hedef_alti:
+        tedarik_satiri += f" **{', '.join(hedef_alti)}** belirlenen %{min_kar_marji_yuzde:g} minimum hedef kâr marjının altında kalmıştır."
+
+    satirlar.extend([
         f"* **Mevcut Antalya Mağazası Gıda Ortalaması:** {ozet['antalya_magaza_gida_ort_fiyat']} TL ({csv_gercek['antalya_gida_islem']} işlem, {ozet['antalya_magaza_gida_ciro']} TL ciro)",
         f"* **Yeni Taze Meyve-Sebze Önerilen Ortalama Raf Fiyatı:** {ajan2['ozet_metrikler']['ortalama_onerilen_raf_fiyati']} TL/kg",
         f"* **Kapsam Dışı Tutulan Kategoriler:** {', '.join(ozet['kapsam_disi_kategoriler'])} (pilot dikey sınırı gereği elenmiştir).",
-        f"* **Tedarik Aksiyonu:** **{yuksek_str}** (`<= 45.00 TL/kg` toptan maliyet eşiği altında) Antalya mağazası taze reyonu için **Yüksek Öncelikli Alım** olarak onaylanmıştır. **{kontrollu_str}** yüksek birim maliyet nedeniyle **Kontrollü Alım** kapsamına alınmıştır.",
+        tedarik_satiri,
         "",
         "## 2. Denetlenen Ürün Bazlı Fizibilite Tablosu",
-        "| Ürün | Hal Ort. Maliyet (TL/kg) | %15 Fire+Lojistik (TL/kg) | Önerilen Raf Fiyatı (TL/kg) | Brüt Kâr Marjı | Tedarik Kararı | Denetim |",
+        f"| Ürün | Hal Ort. Maliyet (TL/kg) | %{fire_yuzde:g} Fire+Lojistik (TL/kg) | Önerilen Raf Fiyatı (TL/kg) | Brüt Kâr Marjı | Tedarik Kararı | Denetim |",
         "| :--- | :---: | :---: | :---: | :---: | :--- | :---: |",
-    ]
+    ])
 
     for u in denetlenen_urunler:
         satirlar.append(
@@ -253,7 +426,7 @@ def calistir():
         "## 3. Uçtan Uca Kalite Kapısı ve İzlenebilirlik Kanıtları",
         "* **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.",
         "* **Ajan 2 -> Ajan 3 Denetim Kapısı:** Hatalı raf fiyatı formülü içeren test senaryosunun `AUD_FORMULA_MISMATCH` koduyla reddedildiği `data/ajan3-red-cikti.json` dosyasında belgelendi.",
-        f"* **G2 Veri Seti Çapraz Doğrulaması:** {csv_gercek['genel_gida_islem']} genel Gıda ve {csv_gercek['antalya_gida_islem']} Antalya mağazası Gıda işlemi `data/perakende-satislari-g2.csv` üzerinden bağımsız yeniden hesaplanarak onaylandı.",
+        f"* **G2 Veri Seti Çapraz Doğrulaması:** {csv_gercek['genel_gida_islem']} genel Gıda ve {csv_gercek['antalya_gida_islem']} Antalya mağazası Gıda işlemi `{csv_kaynak_etiket}` üzerinden bağımsız yeniden hesaplanarak onaylandı.",
     ])
 
     with open(FINAL_MD_YOLU, mode="w", encoding="utf-8") as f:
@@ -269,7 +442,7 @@ def calistir():
         "urun_bazli_analizler": [
             {
                 "urun": "Elma",
-                "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
+                "kaynak": f"data/ajan1-hal-cikti.json + {csv_kaynak_etiket}",
                 "uretim_zamani": uretim_zamani,
                 "hal_min_fiyat": 30.0,
                 "hal_max_fiyat": 55.0,
@@ -281,6 +454,7 @@ def calistir():
             }
         ],
     }
+    # Varsayilan %15 fire ile formul uyusmazligi (61.09 != 95.0) her kosulda garanti edilir.
     _, red_kodu, red_mesaji, red_alanlar, red_kayit = ajan2_ciktisini_denetle(bozuk_ajan2_ornek, csv_gercek)
     red_senaryo_cikti = red_zarfi_olustur(red_kodu, red_mesaji, red_alanlar, red_kayit)
 
@@ -291,7 +465,6 @@ def calistir():
     print("  - data/ajan3-final-cikti.json (ONAYLANDI)")
     print("  - reports/final-yonetici-raporu.md")
     print(f"  - data/ajan3-red-cikti.json ({red_kodu})")
-
 
 if __name__ == "__main__":
     calistir()
