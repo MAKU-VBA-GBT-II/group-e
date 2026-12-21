@@ -316,7 +316,7 @@ def csv_yuklemeyi_dogrula_ve_kaydet(csv_veri):
     except (OSError, UnicodeError) as exc:
         return None, f"CSV dosyasi kaydedilemedi: {exc}"
 
-    goreli_yol = str(hedef.relative_to(KOK_DIZIN)).replace("\\", "/")
+    goreli_yol = str(hedef.resolve().relative_to(KOK_DIZIN.resolve())).replace("\\", "/")
     return {
         "ad": ham_ad,
         "yol": goreli_yol,
