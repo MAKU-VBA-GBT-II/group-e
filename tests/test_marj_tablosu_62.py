@@ -61,7 +61,7 @@ class TestMarjTablosu62(unittest.TestCase):
         self.assertEqual(elma["sinif"], "Yuksek Kar Firsati")
         self.assertIsNone(biber["perakende_fiyati"])
         self.assertIsNone(biber["gercek_marj_yuzde"])
-        self.assertIn("medyani yok", sonuc["uyari"].lower())
+        self.assertIn("medyani bulunamadi", sonuc["uyari"].lower())
 
     def test_onerilen_raf_fiyati_gercek_perakende_gibi_kullanilmaz(self):
         self._json_yaz("ajan2-analiz-cikti.json", {
