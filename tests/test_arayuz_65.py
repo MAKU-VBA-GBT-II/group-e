@@ -155,6 +155,15 @@ class TestArayuzYardimcilari65(unittest.TestCase):
         self.assertIn("runs/_yuklenen_csv/ornek.csv", metin)
 
 
+def _sessiz_sunucu_yama(server):
+    server.allow_reuse_address = True
+    if hasattr(server, 'daemon_threads'):
+        server.daemon_threads = True
+    def _handle_error(request, client_address):
+        return
+    server.handle_error = _handle_error
+    return server
+
 class _SessizHTTPServer:
     @staticmethod
     def yama(server):
@@ -179,7 +188,7 @@ class TestArayuzHTTP65(unittest.TestCase):
         self.yonetici = arayuz_web.DurumYoneticisi(izin_zaman_asimi_sn=5)
         self.yonetici_patch = mock.patch.object(arayuz_web, "YONETICI", self.yonetici)
         self.yonetici_patch.start()
-        self.sunucu = _SessizHTTPServer.yama(ThreadingHTTPServer(("127.0.0.1", 0), arayuz_web.ArayuzHandler))
+        self.sunucu = _SessizHTTPServer.yama(_sessiz_sunucu_yama(ThreadingHTTPServer(("127.0.0.1", 0), arayuz_web.ArayuzHandler)))
         self.port = self.sunucu.server_address[1]
         self.thread = threading.Thread(target=self.sunucu.serve_forever, daemon=True)
         self.thread.start()
