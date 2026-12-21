@@ -29,6 +29,12 @@ Depoyu klonladiktan veya final Release ZIP dosyasini indirdikten sonra tek komut
 
 *(macOS/Linux sistemlerde python3 baslat.py kullanilabilir. Yalnizca kurulum ve ortam dogrulamasi icin python baslat.py --sadece-kur calistirilir.)*
 
+## Web Arayuzu
+
+`python baslat.py` komutu ile acilan yerel web arayuzu; urun/kategori filtresi, fire + lojistik orani (%), minimum hedef kar marji (%), istege bagli satis CSV yukleme (.csv, maks. 2 MB), izin onay ekrani ve guvenli Durdur / Iptal butonunu tek ekranda sunar.
+
+![RetailE Web Arayuzu](visuals/web-gui.png)
+
 ## Cok Ajanli Zed ACP Mimarisi ve Demo Araclari
 
 1. **Ajan 1 (src/ajan1_canli.py):** Antalya Hal gunluk fiyatlarini (TL/kg) canli ceker, tarih tazeligini dogrular (data/ajan1-hal-cikti.json).
