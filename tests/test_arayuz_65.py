@@ -558,8 +558,10 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                     json.dumps({"urun_filtresi": "Duş Jeli", "fire_lojistik_orani": 0.15}),
                     encoding="utf-8",
                 )
-                with self.assertRaises(SystemExit) as cm:
-                    ajan2_analiz.calistir()
+                import contextlib, io
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit) as cm:
+                        ajan2_analiz.calistir()
                 self.assertEqual(cm.exception.code, 1)
                 red2 = json.loads(red2_yolu.read_text(encoding="utf-8"))
                 self.assertEqual(red2["hata_kodu"], "VAL_FILTER_MISMATCH")
