@@ -835,7 +835,7 @@ araclariYukle();
 filtreleriYukle();
 setInterval(durumGuncelle, 700);
 </script>
-<section id="marj-panel" style="margin-top:16px;padding:12px;border:1px solid #333;border-radius:8px;"><h3 style="margin:0 0 8px 0;">Ger\u00e7ek K\u00e2r Marj\u0131 &amp; F\u0131rsat S\u0131ralamas\u0131 (#62)</h3><div id="marjUyari" style="margin-bottom:8px;font-size:13px;opacity:0.9;"></div><div style="overflow-x:auto;"><table id="marjTablosu" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">\u00dcr\u00fcn</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Hal Fiyat\u0131</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Perakende Fiyat\u0131</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Net K\u00e2r (TL/kg)</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Ger\u00e7ek Marj (%)</th><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">S\u0131n\u0131f</th><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">Denetim / Uyar\u0131</th></tr></thead><tbody id="marjTbody"></tbody></table></div></section><script>(async function(){try{const r=await fetch("/api/marj-tablosu");if(!r.ok)return;const d=await r.json();const tb=document.getElementById("marjTbody");const uyari=document.getElementById("marjUyari");if(!tb)return;const rows=d.satirlar||[];if(!rows.length){if(uyari)uyari.textContent="Hen\u00fcz marj verisi yok.";return;}const eksik=rows.filter(x=>x.perakende_fiyati==null||x.gercek_marj_yuzde==null).length;if(uyari&&eksik>0)uyari.textContent="Uyar\u0131: "+eksik+" \u00fcr\u00fcnde canl\u0131 perakende/marj eksik; fallback g\u00f6steriliyor.";tb.replaceChildren();for(const s of rows){const tr=document.createElement("tr");const vals=[s.urun??"-",s.hal_fiyati??"-",s.perakende_fiyati??"-",s.net_kar_tl_kg??"-",s.gercek_marj_yuzde??"-",s.sinif??"-",s.denetim??"-"];vals.forEach((v,i)=>{const td=document.createElement("td");td.style.padding="6px";td.style.borderBottom="1px solid #2a2a2a";if(i>=1&&i<=4)td.style.textAlign="right";td.textContent=String(v);tr.appendChild(td);});tb.appendChild(tr);}}catch(e){}})();</script>
+<section id="marj-panel" style="margin-top:16px;padding:12px;border:1px solid #333;border-radius:8px;"><h3 style="margin:0 0 8px 0;">Gerçek Kâr Marjı &amp; Fırsat Sıralaması (#62)</h3><div id="marjUyari" role="status" aria-live="polite" style="margin-bottom:8px;font-size:13px;opacity:0.9;">Marj verileri yükleniyor...</div><div style="overflow-x:auto;"><table id="marjTablosu" style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">Ürün</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Hal Fiyatı (TL/kg)</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Perakende Medyanı (TL/kg)</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Net Kâr (TL/kg)</th><th style="text-align:right;padding:6px;border-bottom:1px solid #444;">Gerçek Marj (%)</th><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">Sınıf</th><th style="text-align:left;padding:6px;border-bottom:1px solid #444;">Denetim / Uyarı</th></tr></thead><tbody id="marjTbody"></tbody></table></div></section><script>(async function(){const tb=document.getElementById("marjTbody");const uyari=document.getElementById("marjUyari");if(!tb||!uyari)return;try{const r=await fetch("/api/marj-tablosu");if(!r.ok)throw new Error("Marj API isteği başarısız ("+r.status+")");const d=await r.json();const rows=Array.isArray(d.satirlar)?d.satirlar:[];tb.replaceChildren();if(!rows.length){uyari.textContent="Henüz analiz çıktısı bulunamadı.";return;}const gercek=rows.filter(x=>x.gercek_marj_yuzde!=null).length;uyari.textContent=d.uyari||(gercek+" ürün için gerçek marj hesaplandı.");for(const s of rows){const tr=document.createElement("tr");const vals=[s.urun??"-",s.hal_fiyati??"-",s.perakende_fiyati??"Veri yok",s.net_kar_tl_kg??"Hesaplanamadı",s.gercek_marj_yuzde??"Hesaplanamadı",s.sinif??"-",s.denetim??"-"];vals.forEach((v,i)=>{const td=document.createElement("td");td.style.padding="6px";td.style.borderBottom="1px solid #2a2a2a";if(i>=1&&i<=4)td.style.textAlign="right";td.textContent=String(v);tr.appendChild(td);});tb.appendChild(tr);}}catch(e){uyari.textContent="Marj tablosu yüklenemedi: "+e.message;}})();</script>
 </body>
 </html>
 """
@@ -1154,6 +1154,121 @@ class DurumYoneticisi:
         return True
 
 
+def _marj_sayisi(deger):
+    """Marj tablosu icin guvenli, sonlu sayisal deger doner."""
+    if deger is None or isinstance(deger, bool):
+        return None
+    try:
+        sayi = float(str(deger).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return round(sayi, 2) if math.isfinite(sayi) else None
+
+
+def _json_dosyasini_oku(yol: Path) -> dict:
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return {}
+    return veri if isinstance(veri, dict) else {}
+
+
+def _marj_tablosu_verisi() -> dict:
+    """Ajan 2 analizini Ajan 3 onay kayitlariyla birlestirir; olmayan perakende verisini uydurmaz."""
+    data_dir = KOK_DIZIN / "data"
+    ajan2 = _json_dosyasini_oku(data_dir / "ajan2-analiz-cikti.json")
+    ajan3 = _json_dosyasini_oku(data_dir / "ajan3-final-cikti.json")
+
+    ajan3_satirlari = ajan3.get("onaylanan_urun_tablosu")
+    if not isinstance(ajan3_satirlari, list):
+        ajan3_satirlari = []
+    ajan2_satirlari = ajan2.get("urun_bazli_analizler")
+    if not isinstance(ajan2_satirlari, list):
+        ajan2_satirlari = []
+
+    def anahtar(satir):
+        return _filtre_norm(satir.get("urun")) if isinstance(satir, dict) else ""
+
+    onay_haritasi = {anahtar(s): s for s in ajan3_satirlari if anahtar(s)}
+    satirlar = []
+    for analiz in ajan2_satirlari:
+        if not isinstance(analiz, dict):
+            continue
+        urun = str(analiz.get("urun") or "").strip()
+        if not urun:
+            continue
+        onay = onay_haritasi.get(_filtre_norm(urun), {})
+        hal = _marj_sayisi(analiz.get("hal_ortalama_maliyet"))
+        if hal is None:
+            hal = _marj_sayisi(onay.get("hal_ortalama_maliyet"))
+
+        # Gercek perakende medyani sadece ajan ciktilarinda mevcutsa kullanilir.
+        perakende = _marj_sayisi(analiz.get("perakende_medyan"))
+        if perakende is None:
+            perakende = _marj_sayisi(onay.get("perakende_medyan"))
+        maliyet = _marj_sayisi(analiz.get("gercek_birim_maliyet"))
+        if maliyet is None:
+            maliyet = _marj_sayisi(onay.get("gercek_birim_maliyet"))
+        if maliyet is None:
+            maliyet = _marj_sayisi(analiz.get("fire_lojistik_dahil_maliyet"))
+        if maliyet is None:
+            maliyet = _marj_sayisi(onay.get("fire_lojistik_dahil_maliyet"))
+
+        kar = _marj_sayisi(analiz.get("gercek_kar_tl"))
+        if kar is None:
+            kar = _marj_sayisi(onay.get("gercek_kar_tl"))
+        marj = _marj_sayisi(analiz.get("gercek_net_marj_yuzde"))
+        if marj is None:
+            marj = _marj_sayisi(onay.get("gercek_net_marj_yuzde"))
+        if perakende is not None and perakende > 0 and maliyet is not None:
+            kar = round(perakende - maliyet, 2)
+            marj = round((kar / perakende) * 100, 2)
+        elif perakende is None:
+            kar = None
+            marj = None
+
+        if marj is None:
+            sinif = "Gercek perakende verisi bekleniyor"
+        elif marj >= 25:
+            sinif = "Yuksek Kar Firsati"
+        elif marj >= 10:
+            sinif = "Orta Marj"
+        else:
+            sinif = "Dusuk / Negatif Marj (Riskli)"
+
+        denetim = str(onay.get("denetim_durumu") or "Denetim kaydi yok")
+        if perakende is None:
+            denetim += " | Canli perakende medyani yok; gercek marj hesaplanamaz"
+        satirlar.append({
+            "urun": urun,
+            "hal_fiyati": hal,
+            "perakende_fiyati": perakende,
+            "net_kar_tl_kg": kar,
+            "gercek_marj_yuzde": marj,
+            "sinif": sinif,
+            "denetim": denetim,
+            "onerilen_raf_fiyati": _marj_sayisi(analiz.get("onerilen_raf_fiyati")),
+            "tahmini_brut_kar_marji_yuzde": _marj_sayisi(analiz.get("tahmini_brut_kar_marji_yuzde")),
+        })
+
+    satirlar.sort(
+        key=lambda satir: (
+            satir["gercek_marj_yuzde"] is not None,
+            satir["gercek_marj_yuzde"] if satir["gercek_marj_yuzde"] is not None else float("-inf"),
+        ),
+        reverse=True,
+    )
+    return {
+        "ok": True,
+        "satirlar": satirlar,
+        "gercek_perakende_verisi_var": any(s["perakende_fiyati"] is not None for s in satirlar),
+        "uyari": "" if any(s["perakende_fiyati"] is not None for s in satirlar)
+        else "Canli perakende medyani bulunamadi. Onerilen raf fiyatlari gercek perakende fiyati yerine kullanilmadi.",
+        "ajan2_uretim_zamani": ajan2.get("uretim_zamani"),
+        "ajan3_uretim_zamani": ajan3.get("uretim_zamani"),
+    }
+
+
 YONETICI = DurumYoneticisi()
 
 
@@ -1195,6 +1310,8 @@ class ArayuzHandler(BaseHTTPRequestHandler):
         elif yol == "/api/state":
             with YONETICI.lock:
                 self._json_gonder(YONETICI.state)
+        elif yol == "/api/marj-tablosu":
+            self._json_gonder(_marj_tablosu_verisi())
         else:
             self.send_error(404)
 
