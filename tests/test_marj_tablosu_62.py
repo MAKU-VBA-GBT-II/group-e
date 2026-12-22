@@ -38,6 +38,12 @@ class TestMarjTablosu62(unittest.TestCase):
                     "perakende_medyan": 20,
                 },
                 {
+                    "urun": "Domates",
+                    "hal_ortalama_maliyet": 15,
+                    "fire_lojistik_dahil_maliyet": 18,
+                    "perakende_medyan": 20,
+                },
+                {
                     "urun": "Biber",
                     "hal_ortalama_maliyet": 10,
                     "fire_lojistik_dahil_maliyet": 12,
@@ -47,6 +53,7 @@ class TestMarjTablosu62(unittest.TestCase):
         self._json_yaz("ajan3-final-cikti.json", {
             "onaylanan_urun_tablosu": [
                 {"urun": "Elma", "denetim_durumu": "ONAYLANDI"},
+                {"urun": "Domates", "denetim_durumu": "ONAYLANDI"},
                 {"urun": "Biber", "denetim_durumu": "ONAYLANDI"},
             ],
         })
@@ -54,14 +61,18 @@ class TestMarjTablosu62(unittest.TestCase):
             sonuc = arayuz_web._marj_tablosu_verisi()
 
         self.assertTrue(sonuc["ok"])
-        self.assertEqual([s["urun"] for s in sonuc["satirlar"]], ["Elma", "Biber"])
-        elma, biber = sonuc["satirlar"]
+        self.assertEqual(
+            [s["urun"] for s in sonuc["satirlar"]],
+            ["Elma", "Domates", "Biber"],
+        )
+        elma, domates, biber = sonuc["satirlar"]
         self.assertEqual(elma["net_kar_tl_kg"], 8.0)
         self.assertEqual(elma["gercek_marj_yuzde"], 40.0)
         self.assertEqual(elma["sinif"], "Yuksek Kar Firsati")
+        self.assertEqual(domates["gercek_marj_yuzde"], 10.0)
         self.assertIsNone(biber["perakende_fiyati"])
         self.assertIsNone(biber["gercek_marj_yuzde"])
-        self.assertIn("medyani bulunamadi", sonuc["uyari"].lower())
+        self.assertIn("Canli perakende medyani yok", biber["denetim"])
 
     def test_onerilen_raf_fiyati_gercek_perakende_gibi_kullanilmaz(self):
         self._json_yaz("ajan2-analiz-cikti.json", {
