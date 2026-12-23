@@ -2,7 +2,7 @@
   "proje": "MAKU-VBA-GBT-II/group-e",
   "sirket": "RetailE",
   "rol": "Cekirdek ve Arayuz",
-  "varsayilan_acp_araci": "claude",
+  "varsayilan_acp_araci": "vibe",
   "acp_araclari": {
     "vibe": {
       "ad": "Mistral Vibe (Zed ACP)",

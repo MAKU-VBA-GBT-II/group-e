@@ -7,8 +7,26 @@ import sys
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
+
+TEMIZLENECEK_API_ANAHTARLARI = frozenset(
+    {
+        "OPENAI_API_KEY",
+        "CODEX_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "MISTRAL_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GOOGLE_GENAI_API_KEY",
+        "AZURE_OPENAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "COHERE_API_KEY",
+        "GROQ_API_KEY",
+        "DEEPSEEK_API_KEY",
+    }
+)
 
 
 def zaman_damgasi() -> str:
@@ -24,8 +42,11 @@ def ayarlari_yukle(yol: str = "config.json") -> dict:
 
 
 def izole_ortam_olustur(calisma_dizini: str | Path = ".") -> dict[str, str]:
-    """ACP alt surecine .venv/bin (veya .venv\\Scripts) PATH'i ve PYTHONUTF8=1 aktarir."""
+    """ACP alt surecine .venv/bin (veya .venv\\Scripts) PATH'i ve PYTHONUTF8=1 aktarir; API anahtarlarini temizler."""
     env = os.environ.copy()
+    for anahtar in list(env.keys()):
+        if anahtar.upper() in TEMIZLENECEK_API_ANAHTARLARI:
+            env.pop(anahtar, None)
     env["PYTHONUTF8"] = "1"
     kok = Path(calisma_dizini).resolve()
     venv_bin = kok / ".venv" / ("Scripts" if os.name == "nt" else "bin")
@@ -80,6 +101,7 @@ class GercekZedACPIstemcisi:
         self.okuyucu_is_parcacigi = None
         self.acp_ajan_bilgisi = arac_ayari.get("ad", arac_anahtari)
         self.acp_session_id = None
+        self.ajan_oturumlari: dict[str, str] = {}
         self.terminaller: dict[str, dict] = {}
         self.izler: list[dict] = []
 
@@ -142,16 +164,44 @@ class GercekZedACPIstemcisi:
             self.acp_ajan_bilgisi = f"{agent_info.get('title', agent_info.get('name', self.arac_anahtari))} ({agent_info.get('version', '')})".strip()
         self.iz_ekle("cekirdek", "acp_initialize_tamam", f"Baglanilan Zed ACP: {self.acp_ajan_bilgisi}")
 
+    def oturum_al_veya_olustur(self, aktif_ajan: str) -> str:
+        """Her ajan rolunu ayri ACP oturumunda izole eder; arac tek oturum destekliyorsa ilk oturuma duser."""
+        mevcut = self.ajan_oturumlari.get(aktif_ajan)
+        if mevcut:
+            return mevcut
+
         sess_id = self._istek_gonder(
             "session/new",
             {"cwd": self.calisma_dizini, "mcpServers": []},
         )
         try:
-            sess_res, _ = self._yanit_bekle("cekirdek", sess_id)
+            sess_res, _ = self._yanit_bekle(aktif_ajan, sess_id)
         except (RuntimeError, TimeoutError) as hata:
+            if (
+                self.acp_session_id is not None
+                and isinstance(hata, RuntimeError)
+                and not self._kimlik_hatasi_mi(hata)
+            ):
+                self.iz_ekle(
+                    aktif_ajan,
+                    "acp_session_fallback",
+                    f"Ayri oturum acilamadi ({hata}); mevcut oturum kullaniliyor: {self.acp_session_id}",
+                )
+                self.ajan_oturumlari[aktif_ajan] = self.acp_session_id
+                return self.acp_session_id
             raise RuntimeError(self._baslatma_hatasi_mesaji(hata)) from hata
-        self.acp_session_id = sess_res.get("sessionId") or f"acp-{uuid.uuid4().hex[:8]}"
-        self.iz_ekle("cekirdek", "acp_session_new", f"ACP Session ID: {self.acp_session_id}")
+
+        oturum_id = sess_res.get("sessionId") or f"acp-{aktif_ajan}-{uuid.uuid4().hex[:8]}"
+        if self.acp_session_id is None:
+            self.acp_session_id = oturum_id
+        self.ajan_oturumlari[aktif_ajan] = oturum_id
+        self.iz_ekle(
+            aktif_ajan,
+            "acp_session_new",
+            f"ACP Session ID ({aktif_ajan}): {oturum_id}",
+            {"session_id": oturum_id},
+        )
+        return oturum_id
 
     def _cikti_okuyucu(self):
         """Alt surec stdout'unu arka planda okur; akis kapaninca None isareti koyar."""
@@ -163,12 +213,20 @@ class GercekZedACPIstemcisi:
         finally:
             self.cikti_kuyrugu.put(None)
 
-    def _baslatma_hatasi_mesaji(self, hata: Exception) -> str:
+    @staticmethod
+    def _kimlik_hatasi_mi(hata: Exception) -> bool:
         metin = str(hata).lower()
-        if any(k in metin for k in ("authrequired", "auth", "login", "kimlik")):
+        return any(k in metin for k in ("authrequired", "auth", "login", "kimlik"))
+
+    def _baslatma_hatasi_mesaji(self, hata: Exception) -> str:
+        if self._kimlik_hatasi_mi(hata):
+            komut_taban = str(self.arac_ayari.get("komut") or self.arac_anahtari).strip()
+            argumanlar = [str(a).strip() for a in (self.arac_ayari.get("argumanlar") or []) if str(a).strip()]
+            komut = " ".join([komut_taban, *argumanlar]).strip()
+            ad = str(self.arac_ayari.get("ad") or self.arac_anahtari).strip()
             return (
-                "ACP araci kimlik dogrulamasi gerektiriyor. Once terminalde 'vibe' "
-                "komutunu calistirip oturum acin; ardindan zinciri yeniden baslatin. "
+                f"ACP araci ({ad}) kimlik dogrulamasi gerektiriyor. Once terminalde '{komut}' "
+                f"komutunu calistirip oturum acin; ardindan zinciri yeniden baslatin. "
                 f"Orijinal hata: {hata}"
             )
         return str(hata)
@@ -378,9 +436,10 @@ class GercekZedACPIstemcisi:
             if self.zaman_asimi_sn:
                 kalan = self.zaman_asimi_sn - (time.monotonic() - son_etkinlik)
                 if kalan <= 0:
+                    oturum_bilgi = self.ajan_oturumlari.get(aktif_ajan) or self.acp_session_id or "baslatilamadi"
                     raise TimeoutError(
                         f"Zed ACP {self.zaman_asimi_sn} saniye yanit vermedi "
-                        f"(oturum: {self.acp_session_id})."
+                        f"(oturum: {oturum_bilgi})."
                     )
                 bekleme = min(bekleme, kalan)
             try:
@@ -429,11 +488,17 @@ class GercekZedACPIstemcisi:
                 return veri.get("result", {}), "".join(yanit_parcalari)
 
     def ajan_cagir(self, aktif_ajan: str, prompt_metni: str) -> str:
-        self.iz_ekle(aktif_ajan, "session_prompt_gonderildi", prompt_metni[:220])
+        oturum_id = self.oturum_al_veya_olustur(aktif_ajan)
+        self.iz_ekle(
+            aktif_ajan,
+            "session_prompt_gonderildi",
+            prompt_metni[:220],
+            {"session_id": oturum_id},
+        )
         pid = self._istek_gonder(
             "session/prompt",
             {
-                "sessionId": self.acp_session_id,
+                "sessionId": oturum_id,
                 "prompt": [{"type": "text", "text": prompt_metni}],
             },
         )
@@ -442,6 +507,7 @@ class GercekZedACPIstemcisi:
             aktif_ajan,
             "session_prompt_tamam",
             f"stopReason={res.get('stopReason', 'end_turn')}",
+            {"session_id": oturum_id},
         )
         return metin
 
@@ -471,8 +537,27 @@ class GercekZedACPIstemcisi:
                 except Exception:
                     self.proc.kill()
 
+
 class CokAjanliOrkestrator:
     """Kullanicidan tek is alir; Ajan 1 -> Ajan 2 -> Ajan 3 zincirini Zed ACP ile yurutur."""
+
+    AJAN_SKILL_KURALLARI = {
+        "ajan-1": (
+            "skills/ajan1-alma/SKILL.md",
+            "skills/ajan1-isleme/SKILL.md",
+            "skills/ajan1-teslim/SKILL.md",
+        ),
+        "ajan-2": (
+            "skills/ajan2-alma/SKILL.md",
+            "skills/ajan2-isleme/SKILL.md",
+            "skills/ajan2-teslim/SKILL.md",
+        ),
+        "ajan-3": (
+            "skills/ajan3-alma/SKILL.md",
+            "skills/ajan3-isleme/SKILL.md",
+            "skills/ajan3-teslim/SKILL.md",
+        ),
+    }
 
     def __init__(
         self,
@@ -482,13 +567,51 @@ class CokAjanliOrkestrator:
         olay_callback=None,
     ):
         self.ayarlar = ayarlar or ayarlari_yukle()
-        self.secilen_arac = secilen_arac or self.ayarlar.get("varsayilan_acp_araci", "claude")
+        self.secilen_arac = secilen_arac or self.ayarlar.get("varsayilan_acp_araci", "vibe")
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
         self.oturum_id = f"oturum-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
         self.runs_klasoru = Path(self.ayarlar["cikti_yollari"]["runs_dizini"]) / self.oturum_id
         self.runs_klasoru.mkdir(parents=True, exist_ok=True)
         self.maks_tur = int(self.ayarlar.get("maksimum_geri_gonderme_turu", 2))
+
+    def _skill_talimati(self, ajan: str) -> str:
+        yollar = self.AJAN_SKILL_KURALLARI.get(ajan, ())
+        if not yollar:
+            return ""
+        liste = ", ".join(f"`{y}`" for y in yollar)
+        return f"Once {liste} dosyalarini okuyup kurallarina uyarak islem yap. "
+
+    @staticmethod
+    def _dosya_imzasi(yol: str):
+        p = Path(yol)
+        if not p.exists():
+            return None
+        st = p.stat()
+        return (st.st_mtime_ns, st.st_size, p.read_bytes())
+
+    @staticmethod
+    def _bayat_kayit_kontrolu(ajan1_veri: dict, maks_gun: int = 3) -> list[str]:
+        """Ajan 1 kayitlarinda eksik, gecersiz, gelecek veya maks_gun'den eski tarihleri listeler."""
+        bugun = datetime.now().date()
+        sorunlar: list[str] = []
+        for idx, kayit in enumerate(ajan1_veri.get("kayitlar", [])):
+            ham_tarih = str(kayit.get("veri_tarihi") or "").strip()
+            urun = kayit.get("urun") or f"kayit[{idx}]"
+            if not ham_tarih:
+                sorunlar.append(f"{urun}: veri_tarihi eksik")
+                continue
+            try:
+                veri_tarihi = date.fromisoformat(ham_tarih[:10])
+            except ValueError:
+                sorunlar.append(f"{urun}: gecersiz tarih ({ham_tarih})")
+                continue
+            fark_gun = (bugun - veri_tarihi).days
+            if fark_gun > maks_gun:
+                sorunlar.append(f"{urun}: {ham_tarih} ({fark_gun} gun eski)")
+            elif fark_gun < 0:
+                sorunlar.append(f"{urun}: gelecek tarih ({ham_tarih})")
+        return sorunlar
 
     def _durum_bildir(self, aktif_ajan: str, tur: int, mesaj: str, durum: str = "calisiyor"):
         if self.olay_callback:
@@ -561,8 +684,8 @@ class CokAjanliOrkestrator:
                     p1 = (
                         f"Sen RetailE Ajan 1 (Dis Veri ve Piyasa Toplayici) rolundesin. "
                         f"Kullanici gorevi: '{kullanici_gorevi}'. {ek_talimat}"
-                        f"skills/ajan1-alma/SKILL.md kurallarina uyarak terminal aracini kullan ve "
-                        f"`python src/ajan1_canli.py` betigini calistir. "
+                        f"{self._skill_talimati('ajan-1')}"
+                        f"Terminal aracini kullanarak `python src/ajan1_canli.py` betigini calistir. "
                         f"Islem bitince `data/ajan1-hal-cikti.json` dosyasinin uretildigini dogrula ve kisa ozet don."
                     )
                     yanit1 = istemci.ajan_cagir("ajan-1", p1)
@@ -601,22 +724,38 @@ class CokAjanliOrkestrator:
                     p2 = (
                         f"Sen RetailE Ajan 2 (Analiz ve Fizibilite) rolundesin. "
                         f"Kullanici gorevi: '{kullanici_gorevi}'. {ek_talimat2}"
+                        f"{self._skill_talimati('ajan-2')}"
                         f"Terminal aracini kullanarak `python src/ajan2_analiz.py` komutunu calistir. "
-                        f"Eger `data/ajan1-hal-cikti.json` icinde bayat tarih veya eksik alan varsa bunu raporla; "
+                        f"Eger `data/ajan1-hal-cikti.json` icinde bayat tarih veya eksik alan varsa bunu `data/ajan2-red-cikti.json` olarak raporla; "
                         f"aksi halde `data/ajan2-analiz-cikti.json` ciktisini uret."
                     )
+                    onceki_analiz_imza = self._dosya_imzasi("data/ajan2-analiz-cikti.json")
+                    onceki_red_imza = self._dosya_imzasi("data/ajan2-red-cikti.json")
                     yanit2 = istemci.ajan_cagir("ajan-2", p2)
 
-                    ajan1_kontrol = self._json_oku("data/ajan1-hal-cikti.json")
-                    bayat_var = any(
-                        k.get("veri_tarihi", "") < "2026-12-06"
-                        for k in ajan1_kontrol.get("kayitlar", [])
+                    yeni_analiz_imza = self._dosya_imzasi("data/ajan2-analiz-cikti.json")
+                    yeni_red_imza = self._dosya_imzasi("data/ajan2-red-cikti.json")
+                    analiz_guncellendi = yeni_analiz_imza is not None and yeni_analiz_imza != onceki_analiz_imza
+                    red_guncellendi = yeni_red_imza is not None and yeni_red_imza != onceki_red_imza
+
+                    red_zarfi_ham = self._json_oku("data/ajan2-red-cikti.json")
+                    gercek_red_zarfi = (
+                        red_guncellendi
+                        and not analiz_guncellendi
+                        and red_zarfi_ham.get("durum") == "red"
                     )
-                    if bayat_var:
-                        red_zarfi = self._json_oku("data/ajan2-red-cikti.json")
+                    ajan1_kontrol = self._json_oku("data/ajan1-hal-cikti.json")
+                    bayat_nedenleri = self._bayat_kayit_kontrolu(ajan1_kontrol, maks_gun=3)
+                    if gercek_red_zarfi or bayat_nedenleri:
+                        red_zarfi = dict(red_zarfi_ham) if gercek_red_zarfi else {}
                         red_zarfi["durum"] = "red"
-                        red_zarfi["hedef_ajan"] = "ajan-1"
+                        red_zarfi["hedef_ajan"] = red_zarfi.get("hedef_ajan") or "ajan-1"
                         red_zarfi["uretim_zamani"] = zaman_damgasi()
+                        if not gercek_red_zarfi and bayat_nedenleri:
+                            red_zarfi["gerekce"] = (
+                                f"Bayat veya gecersiz veri_tarihi tespit edildi: "
+                                f"{', '.join(bayat_nedenleri)} (maksimum yas: 3 gun)."
+                            )
                         yedek_red = self._ara_dosya_yedekle("data/ajan2-red-cikti.json", f"tur{geri_gonderme_turu}_ajan2_red")
                         if yedek_red:
                             ara_dosyalar.append(yedek_red)
@@ -650,6 +789,7 @@ class CokAjanliOrkestrator:
                     p3 = (
                         f"Sen RetailE Ajan 3 (Denetim ve Son Cikti) rolundesin. "
                         f"Kullanici gorevi: '{kullanici_gorevi}'. "
+                        f"{self._skill_talimati('ajan-3')}"
                         f"Terminal aracini kullanarak `python src/ajan3_denetim.py` komutunu calistir. "
                         f"`data/ajan3-final-cikti.json` ve `reports/final-yonetici-raporu.md` dosyalarini dogrula ve sonucu ozetle."
                     )
@@ -694,6 +834,7 @@ class CokAjanliOrkestrator:
         oturum_kaydi = {
             "oturum_id": self.oturum_id,
             "acp_session_id": istemci.acp_session_id,
+            "acp_ajan_oturumlari": dict(istemci.ajan_oturumlari),
             "baslangic_zamani": baslangic,
             "bitis_zamani": bitis,
             "kullanici_gorevi": kullanici_gorevi,
