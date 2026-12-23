@@ -32,8 +32,8 @@ class PerakendeNormalizeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             yol = Path(tmp) / "fiyat.csv"
             yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\\n"
-                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\\n",
+                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\n"
+                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\n",
                 encoding="utf-8"
             )
             kayitlar = csv_oku(yol)
@@ -44,7 +44,7 @@ class PerakendeNormalizeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             yol = Path(tmp) / "fiyat.csv"
             yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim\\nCeri Domates,20,1,kg\\n",
+                "kaynak_urun,fiyat_tl,miktar,birim\nCeri Domates,20,1,kg\n",
                 encoding="utf-8"
             )
             self.assertEqual(csv_oku(yol), [])
