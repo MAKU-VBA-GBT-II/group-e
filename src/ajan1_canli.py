@@ -30,23 +30,20 @@ def _robots_izin_kontrol(request_context, hedef_url, onbellek):
     if kok not in onbellek:
         robots_url = f"{kok}/robots.txt"
         yanit = request_context.get(robots_url, timeout=15000)
-        if yanit.status in (404, 410):
-            # RFC 9309: 4xx robots yaniti dosyanin mevcut olmadigini belirtir.
-            onbellek[kok] = None
-        elif yanit.status != 200:
+        if yanit.status != 200:
             raise RuntimeError(
-                f"robots.txt dogrulanamadi (HTTP {yanit.status}); islem durduruldu."
+                f"robots.txt dogrulanamadi (HTTP {yanit.status}); "
+                "fail-closed geregi islem durduruldu."
             )
-        else:
-            parser = RobotFileParser()
-            parser.set_url(robots_url)
-            parser.parse(yanit.text().splitlines())
-            onbellek[kok] = parser
+        parser = RobotFileParser()
+        parser.set_url(robots_url)
+        parser.parse(yanit.text().splitlines())
+        onbellek[kok] = parser
 
     parser = onbellek[kok]
-    if parser is not None and not parser.can_fetch(AJAN, hedef_url):
+    if not parser.can_fetch(AJAN, hedef_url):
         raise PermissionError(f"robots.txt erisimi engelliyor: {hedef_url}")
-    return "ROBOTS_BULUNAMADI_4XX" if parser is None else "ROBOTS_UYGUN"
+    return "ROBOTS_UYGUN"
 
 
 def canli_veri_al():
