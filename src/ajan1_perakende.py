@@ -30,7 +30,7 @@ URUN_ESLESTIRME = {
     "Domates": ("domates", "domates kg", "domates yerli"),
     "Havuç": ("havuç", "havuc"),
     "Ispanak": ("ıspanak", "ispanak"),
-    "Kabak (Bal)": ("kabak bal", "bal kabak"),
+    "Kabak (Bal)": ("kabak bal", "bal kabak", "bal kabağı"),
     "Kabak (Sakız)": ("sakız kabak", "sakiz kabak"),
     "Karnabahar": ("karnabahar",),
     "Lahana (Beyaz)": ("beyaz lahana", "lahana beyaz"),
@@ -38,7 +38,7 @@ URUN_ESLESTIRME = {
     "Mandalina": ("mandalina", "mandalina satsuma"),
     "Muz (Yerli)": ("yerli muz",),
     "Patates": ("patates", "patates kg"),
-    "Patlıcan (Kemer)": ("patlıcan kemer", "kemer patlıcan", "patlican kemer"),
+    "Patlıcan (Kemer)": ("patlıcan kemer", "kemer patlıcan", "patlican kemer", "patlıcan kemer pazar"),
     "Salatalık": ("salatalık", "hıyar", "hiyar", "çengelköy salatalık", "salatalik sera"),
     "Soğan (Kuru)": ("soğan", "sogan", "kuru soğan", "sogan kg"),
 }
@@ -48,6 +48,7 @@ URUN_ESLESTIRME = {
 KAYNAKLAR = {
     "A101 Kapıda": "https://www.a101.com.tr/kapida/meyve-sebze",
     "CarrefourSA Hızlı Gelsin": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
+    "CarrefourSA Hızlı Gelsin (sayfa 2)": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014?sayfa=2",
 }
 
 def _norm(metin: str) -> str:
