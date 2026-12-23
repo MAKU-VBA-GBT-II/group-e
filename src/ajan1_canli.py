@@ -24,30 +24,29 @@ def _aday_tarihler(bugun=None):
 
 
 def _robots_izin_kontrol(request_context, hedef_url, onbellek):
-    """robots.txt okunamıyorsa güvenli tarafta kalıp toplamayı durdurur."""
+    """robots.txt dosyasini alan adi basina bir kez indirip her URL icin denetler."""
     ayrinti = urlparse(hedef_url)
     kok = f"{ayrinti.scheme}://{ayrinti.netloc}"
     if kok not in onbellek:
         robots_url = f"{kok}/robots.txt"
         yanit = request_context.get(robots_url, timeout=15000)
         if yanit.status in (404, 410):
-            # RFC 9309: 4xx robots yanıtı dosyanın mevcut olmadığı anlamına gelir.
-            onbellek[kok] = (True, f"ROBOTS_BULUNAMADI_{yanit.status}")
+            # RFC 9309: 4xx robots yaniti dosyanin mevcut olmadigini belirtir.
+            onbellek[kok] = None
         elif yanit.status != 200:
             raise RuntimeError(
-                f"robots.txt doğrulanamadı (HTTP {yanit.status}); işlem durduruldu."
+                f"robots.txt dogrulanamadi (HTTP {yanit.status}); islem durduruldu."
             )
         else:
-            metin = yanit.text()
             parser = RobotFileParser()
             parser.set_url(robots_url)
-            parser.parse(metin.splitlines())
-            izin = parser.can_fetch(AJAN, hedef_url)
-            onbellek[kok] = (izin, "ROBOTS_UYGUN" if izin else "ROBOTS_ENGELLI")
-    izin, durum = onbellek[kok]
-    if not izin:
-        raise PermissionError(f"robots.txt erişimi engelliyor: {hedef_url}")
-    return durum
+            parser.parse(yanit.text().splitlines())
+            onbellek[kok] = parser
+
+    parser = onbellek[kok]
+    if parser is not None and not parser.can_fetch(AJAN, hedef_url):
+        raise PermissionError(f"robots.txt erisimi engelliyor: {hedef_url}")
+    return "ROBOTS_BULUNAMADI_4XX" if parser is None else "ROBOTS_UYGUN"
 
 
 def canli_veri_al():
