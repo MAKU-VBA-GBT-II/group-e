@@ -64,6 +64,22 @@ class Ajan1CanliTarihTestleri(unittest.TestCase):
             )
 
 
+    def test_robots_dogrulanamazsa_fail_closed_durdurur(self):
+        class Yanit:
+            status = 503
+
+        class Istek:
+            def get(self, url, timeout):
+                return Yanit()
+
+        with self.assertRaises(RuntimeError):
+            ajan1_canli._robots_izin_kontrol(
+                Istek(),
+                ajan1_canli.URL,
+                {},
+            )
+
+
 
 if __name__ == "__main__":
     unittest.main()
