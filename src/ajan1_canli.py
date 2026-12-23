@@ -1,9 +1,10 @@
-
+"""Antalya hal bültenini Playwright ile canlı kaynaktan alır."""
 import json
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.parse import urljoin, urlparse
+from urllib.robotparser import RobotFileParser
 
 from playwright.sync_api import sync_playwright
 
@@ -12,143 +13,150 @@ import ajan1_dogrulama
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-
 URL = "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat"
+AJAN = "RetailE-Egitim-Ajan1"
+
+
+def _aday_tarihler(bugun=None):
+    """Bugünden geriye doğru, en fazla üç günlük yaşa izin veren tarihleri üretir."""
+    bugun = bugun or datetime.now().date()
+    return [bugun - timedelta(days=gun) for gun in range(4)]
+
+
+def _robots_izin_kontrol(request_context, hedef_url, onbellek):
+    """robots.txt okunamıyorsa güvenli tarafta kalıp toplamayı durdurur."""
+    ayrinti = urlparse(hedef_url)
+    kok = f"{ayrinti.scheme}://{ayrinti.netloc}"
+    if kok not in onbellek:
+        robots_url = f"{kok}/robots.txt"
+        yanit = request_context.get(robots_url, timeout=15000)
+        if yanit.status in (404, 410):
+            # RFC 9309: 4xx robots yanıtı dosyanın mevcut olmadığı anlamına gelir.
+            onbellek[kok] = (True, f"ROBOTS_BULUNAMADI_{yanit.status}")
+        elif yanit.status != 200:
+            raise RuntimeError(
+                f"robots.txt doğrulanamadı (HTTP {yanit.status}); işlem durduruldu."
+            )
+        else:
+            metin = yanit.text()
+            parser = RobotFileParser()
+            parser.set_url(robots_url)
+            parser.parse(metin.splitlines())
+            izin = parser.can_fetch(AJAN, hedef_url)
+            onbellek[kok] = (izin, "ROBOTS_UYGUN" if izin else "ROBOTS_ENGELLI")
+    izin, durum = onbellek[kok]
+    if not izin:
+        raise PermissionError(f"robots.txt erişimi engelliyor: {hedef_url}")
+    return durum
 
 
 def canli_veri_al():
-
     with sync_playwright() as p:
-
-        browser = p.chromium.launch(headless=False)
-
+        browser = p.chromium.launch(headless=True)
         try:
-            page = browser.new_page()
+            context = browser.new_context()
+            page = context.new_page()
+            robots_durumlari = {}
 
-            page.goto(
-                URL,
-                wait_until="domcontentloaded",
-                timeout=30000
+            robots_durumlari[URL] = _robots_izin_kontrol(
+                context.request, URL, robots_durumlari
             )
+            page.goto(URL, wait_until="domcontentloaded", timeout=30000)
 
-            # Yalnızca bugünün tarihi aranır.
-            tarih = datetime.now().date()
+            bulunan = None
+            for tarih in _aday_tarihler():
+                print("Kontrol edilen bülten tarihi:", tarih)
+                page.locator('input[type="date"]').fill(tarih.isoformat())
 
-            print("Aranan tarih:", tarih)
+                with page.expect_response(
+                    lambda r: "GetGunlukHalFiyatPdf" in r.url,
+                    timeout=15000
+                ) as cevap:
+                    page.get_by_text("Filtrele", exact=True).click()
 
-            page.locator('input[type="date"]').fill(
-                tarih.isoformat()
-            )
+                response = cevap.value
+                if response.status != 200:
+                    raise RuntimeError(
+                        f"Hal bülteni sorgusu başarısız (HTTP {response.status})."
+                    )
 
-            with page.expect_response(
-                lambda r: "GetGunlukHalFiyatPdf" in r.url,
-                timeout=15000
-            ) as cevap:
+                sonuc = response.json().get("d") or {}
+                pdf_yolu = sonuc.get("PdfUrl")
+                pdf_tarihi = sonuc.get("PdfDate")
+                if not pdf_yolu or not pdf_tarihi:
+                    continue
 
-                page.get_by_text(
-                    "Filtrele", exact=True
-                ).click()
+                gercek_tarih = datetime.strptime(
+                    pdf_tarihi, "%d.%m.%Y"
+                ).date()
+                yas = (datetime.now().date() - gercek_tarih).days
+                if gercek_tarih > datetime.now().date() or yas > 3:
+                    continue
+                if gercek_tarih != tarih:
+                    continue
 
-            response = cevap.value
+                pdf_url = urljoin(URL, pdf_yolu)
+                if urlparse(pdf_url).netloc != urlparse(URL).netloc:
+                    raise ValueError("Beklenmeyen PDF kaynak alan adı.")
 
-            if response.status != 200:
-                raise RuntimeError("Web erisim hatasi")
+                robots_durumlari[pdf_url] = _robots_izin_kontrol(
+                    context.request, pdf_url, robots_durumlari
+                )
+                bulunan = (gercek_tarih, pdf_url)
+                break
 
-            sonuc = response.json().get("d") or {}
-
-            pdf_yolu = sonuc.get("PdfUrl")
-            pdf_tarihi = sonuc.get("PdfDate")
-
-            if not pdf_yolu:
+            if bulunan is None:
                 raise RuntimeError(
-                    f"{tarih} tarihli fiyat listesi bulunamadi."
+                    "Son üç günün (en fazla 3 günlük yaş) hiçbirinde "
+                    "yayımlanmış geçerli hal bülteni bulunamadı."
                 )
 
-            gercek_tarih = datetime.strptime(
-                pdf_tarihi, "%d.%m.%Y"
-            ).date()
-
-            if gercek_tarih != tarih:
-                raise ValueError(
-                    "PDF tarihi aranan tarihle uyusmuyor."
-                )
-
-            pdf_url = urljoin(URL, pdf_yolu)
-
-            if urlparse(pdf_url).netloc != urlparse(URL).netloc:
-                raise ValueError("Beklenmeyen kaynak")
-
-            time.sleep(5)
-
-            pdf = page.request.get(
-                pdf_url,
-                timeout=30000
-            )
-
+            tarih, pdf_url = bulunan
+            time.sleep(5)  # Kaynağa istekler arasında bekleme uygula.
+            pdf = context.request.get(pdf_url, timeout=30000)
             if pdf.status != 200:
-                raise RuntimeError("PDF indirilemedi")
+                raise RuntimeError(f"PDF indirilemedi (HTTP {pdf.status}).")
 
             icerik = pdf.body()
-
             if not icerik.startswith(b"%PDF-"):
-                raise ValueError("Gecersiz PDF")
+                raise ValueError("Kaynak geçerli bir PDF döndürmedi.")
 
-            dosya = DATA / (
-                f"hal-{tarih.strftime('%d-%m-%Y')}.pdf"
-            )
-
+            dosya = DATA / f"hal-{tarih.strftime('%d-%m-%Y')}.pdf"
             dosya.write_bytes(icerik)
 
             ajan1_hal.PDF = dosya
             ajan1_hal.hal_verisi_oku()
 
             cikti = DATA / "ajan1-hal-cikti.json"
-
-            veri = json.loads(
-                cikti.read_text(encoding="utf-8")
-            )
-
+            veri = json.loads(cikti.read_text(encoding="utf-8"))
             veri["arac_izi"].update({
                 "arac": "Playwright + Chromium + pdfplumber",
                 "veri_modu": "canli_web",
-                "ziyaret_edilen_url": [URL, pdf_url]
+                "ziyaret_edilen_url": [URL, pdf_url],
+                "robots_txt": robots_durumlari
             })
 
             for kayit in veri["kayitlar"]:
-
                 kayit["kaynak"] = pdf_url
-
                 if kayit["veri_tarihi"] != tarih.isoformat():
-                    raise ValueError("Veri tarihi uyusmuyor")
+                    raise ValueError("PDF içindeki veri tarihi doğrulanamadı.")
 
             cikti.write_text(
-                json.dumps(
-                    veri,
-                    ensure_ascii=False,
-                    indent=2
-                ),
+                json.dumps(veri, ensure_ascii=False, indent=2),
                 encoding="utf-8"
             )
-
             ajan1_dogrulama.dogrula()
-
-            print("BASARILI: CANLI WEB VERISI ALINDI")
+            print(f"BASARILI: {tarih} tarihli canlı bülten alındı.")
             return
-
         finally:
             browser.close()
 
 
 if __name__ == "__main__":
-
     try:
         canli_veri_al()
-
         print("BASARILI: CANLI VERI TOPLAMA TAMAMLANDI")
-
     except Exception as hata:
-
         print("HATA: CANLI VERI TOPLAMA BASARISIZ")
         print("HATA DETAYI:", hata)
-
         raise SystemExit(1)
