@@ -51,7 +51,7 @@ KAYNAKLAR = {
 }
 
 def _norm(metin: str) -> str:
-    return re.sub(r"\\s+", " ", (metin or "").strip().casefold())
+    return re.sub(r"\s+", " ", (metin or "").strip().casefold())
 
 def urun_eslestir(kaynak_adi: str) -> str | None:
     ad = _norm(kaynak_adi)
@@ -97,9 +97,9 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
     # Ornek: Sivri Biber Paket 300 G₺54,90 / Domates Kg₺99,50
     desen = re.compile(
         r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)"
-        r"(?:\\s+(?:paket|file|tabak))?\\s*"
-        r"(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*(?P<birim>kg|g|gr|gram))"
-        r"\\s*₺\\s*(?P<fiyat>\\d[\\d.]*[,\\.]?\\d*)",
+        r"(?:\s+(?:paket|file|tabak))?\s*"
+        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>kg|g|gr|gram))"
+        r"\s*₺\s*(?P<fiyat>\d[\d.]*[,\.]?\d*)",
         re.IGNORECASE,
     )
     for es in desen.finditer(metin):
