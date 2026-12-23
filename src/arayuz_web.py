@@ -1124,11 +1124,32 @@ class DurumYoneticisi:
                     if not hal_aktif:
                         return
                     self._aktif_parametreleri_yaz(parametreler, csv_bilgi)
+                filtre_var = bool(parametreler and str(parametreler.get("urun_filtresi") or "").strip())
+                yedek_hedefler = (
+                    "data/ajan2-analiz-cikti.json",
+                    "data/ajan2-red-cikti.json",
+                    "data/ajan3-final-cikti.json",
+                    "data/ajan3-red-cikti.json",
+                    "reports/final-yonetici-raporu.md",
+                )
+                yedekler = {}
+                if filtre_var:
+                    for goreli in yedek_hedefler:
+                        p = KOK_DIZIN / goreli
+                        yedekler[goreli] = p.read_bytes() if p.is_file() else None
+
                 _istemci_izleyici_etkinlestir(_istemci_kaydet)
                 try:
                     baslangic_mtime = self._cikti_mtime_al()
                     sonuc = ork.kosuyu_yurut(gorev, red_senaryosu_testi=red_test)
                     sonuc, koruma_mesaj = self._bayat_rapor_kontrol(sonuc, baslangic_mtime)
+                    if filtre_var:
+                        for goreli, icerik in yedekler.items():
+                            p = KOK_DIZIN / goreli
+                            if icerik is None:
+                                p.unlink(missing_ok=True)
+                            else:
+                                p.write_bytes(icerik)
                 finally:
                     _istemci_izleyici_kapat()
                 with self.lock:
