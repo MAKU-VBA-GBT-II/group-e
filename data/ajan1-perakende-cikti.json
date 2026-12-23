@@ -1,0 +1,798 @@
+{
+  "mesaj_tipi": "perakende_piyasa_verisi",
+  "ureten_ajan": "ajan-1",
+  "uretim_zamani": "2026-12-23T18:28:05+00:00",
+  "veri_modu": "canli_web",
+  "kaynak_durumlari": {
+    "Market Fiyatı API": {
+      "url": "https://api.marketfiyati.org.tr/api/v3/searchByCategories",
+      "durum": "ERISILDI",
+      "toplam_api_urun": 132,
+      "toplanan_kayit": 78,
+      "not": "Resmi marketfiyati.org.tr API uzerinden canli TL/kg birim fiyatlari alindi."
+    }
+  },
+  "kayitlar": [
+    {
+      "urun": "Biber (Çarliston)",
+      "kaynak_urun": "Çarliston Biber Paket 300 Gr",
+      "perakende_fiyat_tl_kg": 131.6667,
+      "paket_fiyati_tl": 39.5,
+      "veri_tarihi": "23.12.2026 08:23",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Şeker Domates 250 Gr",
+      "perakende_fiyat_tl_kg": 343.6,
+      "paket_fiyati_tl": 85.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Köygarajı Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patlıcan (Kemer)",
+      "kaynak_urun": "Kemer Patlıcan 1 Kg",
+      "perakende_fiyat_tl_kg": 125.0,
+      "paket_fiyati_tl": 125.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patlıcan (Kemer)",
+      "kaynak_urun": "Kemer Patlıcan 1 Kg",
+      "perakende_fiyat_tl_kg": 189.95,
+      "paket_fiyati_tl": 189.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 79.9,
+      "paket_fiyati_tl": 79.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Garaj)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 87.0,
+      "paket_fiyati_tl": 87.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 99.5,
+      "paket_fiyati_tl": 99.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 99.95,
+      "paket_fiyati_tl": 99.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 109.0,
+      "paket_fiyati_tl": 109.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon 1 Kg",
+      "perakende_fiyat_tl_kg": 35.9,
+      "paket_fiyati_tl": 35.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon 1 Kg",
+      "perakende_fiyat_tl_kg": 39.0,
+      "paket_fiyati_tl": 39.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon 1 Kg",
+      "perakende_fiyat_tl_kg": 39.0,
+      "paket_fiyati_tl": 39.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon 1 Kg",
+      "perakende_fiyat_tl_kg": 39.0,
+      "paket_fiyati_tl": 39.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Garaj)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Çarliston)",
+      "kaynak_urun": "Çarliston Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Çarliston)",
+      "kaynak_urun": "Çarliston Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 99.95,
+      "paket_fiyati_tl": 99.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Havuç",
+      "kaynak_urun": "Havuç 1 Kg",
+      "perakende_fiyat_tl_kg": 59.0,
+      "paket_fiyati_tl": 59.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Havuç",
+      "kaynak_urun": "Havuç 1 Kg",
+      "perakende_fiyat_tl_kg": 59.0,
+      "paket_fiyati_tl": 59.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "İthal Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 124.0,
+      "paket_fiyati_tl": 124.0,
+      "veri_tarihi": "23.12.2026 08:28",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "İthal Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 124.9,
+      "paket_fiyati_tl": 124.9,
+      "veri_tarihi": "23.12.2026 08:28",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Hilmi Dolmacı Cadısparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "İthal Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 159.95,
+      "paket_fiyati_tl": 159.95,
+      "veri_tarihi": "23.12.2026 08:28",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 89.0,
+      "paket_fiyati_tl": 89.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Garaj)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 99.5,
+      "paket_fiyati_tl": 99.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 109.95,
+      "paket_fiyati_tl": 109.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Kokteyl Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 149.0,
+      "paket_fiyati_tl": 149.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Dolma)",
+      "kaynak_urun": "Dolma Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 119.0,
+      "paket_fiyati_tl": 119.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Dolma)",
+      "kaynak_urun": "Dolma Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 125.0,
+      "paket_fiyati_tl": 125.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Cihan)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Karnabahar",
+      "kaynak_urun": "Karnabahar 1 Kg",
+      "perakende_fiyat_tl_kg": 64.9,
+      "paket_fiyati_tl": 64.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Gülbirlik)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Karnabahar",
+      "kaynak_urun": "Karnabahar 1 Kg",
+      "perakende_fiyat_tl_kg": 99.95,
+      "paket_fiyati_tl": 99.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 34.5,
+      "paket_fiyati_tl": 34.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Garaj)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 39.5,
+      "paket_fiyati_tl": 39.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 39.5,
+      "paket_fiyati_tl": 39.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 39.9,
+      "paket_fiyati_tl": 39.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Çengelköy Salatalık 1 Kg",
+      "perakende_fiyat_tl_kg": 169.0,
+      "paket_fiyati_tl": 169.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Atıştırmalık Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 49.0,
+      "paket_fiyati_tl": 49.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Sivri)",
+      "kaynak_urun": "Sivri Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 109.0,
+      "paket_fiyati_tl": 109.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Sivri)",
+      "kaynak_urun": "Sivri Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 119.95,
+      "paket_fiyati_tl": 119.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates Pembe 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Domates Pembe 1 Kg",
+      "perakende_fiyat_tl_kg": 149.0,
+      "paket_fiyati_tl": 149.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Gülbirlik)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Salkım Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Salkım Domates 1 Kg",
+      "perakende_fiyat_tl_kg": 119.0,
+      "paket_fiyati_tl": 119.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_urun": "EKO Yerli Muz 1 Kg",
+      "perakende_fiyat_tl_kg": 63.92,
+      "paket_fiyati_tl": 63.92,
+      "veri_tarihi": "23.12.2026 08:24",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Ismetpaşa)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Torpat Elma Dilim Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 119.95,
+      "paket_fiyati_tl": 119.95,
+      "veri_tarihi": "23.12.2026 08:20",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Meydan Avm Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patlıcan (Kemer)",
+      "kaynak_urun": "Patlıcan 1 Kg",
+      "perakende_fiyat_tl_kg": 125.0,
+      "paket_fiyati_tl": 125.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patlıcan (Kemer)",
+      "kaynak_urun": "Patlıcan 1 Kg",
+      "perakende_fiyat_tl_kg": 149.5,
+      "paket_fiyati_tl": 149.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Kabak (Sakız)",
+      "kaynak_urun": "Kabak 1 Kg",
+      "perakende_fiyat_tl_kg": 119.5,
+      "paket_fiyati_tl": 119.5,
+      "veri_tarihi": "23.12.2026 08:24",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Kızartmalık Patates 1 Kg",
+      "perakende_fiyat_tl_kg": 45.0,
+      "paket_fiyati_tl": 45.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Dolma)",
+      "kaynak_urun": "Dolmalık Biber Paket 300 Gr",
+      "perakende_fiyat_tl_kg": 198.3333,
+      "paket_fiyati_tl": 59.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Salatalık 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Salatalık 1 Kg",
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Salatalık 1 Kg",
+      "perakende_fiyat_tl_kg": 99.5,
+      "paket_fiyati_tl": 99.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Salatalık 1 Kg",
+      "perakende_fiyat_tl_kg": 119.0,
+      "paket_fiyati_tl": 119.0,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Ayazmana)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_urun": "Mor Soğan 1 Kg",
+      "perakende_fiyat_tl_kg": 59.5,
+      "paket_fiyati_tl": 59.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_urun": "Mor Soğan 1 Kg",
+      "perakende_fiyat_tl_kg": 59.9,
+      "paket_fiyati_tl": 59.9,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_urun": "File Arpacık Soğan 500 Gr",
+      "perakende_fiyat_tl_kg": 199.0,
+      "paket_fiyati_tl": 99.5,
+      "veri_tarihi": "23.12.2026 08:22",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Patates",
+      "kaynak_urun": "Kızartmalık Patates File 1 Kg",
+      "perakende_fiyat_tl_kg": 59.5,
+      "paket_fiyati_tl": 59.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Sivri)",
+      "kaynak_urun": "Sivri Biber Paket 300 Gr",
+      "perakende_fiyat_tl_kg": 183.0,
+      "paket_fiyati_tl": 54.9,
+      "veri_tarihi": "23.12.2026 08:21",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon File Ekonomik 1 Kg",
+      "perakende_fiyat_tl_kg": 29.95,
+      "paket_fiyati_tl": 29.95,
+      "veri_tarihi": "23.12.2026 08:28",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Hıyar 1 Kg",
+      "perakende_fiyat_tl_kg": 139.95,
+      "paket_fiyati_tl": 139.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_urun": "Çengelköy Salatalık 500 Gr",
+      "perakende_fiyat_tl_kg": 179.0,
+      "paket_fiyati_tl": 89.5,
+      "veri_tarihi": "23.12.2026 08:26",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Hilmi Dolmacı Cadısparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_urun": "Soğan 1 Kg",
+      "perakende_fiyat_tl_kg": 39.5,
+      "paket_fiyati_tl": 39.5,
+      "veri_tarihi": "23.12.2026 08:24",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_urun": "Soğan 1 Kg",
+      "perakende_fiyat_tl_kg": 39.9,
+      "paket_fiyati_tl": 39.9,
+      "veri_tarihi": "23.12.2026 08:24",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Lahana (Beyaz)",
+      "kaynak_urun": "Beyaz Lahana 1 Kg",
+      "perakende_fiyat_tl_kg": 34.9,
+      "paket_fiyati_tl": 34.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Cihan)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Lahana (Beyaz)",
+      "kaynak_urun": "Beyaz Lahana 1 Kg",
+      "perakende_fiyat_tl_kg": 39.5,
+      "paket_fiyati_tl": 39.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Kabak (Bal)",
+      "kaynak_urun": "Balkabağı Çeşitleri 1 Kg",
+      "perakende_fiyat_tl_kg": 65.9,
+      "paket_fiyati_tl": 65.9,
+      "veri_tarihi": "23.12.2026 08:22",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 34.9,
+      "paket_fiyati_tl": 34.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Tarım Kredi (Isparta Merkez Ayazmana)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 35.0,
+      "paket_fiyati_tl": 35.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 35.9,
+      "paket_fiyati_tl": 35.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 39.9,
+      "paket_fiyati_tl": 39.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Vatan Mah)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Kabak (Sakız)",
+      "kaynak_urun": "Sakız Kabak 1 Kg",
+      "perakende_fiyat_tl_kg": 119.5,
+      "paket_fiyati_tl": 119.5,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Gülbirlik)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Kabak (Sakız)",
+      "kaynak_urun": "Sakız Kabak 1 Kg",
+      "perakende_fiyat_tl_kg": 129.95,
+      "paket_fiyati_tl": 129.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Naturel Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 39.95,
+      "paket_fiyati_tl": 39.95,
+      "veri_tarihi": "23.12.2026 08:20",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Davraz Isparta M Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Biber (Kapya)",
+      "kaynak_urun": "Kapya Biber 1 Kg",
+      "perakende_fiyat_tl_kg": 149.0,
+      "paket_fiyati_tl": 149.0,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "BİM (Gülcü  Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Kokteyl Domates 500 Gr",
+      "perakende_fiyat_tl_kg": 139.8,
+      "paket_fiyati_tl": 69.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "ŞOK (Isparta Cihan)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Domates",
+      "kaynak_urun": "Kokteyl Domates 500 Gr",
+      "perakende_fiyat_tl_kg": 189.8,
+      "paket_fiyati_tl": 94.9,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Gülevler Isparta)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_urun": "Murcott Mandalina 1 Kg",
+      "perakende_fiyat_tl_kg": 59.95,
+      "paket_fiyati_tl": 59.95,
+      "veri_tarihi": "23.12.2026 08:27",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "Migros (Halıkent Isparta Mm Migros)",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Havuç",
+      "kaynak_urun": "Havuç Paket 350 Gr",
+      "perakende_fiyat_tl_kg": 131.1429,
+      "paket_fiyati_tl": 45.9,
+      "veri_tarihi": "23.12.2026 08:22",
+      "kaynak": "https://marketfiyati.org.tr/kategori/meyve-ve-sebze",
+      "market": "A101 (Sav Yolu Merkez Isparta)",
+      "kaynak_durum": "canli_web"
+    }
+  ],
+  "not": "Agirligi belirsiz adet/bag urunleri TL/kg karsilastirmasina alinmaz."
+}

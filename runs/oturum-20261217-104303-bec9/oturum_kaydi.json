@@ -1,0 +1,22 @@
+{
+  "oturum_id": "oturum-20261217-104303-bec9",
+  "acp_session_id": null,
+  "baslangic_zamani": "2026-12-17T10:43:03Z",
+  "bitis_zamani": "2026-12-17T10:43:03Z",
+  "kullanici_gorevi": "Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret.",
+  "secilen_acp_araci": "Mistral Vibe (Zed ACP)",
+  "son_durum": "hata",
+  "toplam_geri_gonderme_turu": 0,
+  "maksimum_geri_gonderme_siniri": 2,
+  "ara_cikti_dosyalari": [],
+  "arac_izleri": [
+    {
+      "zaman_damgasi": "2026-12-17T10:43:03Z",
+      "ajan": "cekirdek",
+      "acp_araci": "Mistral Vibe (Zed ACP)",
+      "asama": "hata",
+      "detay": "Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'vibe-acp'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+    }
+  ],
+  "son_cikti_ozeti": "Calisma sirasinda hata olustu: Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'vibe-acp'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+}

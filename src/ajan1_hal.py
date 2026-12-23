@@ -52,6 +52,8 @@ def _robots_izin(context, url):
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
         yanit = context.request.get(robots_url, timeout=15000)
+        if yanit.status == 404:
+            return True, "ROBOTS_YOK_404_IZINLI"
         if yanit.status != 200:
             return False, f"ROBOTS_HTTP_{yanit.status}"
         parser = RobotFileParser()
@@ -74,9 +76,10 @@ def guncel_pdf_indir():
             if not izin:
                 raise RuntimeError(f"Hal sayfasi robots kontrolu: {durum}")
             page = context.new_page()
-            yanit = page.goto(KAYNAK_SAYFA, wait_until="domcontentloaded", timeout=30000)
+            yanit = page.goto(KAYNAK_SAYFA, wait_until="commit", timeout=60000)
             if yanit is None or yanit.status >= 400:
                 raise RuntimeError(f"Hal sayfasi HTTP hatasi: {yanit.status if yanit else 'yanit yok'}")
+            page.wait_for_timeout(3000)
             pdf_adaylari = []
             for link in page.locator("a[href]").all():
                 href = link.get_attribute("href") or ""
@@ -169,7 +172,7 @@ def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA, canli_erisim_raporu=N
                             kayitlar[standart] = {
                                 "urun": standart,
                                 "kaynak_urun": ham_ad,
-                                "kategori": "Gida",
+                                "kategori": "Gıda",
                                 "piyasa_min_fiyat": minimum,
                                 "piyasa_max_fiyat": maksimum,
                                 "piyasa_ort_fiyat": round((minimum + maksimum) / 2, 4),
@@ -249,3 +252,4 @@ if __name__ == "__main__":
                 },
             }, ensure_ascii=False, indent=2), encoding="utf-8")
         raise SystemExit(f"HATA: {hata}")
+

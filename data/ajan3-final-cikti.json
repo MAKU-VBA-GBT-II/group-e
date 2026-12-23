@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "final_rapor",
-  "uretim_zamani": "2026-12-14T14:59:01Z",
+  "uretim_zamani": "2026-12-23T18:52:35Z",
   "ureten_ajan": "ajan-3",
   "hedef_ajan": "yonetim",
   "durum": "ONAYLANDI",
@@ -21,7 +21,7 @@
   "denetim_ozeti": {
     "genel_durum": "ONAYLANDI",
     "sozlesme_uyumu": "TAM UYUMLU (docs/mesaj-bicimi.md)",
-    "kaynak_izlenebilirlik_kontrolu": "BASARILI (4/4 urun kaynak + uretim_zamani dogrulandi)",
+    "kaynak_izlenebilirlik_kontrolu": "BASARILI (1/1 urun kaynak + uretim_zamani dogrulandi)",
     "g2_csv_capraz_kontrol": "BASARILI (30 Gida islemi, 7 Antalya islemi, 150.18 TL ort. birim fiyat)",
     "ajan2_red_kaniti_kontrolu": "BASARILI (VAL_STALE_DATA dogrulandi)",
     "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)"
@@ -35,64 +35,32 @@
       "Kozmetik"
     ],
     "mevcut_antalya_gida_ort_fiyat": 150.18,
-    "yeni_taze_portfoy_ort_raf_fiyati": 87.15,
-    "yuksek_oncelikli_urunler": [
-      "Elma",
+    "yeni_taze_portfoy_ort_raf_fiyati": 97.03,
+    "yuksek_oncelikli_urunler": [],
+    "kontrollu_alim_urunleri": [
       "Domates"
     ],
-    "kontrollu_alim_urunleri": [
-      "Biber",
-      "Salatalık"
-    ]
+    "uygulanan_parametreler": {
+      "urun_filtresi": "Domates",
+      "fire_lojistik_yuzde": 15.0,
+      "min_kar_marji_yuzde": 15.0,
+      "satis_csv": "data/perakende-satislari-g2.csv"
+    }
   },
   "onaylanan_urun_tablosu": [
     {
-      "urun": "Elma",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
-      "denetim_zamani": "2026-12-14T14:59:01Z",
-      "hal_ortalama_maliyet": 42.5,
-      "fire_lojistik_dahil_maliyet": 48.87,
-      "onerilen_raf_fiyati": 61.09,
-      "tahmini_brut_kar_marji_yuzde": 30.4,
-      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)",
-      "denetim_durumu": "ONAYLANDI"
-    },
-    {
-      "urun": "Biber",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
-      "denetim_zamani": "2026-12-14T14:59:01Z",
-      "hal_ortalama_maliyet": 55.0,
-      "fire_lojistik_dahil_maliyet": 63.25,
-      "onerilen_raf_fiyati": 79.06,
-      "tahmini_brut_kar_marji_yuzde": 30.4,
-      "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)",
-      "denetim_durumu": "ONAYLANDI"
-    },
-    {
       "urun": "Domates",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
-      "denetim_zamani": "2026-12-14T14:59:01Z",
-      "hal_ortalama_maliyet": 45.0,
-      "fire_lojistik_dahil_maliyet": 51.75,
-      "onerilen_raf_fiyati": 64.69,
-      "tahmini_brut_kar_marji_yuzde": 30.4,
-      "tedarik_karari": "Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon)",
-      "denetim_durumu": "ONAYLANDI"
-    },
-    {
-      "urun": "Salatalık",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/590a5c9e-c527-4adf-8e67-ce4385a911ab_14.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-14T14:58:51Z",
-      "denetim_zamani": "2026-12-14T14:59:01Z",
-      "hal_ortalama_maliyet": 100.0,
-      "fire_lojistik_dahil_maliyet": 115.0,
-      "onerilen_raf_fiyati": 143.75,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/afadb1b9-8981-4297-a4bc-9040d258947d_23.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-23T18:51:11Z",
+      "denetim_zamani": "2026-12-23T18:52:35Z",
+      "hal_ortalama_maliyet": 67.5,
+      "fire_lojistik_dahil_maliyet": 77.62,
+      "onerilen_raf_fiyati": 97.03,
       "tahmini_brut_kar_marji_yuzde": 30.4,
       "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "oturum_id": "oturum-20261221-090732-1576",
+  "acp_session_id": null,
+  "baslangic_zamani": "2026-12-21T09:07:32Z",
+  "bitis_zamani": "2026-12-21T09:09:23Z",
+  "kullanici_gorevi": "Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret.\n\n[Kullanici Parametreleri]\n- Urun/Kategori Filtresi: Duş Jeli\n- Fire + Lojistik Orani: %15 (0.15)\n- Minimum Hedef Kar Marji: %15",
+  "secilen_acp_araci": "Claude Code (Zed ACP)",
+  "son_durum": "hata",
+  "toplam_geri_gonderme_turu": 0,
+  "maksimum_geri_gonderme_siniri": 2,
+  "ara_cikti_dosyalari": [],
+  "arac_izleri": [
+    {
+      "zaman_damgasi": "2026-12-21T09:07:32Z",
+      "ajan": "cekirdek",
+      "acp_araci": "Claude Code (Zed ACP)",
+      "asama": "acp_alt_surec_baslatildi",
+      "detay": "npx.CMD -y @agentclientprotocol/claude-agent-acp"
+    },
+    {
+      "zaman_damgasi": "2026-12-21T09:09:23Z",
+      "ajan": "cekirdek",
+      "acp_araci": "Claude Code (Zed ACP)",
+      "asama": "hata",
+      "detay": "Zed ACP alt sureci kapandi (cikis kodu: None)."
+    }
+  ],
+  "son_cikti_ozeti": "Calisma sirasinda hata olustu: Zed ACP alt sureci kapandi (cikis kodu: None)."
+}

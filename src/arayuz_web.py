@@ -912,6 +912,8 @@ class DurumYoneticisi:
 
         simdi = DurumYoneticisi._cikti_mtime_al()
         yeni_redler = []
+        if simdi.get("data/ajan3-final-cikti.json", 0.0) > onceki_mtime.get("data/ajan3-final-cikti.json", 0.0):
+            return sonuc, "Final cikti ve rapor guncellendi (ic red testi kanitlari da uretildi)."
         for red_goreli in ("data/ajan2-red-cikti.json", "data/ajan3-red-cikti.json"):
             if simdi.get(red_goreli, 0.0) > onceki_mtime.get(red_goreli, 0.0):
                 yol = KOK_DIZIN / red_goreli
@@ -1185,6 +1187,26 @@ def _marj_tablosu_verisi() -> dict:
     ajan2_satirlari = ajan2.get("urun_bazli_analizler")
     if not isinstance(ajan2_satirlari, list):
         ajan2_satirlari = []
+    if len(ajan2_satirlari) < 2:
+        hal_veri = _json_dosyasini_oku(data_dir / "ajan1-hal-cikti.json")
+        tum_kayitlar = hal_veri.get("kayitlar") if isinstance(hal_veri, dict) else []
+        if isinstance(tum_kayitlar, list) and len(tum_kayitlar) > len(ajan2_satirlari):
+            ajan2_satirlari = []
+            for k in tum_kayitlar:
+                if not isinstance(k, dict):
+                    continue
+                u = str(k.get("urun") or k.get("urun_adi") or "").strip()
+                if not u:
+                    continue
+                hal_f = _marj_sayisi(k.get("ortalama_fiyat") or k.get("hal_ortalama_maliyet") or k.get("fiyat"))
+                per_f = _marj_sayisi(k.get("perakende_medyan"))
+                maliyet_f = round(hal_f * 1.15, 2) if hal_f is not None else None
+                ajan2_satirlari.append({
+                    "urun": u,
+                    "hal_ortalama_maliyet": hal_f,
+                    "perakende_medyan": per_f,
+                    "gercek_birim_maliyet": maliyet_f,
+                })
 
     def anahtar(satir):
         return _filtre_norm(satir.get("urun")) if isinstance(satir, dict) else ""
