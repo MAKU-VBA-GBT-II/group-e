@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from src.ajan1_perakende import (
-    urun_eslestir, tl_kg_hesapla, csv_oku, _satir_kayitlari
+    urun_eslestir, tl_kg_hesapla, csv_oku, _satir_kayitlari, _carrefour_kayitlari
 )
 
 class PerakendeNormalizeTest(unittest.TestCase):
@@ -47,6 +47,23 @@ class PerakendeNormalizeTest(unittest.TestCase):
         self.assertEqual(len(kayitlar), 1)
         self.assertEqual(kayitlar[0]["urun"], "Biber (Sivri)")
         self.assertAlmostEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 183.0)
+
+    def test_carrefour_sayfa2_taze_urunleri(self):
+        metin = (
+            "Beyaz Lahana Kg\\n35.90 TL\\n"
+            "Karnabahar Kg\\n119.90 TL\\n"
+            "Kabak Sakız kg\\n139.95 TL\\n"
+            "Patlıcan Kemer Pazar kg\\n199.95 TL\\n"
+            "Brokoli Kg\\n159.95 TL\\n"
+            "Bal Kabağı Kg\\n34.90 TL"
+        )
+        kayitlar = _carrefour_kayitlari(
+            metin, "CarrefourSA", "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014?sayfa=2", "2026-12-23"
+        )
+        self.assertEqual(len(kayitlar), 6)
+        self.assertEqual(kayitlar[0]["urun"], "Lahana (Beyaz)")
+        self.assertEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 35.9)
+        self.assertEqual(kayitlar[-1]["urun"], "Kabak (Bal)")
 
     def test_csv_fallback_gramaj_normalizasyonu(self):
         with tempfile.TemporaryDirectory() as tmp:
