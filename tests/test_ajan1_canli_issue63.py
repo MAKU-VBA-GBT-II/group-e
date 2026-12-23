@@ -45,5 +45,25 @@ class Ajan1CanliTarihTestleri(unittest.TestCase):
             )
 
 
+    def test_robots_pdf_yolunu_da_engelleyebilir(self):
+        class Yanit:
+            status = 200
+
+            def text(self):
+                return "User-agent: *\\nDisallow: /pdf/"
+
+        class Istek:
+            def get(self, url, timeout):
+                return Yanit()
+
+        with self.assertRaises(PermissionError):
+            ajan1_canli._robots_izin_kontrol(
+                Istek(),
+                "https://gezipanel.antalya.bel.tr/pdf/hal.pdf",
+                {},
+            )
+
+
+
 if __name__ == "__main__":
     unittest.main()
