@@ -89,7 +89,12 @@ def robots_kontrolu(request_context, url: str) -> str:
         return f"ROBOTS_DOGRULANAMADI_{type(hata).__name__}"
 
 def _fiyat_sayi(metin: str) -> float:
-    return float(metin.replace(".", "").replace(",", "."))
+    metin = metin.strip().replace(" ", "")
+    if "," in metin:
+        metin = metin.replace(".", "").replace(",", ".")
+    elif "." in metin and len(metin.rsplit(".", 1)[1]) != 2:
+        metin = metin.replace(".", "")
+    return float(metin)
 
 def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
     """A101 listesinde urun+gramaj+TL ayni satirda; belirsiz birimleri atlar."""
@@ -128,6 +133,48 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
         })
     return bulunan
 
+def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
+    """CarrefourSA kategori metninde urun adi ve takip eden TL satirini esler."""
+    satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
+    sonuc = []
+    urun_deseni = re.compile(
+        r"^(?P<ad>.+?)\\s+(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*(?P<birim>kg|g|gr)|(?P<birim2>kg))$",
+        re.IGNORECASE,
+    )
+    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\\s*TL", re.IGNORECASE)
+    for i, satir in enumerate(satirlar):
+        es = urun_deseni.match(satir)
+        if not es:
+            continue
+        ad = es.group("ad").strip()
+        urun = urun_eslestir(ad)
+        if not urun:
+            continue
+        birim = (es.group("birim") or es.group("birim2") or "").lower()
+        miktar = float((es.group("miktar") or "1").replace(",", "."))
+        fiyat_satiri = next((satirlar[j] for j in range(i + 1, min(i + 4, len(satirlar)))
+                             if fiyat_deseni.search(satirlar[j])), None)
+        if not fiyat_satiri:
+            continue
+        fiyatlar = fiyat_deseni.findall(fiyat_satiri)
+        if not fiyatlar:
+            continue
+        # Kampanya satirinda son fiyat gecerli indirimli fiyattir.
+        fiyat = _fiyat_sayi(fiyatlar[-1])
+        try:
+            tlkg = tl_kg_hesapla(fiyat, miktar, birim)
+        except ValueError:
+            continue
+        sonuc.append({
+            "urun": urun, "kaynak_urun": ad,
+            "perakende_fiyat_tl_kg": tlkg, "paket_fiyati_tl": fiyat,
+            "paket_miktari": miktar, "paket_birimi": birim,
+            "veri_tarihi": tarih, "kaynak": url, "market": kaynak,
+            "kaynak_durum": "canli_web",
+            "fiyat_notu": "Son fiyat satiri kullanildi; kampanya/konum etkisi olabilir."
+        })
+    return sonuc
+
 def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], dict]:
     """Playwright Chromium ile izinli kategori sayfalarini tek tek okur."""
     kaynaklar = kaynaklar or KAYNAKLAR
@@ -155,7 +202,9 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                     }
                     continue
                 metin = page.locator("body").inner_text(timeout=15000)
-                yeni = _satir_kayitlari(metin, ad, url, tarih)
+                yeni = (_carrefour_kayitlari(metin, ad, url, tarih)
+                        if "carrefour" in ad.casefold()
+                        else _satir_kayitlari(metin, ad, url, tarih))
                 kayitlar.extend(yeni)
                 durumlar[ad] = {
                     "url": url, "durum": "ERISILDI",
