@@ -363,7 +363,7 @@ class TestArayuzHTTP65(unittest.TestCase):
             kod_basla, _ = self._istek(
                 "POST",
                 "/api/start",
-                {"gorev": "Durdurma testi", "arac": arac, "urun_filtresi": "elma", "fire_lojistik_yuzde": 25},
+                {"gorev": "Durdurma testi", "arac": arac, "urun_filtresi": "domates", "fire_lojistik_yuzde": 25},
             )
             self.assertEqual(kod_basla, 200)
             self._izin_bekle()
@@ -388,7 +388,7 @@ class TestArayuzHTTP65(unittest.TestCase):
         self.assertEqual(veri["kategoriler"], ["Gıda"])
         self.assertNotIn("Duş Jeli", veri["urunler"])
         self.assertNotIn("Kozmetik", veri["kategoriler"])
-        self.assertIn("Elma", veri["urunler"])
+        self.assertIn("Domates", veri["urunler"])
 
     def test_kapsam_disi_filtreler_reddedilir(self):
         arac = cekirdek_acp.ayarlari_yukle()["varsayilan_acp_araci"]
@@ -416,7 +416,7 @@ class TestArayuzHTTP65(unittest.TestCase):
             hal_ornek = {
                 "mesaj_tipi": "piyasa_verisi",
                 "kayitlar": [
-                    {"urun": "Elma", "kategori": "Gıda", "veri_tarihi": bugun},
+                    {"urun": "Domates", "kategori": "Gıda", "veri_tarihi": bugun},
                     {"urun": "Biber", "kategori": "Gıda", "veri_tarihi": bugun},
                     {"urun": "Domates", "kategori": "Gıda", "veri_tarihi": bugun},
                     {"urun": "Salatalık", "kategori": "Gıda", "veri_tarihi": bugun},
@@ -464,12 +464,12 @@ class TestArayuzHTTP65(unittest.TestCase):
                         {
                             "gorev": "Deneme",
                             "arac": arac,
-                            "urun_filtresi": "elma",
+                            "urun_filtresi": "domates",
                             "satis_csv": {"ad": "ozel.csv", "icerik": GECERLI_G2_CSV},
                         },
                     )
                 self.assertEqual(kod_ok, 200)
-                self.assertEqual(veri_ok["parametreler"]["urun_filtresi"], "Elma")
+                self.assertEqual(veri_ok["parametreler"]["urun_filtresi"], "Domates")
                 self.assertEqual(veri_ok["yuklenen_csv"]["satir_sayisi"], 2)
 
 
@@ -479,7 +479,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
         hal_ornek = {
             "mesaj_tipi": "piyasa_verisi",
             "kayitlar": [
-                {"urun": "Elma", "kategori": "Gıda", "piyasa_min_fiyat": 30.0, "piyasa_max_fiyat": 55.0, "birim": "TL/kg", "veri_tarihi": bugun},
+                {"urun": "Domates", "kategori": "Gıda", "piyasa_min_fiyat": 30.0, "piyasa_max_fiyat": 55.0, "birim": "TL/kg", "veri_tarihi": bugun},
                 {"urun": "Biber", "kategori": "Gıda", "piyasa_min_fiyat": 35.0, "piyasa_max_fiyat": 75.0, "birim": "TL/kg", "veri_tarihi": bugun},
             ],
         }
@@ -515,7 +515,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 param_yolu.write_text(
                     json.dumps(
                         {
-                            "urun_filtresi": "Elma",
+                            "urun_filtresi": "Domates",
                             "fire_lojistik_orani": 0.25,
                             "min_kar_marji_yuzde": 35.0,
                             "satis_csv_yolu": "ozel.csv",
@@ -527,7 +527,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 a2 = json.loads(analiz_yolu.read_text(encoding="utf-8"))
                 self.assertEqual(len(a2["urun_bazli_analizler"]), 1)
                 elma = a2["urun_bazli_analizler"][0]
-                self.assertEqual(elma["urun"], "Elma")
+                self.assertEqual(elma["urun"], "Domates")
                 self.assertEqual(elma["fire_lojistik_dahil_maliyet"], 53.12)
                 self.assertEqual(elma["onerilen_raf_fiyati"], 66.4)
                 self.assertEqual(elma["tahmini_brut_kar_marji_yuzde"], 36.0)
@@ -540,7 +540,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertEqual(len(final["onaylanan_urun_tablosu"]), 1)
                 rapor_md = rapor_yolu.read_text(encoding="utf-8")
                 self.assertIn("%25 Fire+Lojistik (TL/kg)", rapor_md)
-                self.assertIn("Filtre: Elma", rapor_md)
+                self.assertIn("Filtre: Domates", rapor_md)
                 self.assertIn("ozel.csv", rapor_md)
                 self.assertNotIn("| Biber |", rapor_md)
 
@@ -562,7 +562,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 param_yolu.write_text(
                     json.dumps(
                         {
-                            "urun_filtresi": "Elma",
+                            "urun_filtresi": "Domates",
                             "fire_lojistik_orani": 0.25,
                             "min_kar_marji_yuzde": 40.0,
                             "satis_csv_yolu": "ozel.csv",

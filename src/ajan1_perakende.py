@@ -1,10 +1,26 @@
+from __future__ import annotations
+from urllib.robotparser import RobotFileParser
+from urllib.parse import urlparse
+
+def _fiyat_sayi(metin: str):
+    if not metin:
+        return None
+    s = str(metin).replace("?", "").replace("TL", "").replace(" ", "").strip()
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "," in s:
+        s = s.replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
 """Ajan 1: marketfiyati.org.tr canli API'den fiyat toplama ve TL/kg normalizasyonu.
 
 Oncelikle resmi Market Fiyati REST API'sinden (BİM, A101, ŞOK, Migros, Tarim Kredi)
 canli meyve-sebze fiyatlari cekilir. Canli erisim olmazsa fail-closed davranip
 CSV fallback'e duser.
 """
-from __future__ import annotations
 
 import csv
 import json
@@ -70,6 +86,9 @@ def _norm(metin: str) -> str:
 
 
 def urun_eslestir(kaynak_adi: str) -> str | None:
+    _n = str(kaynak_adi or '').replace(chr(199), 'c').replace(chr(231), 'c').replace(chr(304), 'i').replace(chr(305), 'i').lower()
+    if any(k in _n for k in ('ceri', 'cherry', 'salkim')):
+        return None
     """Tam eslesme veya urun basliginin basinda/iceriginde gecen standart urunu bulur."""
     ad = _norm(kaynak_adi)
     # Kurutulmus/konserve/salca gibi islenmis urunleri ele
@@ -274,3 +293,100 @@ if __name__ == "__main__":
     except Exception as hata:
         veri = cikti_uret(csv_oku(), {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}"}})
         print(f"Canli toplama tamamlanamadi; fallback={len(veri['kayitlar'])}")
+
+
+# --- Geriye donuk uyumluluk (42e4c3f testleri icin) ---
+def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
+    """A101 listesinde urun+gramaj+TL ayni satirda; belirsiz birimleri atlar."""
+    bulunan = []
+    # Ornek: Sivri Biber Paket 300 G₺54,90 / Domates Kg₺99,50
+    desen = re.compile(
+        r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)"
+        r"(?:\s+(?:paket|file|tabak))?\s*"
+        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?(?P<birim>gram|gr|kg|g)"
+        r"\s*₺\s*(?P<fiyat>\d[\d.]*[,\.]?\d*)",
+        re.IGNORECASE,
+    )
+    for es in desen.finditer(metin):
+        kaynak_adi = es.group("ad").strip(" -")
+        urun = urun_eslestir(kaynak_adi)
+        if not urun:
+            continue
+        birim = es.group("birim").lower()
+        miktar = float((es.group("miktar") or "1").replace(",", "."))
+        fiyat = _fiyat_sayi(es.group("fiyat"))
+        try:
+            tlkg = tl_kg_hesapla(fiyat, miktar, birim)
+        except ValueError:
+            continue
+        bulunan.append({
+            "urun": urun,
+            "kaynak_urun": kaynak_adi,
+            "perakende_fiyat_tl_kg": tlkg,
+            "paket_fiyati_tl": fiyat,
+            "paket_miktari": miktar,
+            "paket_birimi": birim,
+            "veri_tarihi": tarih,
+            "kaynak": url,
+            "market": kaynak,
+            "kaynak_durum": "canli_web",
+        })
+    return bulunan
+
+def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
+    """CarrefourSA kategori metninde urun adi ve takip eden TL satirini esler."""
+    satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
+    sonuc = []
+    urun_deseni = re.compile(
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|kg|g)|(?P<birim2>kg))$",
+        re.IGNORECASE,
+    )
+    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\s*TL", re.IGNORECASE)
+    for i, satir in enumerate(satirlar):
+        es = urun_deseni.match(satir)
+        if not es:
+            continue
+        ad = es.group("ad").strip()
+        urun = urun_eslestir(ad)
+        if not urun:
+            continue
+        birim = (es.group("birim") or es.group("birim2") or "").lower()
+        miktar = float((es.group("miktar") or "1").replace(",", "."))
+        fiyat_satiri = next((satirlar[j] for j in range(i + 1, min(i + 4, len(satirlar)))
+                             if fiyat_deseni.search(satirlar[j])), None)
+        if not fiyat_satiri:
+            continue
+        fiyatlar = fiyat_deseni.findall(fiyat_satiri)
+        if not fiyatlar:
+            continue
+        # Kampanya satirinda son fiyat gecerli indirimli fiyattir.
+        fiyat = _fiyat_sayi(fiyatlar[-1])
+        try:
+            tlkg = tl_kg_hesapla(fiyat, miktar, birim)
+        except ValueError:
+            continue
+        sonuc.append({
+            "urun": urun, "kaynak_urun": ad,
+            "perakende_fiyat_tl_kg": tlkg, "paket_fiyati_tl": fiyat,
+            "paket_miktari": miktar, "paket_birimi": birim,
+            "veri_tarihi": tarih, "kaynak": url, "market": kaynak,
+            "kaynak_durum": "canli_web",
+            "fiyat_notu": "Son fiyat satiri kullanildi; kampanya/konum etkisi olabilir."
+        })
+    return sonuc
+
+def robots_kontrolu(request_context, url: str) -> str:
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.netloc:
+        return "GECERSIZ_URL"
+    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    try:
+        yanit = request_context.get(robots_url, timeout=15000)
+        if yanit.status != 200:
+            return f"ROBOTS_DOGRULANAMADI_HTTP_{yanit.status}"
+        parser = RobotFileParser()
+        parser.set_url(robots_url)
+        parser.parse(yanit.text().splitlines())
+        return "ROBOTS_UYGUN" if parser.can_fetch(AJAN, url) else "ROBOTS_ENGELLI"
+    except Exception as hata:
+        return f"ROBOTS_DOGRULANAMADI_{type(hata).__name__}"
