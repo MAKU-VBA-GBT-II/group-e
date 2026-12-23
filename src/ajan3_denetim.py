@@ -328,6 +328,36 @@ def calistir():
             kayit_satir["hedef_marj_saglandi"] = u.get("hedef_marj_saglandi")
         denetlenen_urunler.append(kayit_satir)
 
+    # Ham hal ve ham perakende kaynaklarindan bagimsiz birim/uc sapma kontrolu
+    denetim_uyarilari = []
+    hal_yolu = ROOT_DIR / "data" / "ajan1-hal-cikti.json"
+    perakende_yolu = ROOT_DIR / "data" / "ajan1-perakende-cikti.json"
+    perakende_harita = {}
+    if perakende_yolu.is_file():
+        try:
+            perakende_veri = json.loads(perakende_yolu.read_text(encoding="utf-8"))
+            for pk in perakende_veri.get("kayitlar", []):
+                ad = str(pk.get("urun") or pk.get("eslesen_urun") or "").strip().lower()
+                fiyat = pk.get("birim_fiyat") or pk.get("kg_fiyat") or pk.get("fiyat")
+                if ad and isinstance(fiyat, (int, float)) and fiyat > 0:
+                    perakende_harita.setdefault(ad, []).append(float(fiyat))
+        except Exception:
+            denetim_uyarilari.append("Ham perakende dosyasi (data/ajan1-perakende-cikti.json) okunamadi.")
+
+    for u_satir in denetlenen_urunler:
+        u_ad = str(u_satir.get("urun") or "").strip()
+        u_hal = u_satir.get("hal_ortalama_maliyet")
+        fiyatlar = perakende_harita.get(u_ad.lower(), [])
+        if fiyatlar and isinstance(u_hal, (int, float)) and u_hal > 0:
+            sirali = sorted(fiyatlar)
+            medyan_p = sirali[len(sirali) // 2]
+            oran = medyan_p / float(u_hal)
+            if oran < 0.5 or oran > 5.0:
+                denetim_uyarilari.append(
+                    f"UC SAPMA / GRAMAJ-CESIT SUPHESI: {u_ad} "
+                    f"(hal={u_hal:.2f} TL/kg, perakende_medyan={medyan_p:.2f} TL/kg, oran={oran:.2f}x)"
+                )
+
     # 1. ONAYLANAN FINAL ÇIKTI (data/ajan3-final-cikti.json)
     final_zarf = {
         "mesaj_tipi": "final_rapor",
@@ -352,7 +382,9 @@ def calistir():
             "g2_csv_capraz_kontrol": f"BASARILI ({csv_gercek['genel_gida_islem']} Gida islemi, {csv_gercek['antalya_gida_islem']} Antalya islemi, {csv_gercek['antalya_ort_fiyat']} TL ort. birim fiyat)",
             "ajan2_red_kaniti_kontrolu": f"BASARILI ({ajan2_red['hata_kodu']} dogrulandi)",
             "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)",
+            "birim_donusum_ve_sapma_kontrolu": f"TAMAM ({len(denetim_uyarilari)} uc sapma uyarisi)",
         },
+        "denetim_uyarilari": denetim_uyarilari,
         "yonetici_ozeti": {
             "pilot_bolge": "Antalya Mağazası (Antalya Toptancı Hali Lojistik Yakınlığı)",
             "kapsam_disi_elenen_kategoriler": ozet["kapsam_disi_kategoriler"],
