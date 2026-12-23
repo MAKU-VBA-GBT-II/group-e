@@ -83,7 +83,7 @@ def guncel_pdf_indir():
                 if ".pdf" not in href.lower():
                     continue
                 tam_url = urljoin(KAYNAK_SAYFA, href)
-                tarih_eslesme = re.search(r"(\\d{2})[._-](\\d{2})[._-](\\d{4})", href)
+                tarih_eslesme = re.search(r"(\d{2})[._-](\d{2})[._-](\d{4})", href)
                 if tarih_eslesme:
                     pdf_tarihi = datetime.strptime("-".join(tarih_eslesme.groups()), "%d-%m-%Y").date()
                 else:
