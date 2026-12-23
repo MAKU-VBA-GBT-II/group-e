@@ -98,7 +98,7 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
     desen = re.compile(
         r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)"
         r"(?:\s+(?:paket|file|tabak))?\s*"
-        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>kg|g|gr|gram))"
+        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?(?P<birim>kg|g|gr|gram)"
         r"\s*₺\s*(?P<fiyat>\d[\d.]*[,\.]?\d*)",
         re.IGNORECASE,
     )
@@ -108,7 +108,7 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
         if not urun:
             continue
         birim = es.group("birim").lower()
-        miktar = float(es.group("miktar").replace(",", "."))
+        miktar = float((es.group("miktar") or "1").replace(",", "."))
         fiyat = _fiyat_sayi(es.group("fiyat"))
         try:
             tlkg = tl_kg_hesapla(fiyat, miktar, birim)
