@@ -50,12 +50,12 @@ class PerakendeNormalizeTest(unittest.TestCase):
 
     def test_carrefour_sayfa2_taze_urunleri(self):
         metin = (
-            "Beyaz Lahana Kg\\n35.90 TL\\n"
-            "Karnabahar Kg\\n119.90 TL\\n"
-            "Kabak Sakız kg\\n139.95 TL\\n"
-            "Patlıcan Kemer Pazar kg\\n199.95 TL\\n"
-            "Brokoli Kg\\n159.95 TL\\n"
-            "Bal Kabağı Kg\\n34.90 TL"
+            "Beyaz Lahana Kg\n35.90 TL\n"
+            "Karnabahar Kg\n119.90 TL\n"
+            "Kabak Sakız kg\n139.95 TL\n"
+            "Patlıcan Kemer Pazar kg\n199.95 TL\n"
+            "Brokoli Kg\n159.95 TL\n"
+            "Bal Kabağı Kg\n34.90 TL"
         )
         kayitlar = _carrefour_kayitlari(
             metin, "CarrefourSA", "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014?sayfa=2", "2026-12-23"
@@ -69,8 +69,8 @@ class PerakendeNormalizeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             yol = Path(tmp) / "fiyat.csv"
             yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\\n"
-                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\\n",
+                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\n"
+                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\n",
                 encoding="utf-8"
             )
             kayitlar = csv_oku(yol)
@@ -81,7 +81,7 @@ class PerakendeNormalizeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             yol = Path(tmp) / "fiyat.csv"
             yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim\\nCeri Domates,20,1,kg\\n",
+                "kaynak_urun,fiyat_tl,miktar,birim\nCeri Domates,20,1,kg\n",
                 encoding="utf-8"
             )
             self.assertEqual(csv_oku(yol), [])
