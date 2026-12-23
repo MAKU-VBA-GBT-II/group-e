@@ -29,8 +29,9 @@ class Ajan1CanliTarihTestleri(unittest.TestCase):
     def test_robots_engeli_erisim_hatasi_uretir(self):
         class Yanit:
             status = 200
+
             def text(self):
-                return "User-agent: *\\nDisallow: /hal-gunluk-fiyat"
+                return "User-agent: *\nDisallow: /hal-gunluk-fiyat"
 
         class Istek:
             def get(self, url, timeout):
