@@ -98,7 +98,7 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
     desen = re.compile(
         r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)"
         r"(?:\s+(?:paket|file|tabak))?\s*"
-        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?(?P<birim>kg|g|gr|gram)"
+        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?(?P<birim>gram|gr|kg|g)"
         r"\s*₺\s*(?P<fiyat>\d[\d.]*[,\.]?\d*)",
         re.IGNORECASE,
     )
