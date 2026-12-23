@@ -1,7 +1,11 @@
+import sys
 import unittest
 from datetime import date, timedelta
+from pathlib import Path
 
-from src import ajan1_canli
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import ajan1_canli
 
 
 class Ajan1CanliTarihTestleri(unittest.TestCase):
