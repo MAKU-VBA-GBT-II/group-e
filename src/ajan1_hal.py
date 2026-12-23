@@ -21,7 +21,7 @@ MAX_VERI_YASI_GUN = 3
 URUNLER = {
     "Biber (Sivri)": ("Biber (Sivri)", "Biber(Sivri)"),
     "Biber (Dolma)": ("Biber (Dolma)", "Biber(Dolma)", "Biber (Dolmalık)"),
-    "Biber (Kapya)": ("Biber (Kapya)", "Biber Kapya"),
+    "Biber (Kapya)": ("Biber (Kapya)", "Biber Kapya", "Biber(Kapya)"),
     "Biber (Çarliston)": ("Biber (Çarli)", "Biber (Çarliston)", "Biber(Çarli)"),
     "Brokoli": ("Brokoli",),
     "Çilek": ("Çilek",),
