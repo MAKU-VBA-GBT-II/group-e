@@ -1,0 +1,44 @@
+import unittest
+from datetime import date, timedelta
+
+from src import ajan1_canli
+
+
+class Ajan1CanliTarihTestleri(unittest.TestCase):
+    def test_tarih_adaylari_bugunden_geriye_dogru_uc_gun_yas_araligidir(self):
+        bugun = date(2026, 12, 23)
+        self.assertEqual(
+            ajan1_canli._aday_tarihler(bugun),
+            [
+                bugun,
+                bugun - timedelta(days=1),
+                bugun - timedelta(days=2),
+                bugun - timedelta(days=3),
+            ],
+        )
+
+    def test_tarih_adaylari_en_guncel_tarihten_baslar(self):
+        tarihler = ajan1_canli._aday_tarihler(date(2026, 12, 23))
+        self.assertEqual(tarihler[0], date(2026, 12, 23))
+        self.assertEqual(tarihler, sorted(tarihler, reverse=True))
+
+    def test_robots_engeli_erisim_hatasi_uretir(self):
+        class Yanit:
+            status = 200
+            def text(self):
+                return "User-agent: *\\nDisallow: /hal-gunluk-fiyat"
+
+        class Istek:
+            def get(self, url, timeout):
+                return Yanit()
+
+        with self.assertRaises(PermissionError):
+            ajan1_canli._robots_izin_kontrol(
+                Istek(),
+                ajan1_canli.URL,
+                {},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
