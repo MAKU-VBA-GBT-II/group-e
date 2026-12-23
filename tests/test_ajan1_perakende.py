@@ -1,0 +1,53 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.ajan1_perakende import urun_eslestir, tl_kg_hesapla, csv_oku
+
+class PerakendeNormalizeTest(unittest.TestCase):
+    def test_urun_eslestirme(self):
+        self.assertEqual(urun_eslestir("Hıyar"), "Salatalık")
+        self.assertEqual(urun_eslestir("Golden Elma"), "Elma")
+        self.assertIsNone(urun_eslestir("Çeri Domates"))
+
+    def test_grami_kgye_cevirir(self):
+        self.assertEqual(tl_kg_hesapla(25, 500, "g"), 50.0)
+
+    def test_kg_birimi(self):
+        self.assertEqual(tl_kg_hesapla(80, 2, "kg"), 40.0)
+
+    def test_adet_birimini_agirlik_olmadan_reddeder(self):
+        with self.assertRaises(ValueError):
+            tl_kg_hesapla(30, 1, "adet")
+
+    def test_paket_birimini_agirlik_olmadan_reddeder(self):
+        with self.assertRaises(ValueError):
+            tl_kg_hesapla(45, 1, "paket")
+
+    def test_sifir_fiyat_reddedilir(self):
+        with self.assertRaises(ValueError):
+            tl_kg_hesapla(0, 500, "g")
+
+    def test_csv_fallback_gramaj_normalizasyonu(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            yol = Path(tmp) / "fiyat.csv"
+            yol.write_text(
+                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\\n"
+                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\\n",
+                encoding="utf-8"
+            )
+            kayitlar = csv_oku(yol)
+            self.assertEqual(len(kayitlar), 1)
+            self.assertEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 50.0)
+
+    def test_csv_bilinmeyen_urun_atlanir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            yol = Path(tmp) / "fiyat.csv"
+            yol.write_text(
+                "kaynak_urun,fiyat_tl,miktar,birim\\nCeri Domates,20,1,kg\\n",
+                encoding="utf-8"
+            )
+            self.assertEqual(csv_oku(yol), [])
+
+if __name__ == "__main__":
+    unittest.main()
