@@ -66,14 +66,14 @@ def tl_kg_hesapla(fiyat_tl: float, miktar: float, birim: str) -> float:
         raise ValueError(f"Agirlik birimi desteklenmiyor: {birim}")
     return round(fiyat_tl / kg, 4)
 
-def robots_kontrolu(page, url: str) -> str:
+def robots_kontrolu(request_context, url: str) -> str:
     """Playwright request context ile robots.txt alir; belirsizlikte fail-closed."""
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc:
         return "GECERSIZ_URL"
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
-        yanit = page.request.get(robots_url, timeout=15000)
+        yanit = request_context.get(robots_url, timeout=15000)
         if yanit.status != 200:
             return f"ROBOTS_DOGRULANAMADI_HTTP_{yanit.status}"
         metin = yanit.text()
