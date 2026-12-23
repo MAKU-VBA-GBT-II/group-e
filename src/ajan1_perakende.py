@@ -31,7 +31,7 @@ URUN_ESLESTIRME = {
     "Havuç": ("havuç", "havuc"),
     "Ispanak": ("ıspanak", "ispanak"),
     "Kabak (Bal)": ("kabak bal", "bal kabak"),
-    "Kabak (Sakız)": ("kabak", "sakız kabak", "sakiz kabak"),
+    "Kabak (Sakız)": ("sakız kabak", "sakiz kabak"),
     "Karnabahar": ("karnabahar",),
     "Lahana (Beyaz)": ("beyaz lahana", "lahana beyaz"),
     "Limon": ("limon", "limon kg", "limon lamas"),
