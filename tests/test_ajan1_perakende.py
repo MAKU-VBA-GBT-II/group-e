@@ -32,21 +32,21 @@ class PerakendeNormalizeTest(unittest.TestCase):
         self.assertIsNone(urun_eslestir("Çeri Domates"))
 
     def test_robots_izin_verirse_kaynak_acilir(self):
-        ctx = FakeContext(FakeResponse(200, "User-agent: *\nAllow: /\n"))
+        ctx = FakeContext(FakeResponse(200, "User-agent: *\nAllow: /\n")).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
             "ROBOTS_UYGUN"
         )
 
     def test_robots_engelini_atlamaz(self):
-        ctx = FakeContext(FakeResponse(200, "User-agent: *\nDisallow: /kapida/\n"))
+        ctx = FakeContext(FakeResponse(200, "User-agent: *\nDisallow: /kapida/\n")).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
             "ROBOTS_ENGELLI"
         )
 
     def test_robots_belirsizse_fail_closed(self):
-        ctx = FakeContext(FakeResponse(503, ""))
+        ctx = FakeContext(FakeResponse(503, "")).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
             "ROBOTS_DOGRULANAMADI_HTTP_503"
