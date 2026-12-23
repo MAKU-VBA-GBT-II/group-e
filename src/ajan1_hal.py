@@ -125,7 +125,7 @@ def en_yeni_yerel_pdf():
     adaylar = [(t, p) for t, p in adaylar if 0 <= (datetime.now().date() - t).days <= MAX_VERI_YASI_GUN]
     return max(adaylar, default=(None, None), key=lambda x: x[0] or datetime.min.date())
 
-def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA):
+def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA, canli_erisim_raporu=None):
     if pdf_yolu is None:
         _, pdf_yolu = en_yeni_yerel_pdf()
     if pdf_yolu is None or not Path(pdf_yolu).exists():
@@ -195,6 +195,7 @@ def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA):
         "bulunan_urun_sayisi": len(kayitlar),
         "eksik_urunler": sorted(set(URUNLER) - set(kayitlar)),
         "kayitlar": list(kayitlar.values()),
+        "canli_erisim_raporu": canli_erisim_raporu or {"durum": "BILINMIYOR"},
     }
     CIKTI.write_text(json.dumps(sonuc, ensure_ascii=False, indent=2), encoding="utf-8")
     if len(kayitlar) < 15:
@@ -207,12 +208,44 @@ if __name__ == "__main__":
     try:
         try:
             pdf, pdf_url = guncel_pdf_indir()
+            erisim_raporu = {"durum": "CANLI_PDF_INDIRILDI", "url": pdf_url}
         except Exception as hata:
-            print(f"CANLI PDF ERISIMI BASARISIZ: {hata}")
+            canli_hata = f"{type(hata).__name__}: {hata}"
+            print(f"CANLI PDF ERISIMI BASARISIZ: {canli_hata}")
             tarih, pdf = en_yeni_yerel_pdf()
             pdf_url = None
+            erisim_raporu = {
+                "durum": "CANLI_ERISIM_BASARISIZ",
+                "aciklama": canli_hata,
+                "fallback": "SON_3_GUN_YEREL_PDF" if pdf else "BOS_CIKTI",
+            }
             if pdf is None:
+                rapor = {
+                    "mesaj_tipi": "piyasa_verisi",
+                    "ureten_ajan": "ajan-1",
+                    "uretim_zamani": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "veri_modu": "fallback_bos",
+                    "sepet_hedefi": len(URUNLER),
+                    "bulunan_urun_sayisi": 0,
+                    "eksik_urunler": sorted(URUNLER),
+                    "kayitlar": [],
+                    "canli_erisim_raporu": erisim_raporu,
+                    "not": "Guncel veri indirilemedi; eski fiyat kullanilmadi ve fiyat uydurulmadi.",
+                }
+                CIKTI.write_text(json.dumps(rapor, ensure_ascii=False, indent=2), encoding="utf-8")
                 raise RuntimeError("Guncel PDF indirilemedi ve son 3 gun icinde yerel PDF yok.")
-        hal_verisi_oku(pdf, pdf_url)
+        hal_verisi_oku(pdf, pdf_url, erisim_raporu)
     except Exception as hata:
+        if not CIKTI.exists():
+            CIKTI.write_text(json.dumps({
+                "mesaj_tipi": "piyasa_verisi",
+                "ureten_ajan": "ajan-1",
+                "uretim_zamani": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "veri_modu": "hata",
+                "kayitlar": [],
+                "canli_erisim_raporu": {
+                    "durum": "VERI_URETILEMEDI",
+                    "aciklama": f"{type(hata).__name__}: {hata}",
+                },
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
         raise SystemExit(f"HATA: {hata}")
