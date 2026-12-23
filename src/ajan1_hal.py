@@ -77,21 +77,32 @@ def guncel_pdf_indir():
             yanit = page.goto(KAYNAK_SAYFA, wait_until="domcontentloaded", timeout=30000)
             if yanit is None or yanit.status >= 400:
                 raise RuntimeError(f"Hal sayfasi HTTP hatasi: {yanit.status if yanit else 'yanit yok'}")
-            pdf_url = None
+            pdf_adaylari = []
             for link in page.locator("a[href]").all():
                 href = link.get_attribute("href") or ""
-                if ".pdf" in href.lower():
-                    pdf_url = urljoin(KAYNAK_SAYFA, href)
-                    break
-            if not pdf_url:
+                if ".pdf" not in href.lower():
+                    continue
+                tam_url = urljoin(KAYNAK_SAYFA, href)
+                tarih_eslesme = re.search(r"(\\d{2})[._-](\\d{2})[._-](\\d{4})", href)
+                if tarih_eslesme:
+                    pdf_tarihi = datetime.strptime("-".join(tarih_eslesme.groups()), "%d-%m-%Y").date()
+                else:
+                    pdf_tarihi = datetime.min.date()
+                pdf_adaylari.append((pdf_tarihi, tam_url))
+            if not pdf_adaylari:
                 raise RuntimeError("Hal sayfasinda PDF baglantisi bulunamadi.")
+            pdf_adaylari.sort(reverse=True)
+            pdf_tarihi, pdf_url = pdf_adaylari[0]
+            if pdf_tarihi == datetime.min.date():
+                raise RuntimeError("PDF dosya adindan bulten tarihi dogrulanamadi.")
             izin, durum = _robots_izin(context, pdf_url)
             if not izin:
                 raise RuntimeError(f"PDF robots kontrolu: {durum}")
             pdf_yanit = context.request.get(pdf_url, timeout=30000)
             if pdf_yanit.status != 200 or "pdf" not in pdf_yanit.headers.get("content-type", "").lower():
                 raise RuntimeError(f"PDF indirilemedi: HTTP {pdf_yanit.status}")
-            hedef = DATA / f"hal-{datetime.now().date().isoformat()}.pdf"
+            hedef_tarihi = pdf_tarihi if pdf_tarihi != datetime.min.date() else datetime.now().date()
+            hedef = DATA / f"hal-{hedef_tarihi.isoformat()}.pdf"
             hedef.write_bytes(pdf_yanit.body())
             time.sleep(2)
             return hedef, pdf_url
