@@ -56,10 +56,11 @@ def canli_veri_al():
         try:
             context = browser.new_context()
             page = context.new_page()
+            robots_cache = {}
             robots_durumlari = {}
 
-            robots_durumlari[URL] = _robots_izin_kontrol(
-                context.request, URL, robots_durumlari
+            robots_durumlari["hal_sayfasi"] = _robots_izin_kontrol(
+                context.request, URL, robots_cache
             )
             page.goto(URL, wait_until="domcontentloaded", timeout=30000)
 
@@ -99,8 +100,8 @@ def canli_veri_al():
                 if urlparse(pdf_url).netloc != urlparse(URL).netloc:
                     raise ValueError("Beklenmeyen PDF kaynak alan adı.")
 
-                robots_durumlari[pdf_url] = _robots_izin_kontrol(
-                    context.request, pdf_url, robots_durumlari
+                robots_durumlari["pdf"] = _robots_izin_kontrol(
+                    context.request, pdf_url, robots_cache
                 )
                 bulunan = (gercek_tarih, pdf_url)
                 break
