@@ -50,7 +50,7 @@ class Ajan1CanliTarihTestleri(unittest.TestCase):
             status = 200
 
             def text(self):
-                return "User-agent: *\\nDisallow: /pdf/"
+                return "User-agent: *\nDisallow: /pdf/"
 
         class Istek:
             def get(self, url, timeout):
