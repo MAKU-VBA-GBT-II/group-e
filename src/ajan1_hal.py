@@ -102,12 +102,12 @@ def guncel_pdf_indir():
 def en_yeni_yerel_pdf():
     adaylar = []
     for yol in DATA.glob("hal-*.pdf"):
-        es = re.fullmatch(r"hal-(\\d{2})-(\\d{2})-(\\d{4})", yol.stem)
+        es = re.fullmatch(r"hal-(\d{2})-(\d{2})-(\d{4})", yol.stem)
         if es:
             tarih = datetime.strptime("-".join(es.groups()), "%d-%m-%Y").date()
             adaylar.append((tarih, yol))
         else:
-            es = re.fullmatch(r"hal-(\\d{4})-(\\d{2})-(\\d{2})", yol.stem)
+            es = re.fullmatch(r"hal-(\d{4})-(\d{2})-(\d{2})", yol.stem)
             if es:
                 tarih = datetime.strptime("-".join(es.groups()), "%Y-%m-%d").date()
                 adaylar.append((tarih, yol))
@@ -125,8 +125,8 @@ def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA):
     zaman = simdi.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     with pdfplumber.open(pdf_yolu) as pdf:
-        tum_metin = "\\n".join(s.extract_text() or "" for s in pdf.pages)
-        tarih_eslesme = re.search(r"\\d{2}\\.\\d{2}\\.\\d{4}", tum_metin)
+        tum_metin = "\n".join(s.extract_text() or "" for s in pdf.pages)
+        tarih_eslesme = re.search(r"\d{2}\.\d{2}\.\d{4}", tum_metin)
         if not tarih_eslesme:
             raise ValueError("PDF tarihi bulunamadi.")
         tarih = datetime.strptime(tarih_eslesme.group(), "%d.%m.%Y").date()
