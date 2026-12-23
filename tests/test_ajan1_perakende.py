@@ -3,8 +3,25 @@ import unittest
 from pathlib import Path
 
 from src.ajan1_perakende import (
-    urun_eslestir, tl_kg_hesapla, csv_oku, _satir_kayitlari, _carrefour_kayitlari
+    urun_eslestir, tl_kg_hesapla, csv_oku, _satir_kayitlari, _carrefour_kayitlari, robots_kontrolu
 )
+
+class FakeResponse:
+    def __init__(self, status, body):
+        self.status = status
+        self._body = body
+    def text(self):
+        return self._body
+
+class FakeRequest:
+    def __init__(self, response):
+        self.response = response
+    def get(self, url, timeout):
+        return self.response
+
+class FakeContext:
+    def __init__(self, response):
+        self.request = FakeRequest(response)
 
 class PerakendeNormalizeTest(unittest.TestCase):
     def test_urun_eslestirme_cesitleri_ayirir(self):
@@ -13,6 +30,27 @@ class PerakendeNormalizeTest(unittest.TestCase):
         self.assertEqual(urun_eslestir("Hıyar"), "Salatalık")
         self.assertEqual(urun_eslestir("Golden Elma"), None)
         self.assertIsNone(urun_eslestir("Çeri Domates"))
+
+    def test_robots_izin_verirse_kaynak_acilir(self):
+        ctx = FakeContext(FakeResponse(200, "User-agent: *\\nAllow: /\\n"))
+        self.assertEqual(
+            robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
+            "ROBOTS_UYGUN"
+        )
+
+    def test_robots_engelini_atlamaz(self):
+        ctx = FakeContext(FakeResponse(200, "User-agent: *\\nDisallow: /kapida/\\n"))
+        self.assertEqual(
+            robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
+            "ROBOTS_ENGELLI"
+        )
+
+    def test_robots_belirsizse_fail_closed(self):
+        ctx = FakeContext(FakeResponse(503, ""))
+        self.assertEqual(
+            robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
+            "ROBOTS_DOGRULANAMADI_HTTP_503"
+        )
 
     def test_grami_kgye_cevirir(self):
         self.assertEqual(tl_kg_hesapla(25, 500, "g"), 50.0)
