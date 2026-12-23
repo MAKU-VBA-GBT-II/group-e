@@ -138,10 +138,10 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
     satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     sonuc = []
     urun_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*(?P<birim>kg|g|gr)|(?P<birim2>kg))$",
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>kg|g|gr)|(?P<birim2>kg))$",
         re.IGNORECASE,
     )
-    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\\s*TL", re.IGNORECASE)
+    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\s*TL", re.IGNORECASE)
     for i, satir in enumerate(satirlar):
         es = urun_deseni.match(satir)
         if not es:
