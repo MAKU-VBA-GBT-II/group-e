@@ -43,7 +43,7 @@ URUN_ESLESTIRME = {
 }
 
 def _norm(metin: str) -> str:
-    return re.sub(r"\\s+", " ", (metin or "").strip().casefold())
+    return re.sub(r"\s+", " ", (metin or "").strip().casefold())
 
 def urun_eslestir(kaynak_adi: str) -> str | None:
     ad = _norm(kaynak_adi)
