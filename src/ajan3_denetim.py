@@ -228,8 +228,7 @@ def ajan2_ciktisini_denetle(
         beklenen_ort = round((u["hal_min_fiyat"] + u["hal_max_fiyat"]) / 2, 2)
         beklenen_fire = round(beklenen_ort * (1.0 + fire_lojistik_orani), 2)
         beklenen_raf = round(beklenen_fire * 1.25, 2)
-        beklenen_marj = round(((beklenen_raf - beklenen_ort) / beklenen_raf) * 100, 1)
-
+        beklenen_marj = round(((beklenen_raf - beklenen_fire) / beklenen_raf) * 100, 1)
         if (
             abs(beklenen_ort - u["hal_ortalama_maliyet"]) > 0.02
             or abs(beklenen_fire - u["fire_lojistik_dahil_maliyet"]) > 0.02

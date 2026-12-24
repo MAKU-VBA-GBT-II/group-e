@@ -557,7 +557,7 @@ def calistir(
         fire_lojistik_maliyet = round(ort_maliyet * (1.0 + fire_lojistik_orani), 2)
         # Geriye donuk uyumluluk: Ajan 3 ile uyumlu %25'lik raf carpani korunur.
         onerilen_raf = round(fire_lojistik_maliyet * 1.25, 2)
-        kar_marji = round(((onerilen_raf - ort_maliyet) / onerilen_raf) * 100, 1)
+        kar_marji = round(((onerilen_raf - fire_lojistik_maliyet) / onerilen_raf) * 100, 1)
 
         hedef_saglandi = None
         if min_kar_marji_yuzde is not None:
