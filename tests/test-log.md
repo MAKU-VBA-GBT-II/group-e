@@ -23,7 +23,7 @@
 - **Yerel Birim Testleri:** python -m unittest discover -s tests -v (9/9 gecti).
 - **GitHub Actions 3-OS Matrisi:** ubuntu-latest, macos-latest ve windows-latest uzerinde 3/3 yesil tik.
 ## 4. Final Doğrulama ve Temiz Klon Testi (24.12.2026)
-- **Testi Yapan:** Emin Umut Kılıç (`@Umutklcc`)
+- **Testi Yapan:** Emin Umut Kılıç (`@Umutklcc`), Sena Çiftçi (`@senacifci5-prog`)
 - **Ortam:** Windows 11, Python 3.13, temiz klon (`group-e-final`)
 - **Çalıştırılan Komutlar:** `python baslat.py` ve `python -m unittest discover -s tests`
 - **Birim Test Sonucu:** **68/68 geçti** (`14.076s`, `OK`)
