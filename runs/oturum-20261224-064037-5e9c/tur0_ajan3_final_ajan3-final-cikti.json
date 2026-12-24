@@ -1,0 +1,68 @@
+{
+  "mesaj_tipi": "final_rapor",
+  "uretim_zamani": "2026-12-24T06:43:22Z",
+  "ureten_ajan": "ajan-3",
+  "hedef_ajan": "yonetim",
+  "durum": "ONAYLANDI",
+  "arac_izi": {
+    "arac": "Python 3 + Zed ACP Uyumlu Ortam",
+    "calistirma_komutu": "python src/ajan3_denetim.py",
+    "uygulanan_beceriler": [
+      "ajan3-alma",
+      "ajan3-isleme",
+      "ajan3-teslim"
+    ],
+    "denetlenen_dosyalar": [
+      "data/ajan2-analiz-cikti.json",
+      "data/ajan2-red-cikti.json",
+      "data/perakende-satislari-g2.csv"
+    ]
+  },
+  "denetim_ozeti": {
+    "genel_durum": "ONAYLANDI",
+    "sozlesme_uyumu": "TAM UYUMLU (docs/mesaj-bicimi.md)",
+    "kaynak_izlenebilirlik_kontrolu": "BASARILI (1/1 urun kaynak + uretim_zamani dogrulandi)",
+    "g2_csv_capraz_kontrol": "BASARILI (30 Gida islemi, 7 Antalya islemi, 150.18 TL ort. birim fiyat)",
+    "ajan2_red_kaniti_kontrolu": "BASARILI (VAL_STALE_DATA dogrulandi)",
+    "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)",
+    "birim_donusum_ve_sapma_kontrolu": "TAMAM (0 uc sapma uyarisi)"
+  },
+  "denetim_uyarilari": [],
+  "yonetici_ozeti": {
+    "pilot_bolge": "Antalya Mağazası (Antalya Toptancı Hali Lojistik Yakınlığı)",
+    "kapsam_disi_elenen_kategoriler": [
+      "Elektronik",
+      "Ev ve Yaşam",
+      "Giyim",
+      "Kozmetik"
+    ],
+    "mevcut_antalya_gida_ort_fiyat": 150.18,
+    "yeni_taze_portfoy_ort_raf_fiyati": 106.02,
+    "yuksek_oncelikli_urunler": [],
+    "kontrollu_alim_urunleri": [
+      "Karnabahar"
+    ],
+    "uygulanan_parametreler": {
+      "urun_filtresi": "Karnabahar",
+      "fire_lojistik_yuzde": 17.0,
+      "min_kar_marji_yuzde": 15.0,
+      "satis_csv": "data/perakende-satislari-g2.csv"
+    }
+  },
+  "onaylanan_urun_tablosu": [
+    {
+      "urun": "Karnabahar",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/afadb1b9-8981-4297-a4bc-9040d258947d_23.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-24T06:42:36Z",
+      "denetim_zamani": "2026-12-24T06:43:22Z",
+      "hal_ortalama_maliyet": 72.5,
+      "fire_lojistik_dahil_maliyet": 84.82,
+      "onerilen_raf_fiyati": 106.02,
+      "tahmini_brut_kar_marji_yuzde": 31.6,
+      "tedarik_karari": "Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli)",
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
+    }
+  ]
+}
