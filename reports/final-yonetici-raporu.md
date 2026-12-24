@@ -1,6 +1,6 @@
 # Grup E (RetailE) — Antalya Mağazası Taze Gıda Fizibilite ve Kalite Denetim Raporu
 
-**Rapor Tarihi (UTC):** 2026-12-23T20:58:52Z  
+**Rapor Tarihi (UTC):** 2026-12-24T10:35:11Z  
 **Üreten Birim:** Ajan 3 — Denetim ve Son Çıktı (Sena Çiftçi)  
 **Denetim Sonucu:** ONAYLANDI (Tüm Şema, Matematik ve Kalite Kapısı Kontrolleri Başarılı)
 
@@ -14,25 +14,25 @@
 ## 2. Denetlenen Ürün Bazlı Fizibilite Tablosu
 | Ürün | Hal Ort. Maliyet (TL/kg) | %15 Fire+Lojistik (TL/kg) | Önerilen Raf Fiyatı (TL/kg) | Brüt Kâr Marjı | Tedarik Kararı | Denetim |
 | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
-| Biber (Dolma) | 80.00 | 92.00 | 115.00 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Biber (Çarliston) | 45.00 | 51.75 | 64.69 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Biber (Kapya) | 85.00 | 97.75 | 122.19 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Çilek | 225.00 | 258.75 | 323.44 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Biber (Sivri) | 55.00 | 63.25 | 79.06 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Brokoli | 80.00 | 92.00 | 115.00 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Limon | 12.50 | 14.37 | 17.96 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Mandalina | 29.00 | 33.35 | 41.69 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Domates | 67.50 | 77.62 | 97.03 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Muz (Yerli) | 57.50 | 66.12 | 82.65 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Havuç | 30.00 | 34.50 | 43.12 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Salatalık | 62.50 | 71.88 | 89.85 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Ispanak | 60.00 | 69.00 | 86.25 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Kabak (Bal) | 25.00 | 28.75 | 35.94 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Kabak (Sakız) | 57.50 | 66.12 | 82.65 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Karnabahar | 72.50 | 83.38 | 104.22 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
-| Lahana (Beyaz) | 20.00 | 23.00 | 28.75 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Patates | 29.50 | 33.92 | 42.40 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
-| Soğan (Kuru) | 29.50 | 33.92 | 42.40 | %30.4 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Biber (Dolma) | 80.00 | 92.00 | 115.00 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Biber (Çarliston) | 45.00 | 51.75 | 64.69 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Biber (Kapya) | 85.00 | 97.75 | 122.19 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Çilek | 225.00 | 258.75 | 323.44 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Biber (Sivri) | 55.00 | 63.25 | 79.06 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Brokoli | 80.00 | 92.00 | 115.00 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Limon | 12.50 | 14.37 | 17.96 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Mandalina | 29.00 | 33.35 | 41.69 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Domates | 67.50 | 77.62 | 97.03 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Muz (Yerli) | 57.50 | 66.12 | 82.65 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Havuç | 30.00 | 34.50 | 43.12 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Salatalık | 62.50 | 71.88 | 89.85 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Ispanak | 60.00 | 69.00 | 86.25 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Kabak (Bal) | 25.00 | 28.75 | 35.94 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Kabak (Sakız) | 57.50 | 66.12 | 82.65 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Karnabahar | 72.50 | 83.38 | 104.22 | %20.0 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |
+| Lahana (Beyaz) | 20.00 | 23.00 | 28.75 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Patates | 29.50 | 33.92 | 42.40 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
+| Soğan (Kuru) | 29.50 | 33.92 | 42.40 | %20.0 | Yüksek Öncelikli Alım (Antalya Mağaza Taze Reyon) | ONAYLANDI |
 
 ## 3. Uçtan Uca Kalite Kapısı ve İzlenebilirlik Kanıtları
 * **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.
