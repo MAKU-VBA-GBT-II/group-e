@@ -529,8 +529,8 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 elma = a2["urun_bazli_analizler"][0]
                 self.assertEqual(elma["urun"], "Domates")
                 self.assertEqual(elma["fire_lojistik_dahil_maliyet"], 53.12)
-                self.assertEqual(elma["onerilen_raf_fiyati"], 66.4)
-                self.assertEqual(elma["tahmini_brut_kar_marji_yuzde"], 20.0)
+                self.assertEqual(elma["onerilen_raf_fiyati"], 64.78)
+                self.assertEqual(elma["tahmini_brut_kar_marji_yuzde"], 18.0)
                 self.assertFalse(elma["hedef_marj_saglandi"])
                 self.assertEqual(a2["sirket_gida_portfoy_ozeti"]["antalya_magaza_gida_ort_fiyat"], 100.0)
 

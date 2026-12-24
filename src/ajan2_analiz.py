@@ -1,3 +1,4 @@
+from urun_marj_modeli import urun_hedef_marj_bilgisi
 """Ajan 2 — Veri alma, kalite doğrulama, birleştirme ve finansal fizibilite analizi.
 
 Girdi:
@@ -555,8 +556,8 @@ def calistir(
         max_f = float(kayit["piyasa_max_fiyat"])
         ort_maliyet = round((min_f + max_f) / 2, 2)
         fire_lojistik_maliyet = round(ort_maliyet * (1.0 + fire_lojistik_orani), 2)
-        # Geriye donuk uyumluluk: Ajan 3 ile uyumlu %25'lik raf carpani korunur.
-        onerilen_raf = round(fire_lojistik_maliyet * 1.25, 2)
+        hedef_oran, _, _ = urun_hedef_marj_bilgisi(kayit["urun"])
+        onerilen_raf = round(fire_lojistik_maliyet / (1.0 - hedef_oran), 2)
         kar_marji = round(((onerilen_raf - fire_lojistik_maliyet) / onerilen_raf) * 100, 1)
 
         hedef_saglandi = None
