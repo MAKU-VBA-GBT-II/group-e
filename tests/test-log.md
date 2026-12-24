@@ -22,3 +22,13 @@
 
 - **Yerel Birim Testleri:** python -m unittest discover -s tests -v (9/9 gecti).
 - **GitHub Actions 3-OS Matrisi:** ubuntu-latest, macos-latest ve windows-latest uzerinde 3/3 yesil tik.
+## 4. Final Doğrulama ve Temiz Klon Testi (24.12.2026)
+- **Testi Yapan:** Emin Umut Kılıç (`@Umutklcc`)
+- **Ortam:** Windows 11, Python 3.13, temiz klon (`group-e-final`)
+- **Çalıştırılan Komutlar:** `python baslat.py` ve `python -m unittest discover -s tests`
+- **Birim Test Sonucu:** **68/68 geçti** (`14.076s`, `OK`)
+- **Canlı ACP Oturum Kaydı:** `runs/oturum-20261224-064037-5e9c/oturum_kaydi.json` (Durum: `onay`, Geri Gönderme Turu: `0`)
+- **Öne Çıkan Doğrulamalar:**
+  - `Karnabahar` filtreli çalıştırmada ana 16 ürünlük gerçek kâr marjı tablosu (`Hal Fiyatı · Perakende Medyanı · Net Kâr · Gerçek Marj (%)`) korundu ve ezilmedi.
+  - Ajan 3 bağımsız denetiminde ham hal/perakende uç sapma ve gramaj/çeşit uyarı kontrolü ile `VAL_STALE_DATA` test modu ayrımı (PR #74) doğrulandı.
+  - GitHub Actions 3-OS CI matrisi yeşil (`3/3 check passed`).
