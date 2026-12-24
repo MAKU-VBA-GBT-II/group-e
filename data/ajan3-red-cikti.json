@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "hata_bildirimi",
-  "uretim_zamani": "2026-12-23T20:58:52Z",
+  "uretim_zamani": "2026-12-24T10:42:23Z",
   "ureten_ajan": "ajan-3",
   "hedef_ajan": "ajan-2",
   "durum": "red",
@@ -13,7 +13,7 @@
   "hatali_ornek": {
     "urun": "Elma",
     "kaynak": "data/ajan1-hal-cikti.json + data/perakende-satislari-g2.csv",
-    "uretim_zamani": "2026-12-23T20:58:52Z",
+    "uretim_zamani": "2026-12-24T10:42:23Z",
     "hal_min_fiyat": 30.0,
     "hal_max_fiyat": 55.0,
     "hal_ortalama_maliyet": 42.5,
