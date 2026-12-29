@@ -30,10 +30,9 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Ajan 1 hal verisini topla
         run: python src/ajan1_hal.py
-        continue-on-error: true
       - name: Ajan 1 market verisini topla
+        if: always()
         run: python src/ajan1_perakende.py
-        continue-on-error: true
       - name: Gunluk ciktilari commit et
         if: always()
         run: |
