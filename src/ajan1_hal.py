@@ -52,8 +52,10 @@ def _robots_izin(context, url):
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
         yanit = context.request.get(robots_url, timeout=15000)
+        # RFC 9309 §2.3.1.3: 4xx unavailable; 404 means no published rules.
+        # 5xx/network failures remain fail-closed and the target URL is checked separately.
         if yanit.status == 404:
-            return True, "ROBOTS_YOK_404_IZINLI"
+            return True, "ROBOTS_YOK_404_RFC9309_UNAVAILABLE"
         if yanit.status != 200:
             return False, f"ROBOTS_HTTP_{yanit.status}"
         parser = RobotFileParser()
@@ -200,7 +202,12 @@ def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA, canli_erisim_raporu=N
         "kayitlar": list(kayitlar.values()),
         "canli_erisim_raporu": canli_erisim_raporu or {"durum": "BILINMIYOR"},
     }
-    CIKTI.write_text(json.dumps(sonuc, ensure_ascii=False, indent=2), encoding="utf-8")
+    CIKTI.parent.mkdir(parents=True, exist_ok=True)
+    icerik = json.dumps(sonuc, ensure_ascii=False, indent=2)
+    CIKTI.write_text(icerik, encoding="utf-8")
+    arsiv = DATA / "hal-gecmis" / f"{tarih.isoformat()}.json"
+    arsiv.parent.mkdir(parents=True, exist_ok=True)
+    arsiv.write_text(icerik, encoding="utf-8")
     if len(kayitlar) < 15:
         raise ValueError(f"Sepette yalnizca {len(kayitlar)} urun bulundu; en az 15 gerekli.")
     print(f"BASARILI: {len(kayitlar)}/{len(URUNLER)} urun okundu.")
