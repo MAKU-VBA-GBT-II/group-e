@@ -198,7 +198,12 @@ def hal_verisi_oku(pdf_yolu=None, kaynak_url=KAYNAK_SAYFA, canli_erisim_raporu=N
         "kayitlar": list(kayitlar.values()),
         "canli_erisim_raporu": canli_erisim_raporu or {"durum": "BILINMIYOR"},
     }
-    CIKTI.write_text(json.dumps(sonuc, ensure_ascii=False, indent=2), encoding="utf-8")
+    CIKTI.parent.mkdir(parents=True, exist_ok=True)
+    icerik = json.dumps(sonuc, ensure_ascii=False, indent=2)
+    CIKTI.write_text(icerik, encoding="utf-8")
+    arsiv = DATA / "hal-gecmis" / f"{tarih.isoformat()}.json"
+    arsiv.parent.mkdir(parents=True, exist_ok=True)
+    arsiv.write_text(icerik, encoding="utf-8")
     if len(kayitlar) < 15:
         raise ValueError(f"Sepette yalnizca {len(kayitlar)} urun bulundu; en az 15 gerekli.")
     print(f"BASARILI: {len(kayitlar)}/{len(URUNLER)} urun okundu.")
