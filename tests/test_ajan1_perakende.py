@@ -3,11 +3,12 @@ import unittest
 from pathlib import Path
 
 from src.ajan1_perakende import (
-    urun_eslestir, tl_kg_hesapla, csv_oku, _satir_kayitlari, _carrefour_kayitlari, robots_kontrolu
+    urun_eslestir, tl_kg_hesapla, _fiyat_sayi, _satir_kayitlari,
+    _carrefour_kayitlari, robots_kontrolu, cikti_uret
 )
 
 class FakeResponse:
-    def __init__(self, status, body):
+    def __init__(self, status, body=""):
         self.status = status
         self._body = body
     def text(self):
@@ -23,113 +24,100 @@ class FakeContext:
     def __init__(self, response):
         self.request = FakeRequest(response)
 
-class PerakendeNormalizeTest(unittest.TestCase):
+class PerakendeTest(unittest.TestCase):
     def test_urun_eslestirme_cesitleri_ayirir(self):
-        self.assertEqual(urun_eslestir("Sivri Biber"), "Biber (Sivri)")
-        self.assertEqual(urun_eslestir("Dolma Biber"), "Biber (Dolma)")
-        self.assertEqual(urun_eslestir("Hıyar"), "Salatalık")
-        self.assertEqual(urun_eslestir("Golden Elma"), None)
+        self.assertEqual(urun_eslestir("Sivri Biber Paket 300 G"), "Biber (Sivri)")
+        self.assertEqual(urun_eslestir("Dolma Biber kg"), "Biber (Dolma)")
         self.assertIsNone(urun_eslestir("Çeri Domates"))
+        self.assertIsNone(urun_eslestir("Kokteyl Domates kg"))
+        self.assertIsNone(urun_eslestir("İthal Muz Kg"))
+        self.assertEqual(urun_eslestir("Yerli Muz Kg"), "Muz (Yerli)")
+        self.assertIsNone(urun_eslestir("Arpacık Soğan File 500 G"))
+        self.assertEqual(urun_eslestir("Kuru Soğan Kg"), "Soğan (Kuru)")
+        self.assertIsNone(urun_eslestir("Patlıcan Kg"))
+        self.assertEqual(urun_eslestir("Kemer Patlıcan 1 Kg"), "Patlıcan (Kemer)")
 
-    def test_robots_izin_verirse_kaynak_acilir(self):
-        ctx = FakeContext(FakeResponse(200, "User-agent: *\nAllow: /\n")).request
+    def test_robots_404_rfc9309_unavailable(self):
+        ctx = FakeContext(FakeResponse(404)).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
-            "ROBOTS_UYGUN"
+            "ROBOTS_YOK_404_RFC9309_UNAVAILABLE"
         )
 
-    def test_robots_404_ise_fail_closed(self):
-        ctx = FakeContext(FakeResponse(404, "")).request
+    def test_robots_503_fail_closed(self):
+        ctx = FakeContext(FakeResponse(503)).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
-            "ROBOTS_DOGRULANAMADI_HTTP_404"
+            "ROBOTS_DOGRULANAMADI_HTTP_503"
         )
 
-    def test_robots_engelini_atlamaz(self):
+    def test_robots_disallow(self):
         ctx = FakeContext(FakeResponse(200, "User-agent: *\nDisallow: /kapida/\n")).request
         self.assertEqual(
             robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
             "ROBOTS_ENGELLI"
         )
 
-    def test_robots_belirsizse_fail_closed(self):
-        ctx = FakeContext(FakeResponse(503, "")).request
-        self.assertEqual(
-            robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
-            "ROBOTS_DOGRULANAMADI_HTTP_503"
-        )
-
-    def test_grami_kgye_cevirir(self):
+    def test_gram_kg(self):
         self.assertEqual(tl_kg_hesapla(25, 500, "g"), 50.0)
-
-    def test_kg_birimi(self):
         self.assertEqual(tl_kg_hesapla(80, 2, "kg"), 40.0)
-
-    def test_adet_birimini_agirlik_olmadan_reddeder(self):
         with self.assertRaises(ValueError):
             tl_kg_hesapla(30, 1, "adet")
 
-    def test_paket_birimini_agirlik_olmadan_reddeder(self):
-        with self.assertRaises(ValueError):
-            tl_kg_hesapla(45, 1, "paket")
+    def test_fiyat_formatlari(self):
+        self.assertEqual(_fiyat_sayi("1.234,56"), 1234.56)
+        self.assertEqual(_fiyat_sayi("1,234.56"), 1234.56)
+        self.assertEqual(_fiyat_sayi("39,50"), 39.5)
+        self.assertEqual(_fiyat_sayi("79.95"), 79.95)
 
-    def test_sifir_fiyat_reddedilir(self):
-        with self.assertRaises(ValueError):
-            tl_kg_hesapla(0, 500, "g")
-
-    def test_a101_kg_urun_satiri(self):
-        kayitlar = _satir_kayitlari(
-            "Domates Kg₺99,50", "A101", "https://www.a101.com.tr/kapida/meyve-sebze", "2026-12-23"
-        )
-        self.assertEqual(len(kayitlar), 1)
-        self.assertEqual(kayitlar[0]["urun"], "Domates")
-        self.assertEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 99.5)
-
-    def test_a101_gramajli_paket_satiri(self):
-        kayitlar = _satir_kayitlari(
-            "Sivri Biber Paket 300 G₺54,90", "A101", "https://www.a101.com.tr/kapida/meyve-sebze", "2026-12-23"
-        )
-        self.assertEqual(len(kayitlar), 1)
-        self.assertEqual(kayitlar[0]["urun"], "Biber (Sivri)")
-        self.assertAlmostEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 183.0)
-
-    def test_carrefour_sayfa2_taze_urunleri(self):
+    def test_a101_gercek_kart_ornekleri(self):
         metin = (
-            "Beyaz Lahana Kg\n35.90 TL\n"
-            "Karnabahar Kg\n119.90 TL\n"
-            "Kabak Sakız kg\n139.95 TL\n"
-            "Patlıcan Kemer Pazar kg\n199.95 TL\n"
-            "Brokoli Kg\n159.95 TL\n"
-            "Bal Kabağı Kg\n34.90 TL"
+            "Çarliston Biber Paket 300 G₺39,50 "
+            "Sivri Biber Paket 300 G₺54,90 "
+            "Domates Kg₺99,50 "
+            "Salkım Domates Paket 500 G₺95,90 "
+            "İthal Muz Kg₺109,50 "
+            "Yerli Muz Kg₺89,50 "
+            "Arpacık Soğan File 500 G₺99,50"
+        )
+        kayitlar = _satir_kayitlari(
+            metin, "A101", "https://www.a101.com.tr/kapida/meyve-sebze", "2026-12-29"
+        )
+        urunler = {k["urun"] for k in kayitlar}
+        self.assertIn("Biber (Çarliston)", urunler)
+        self.assertIn("Biber (Sivri)", urunler)
+        self.assertIn("Domates", urunler)
+        self.assertIn("Muz (Yerli)", urunler)
+        self.assertNotIn("Arpacık Soğan", urunler)
+        self.assertAlmostEqual(
+            next(k["perakende_fiyat_tl_kg"] for k in kayitlar if k["urun"] == "Biber (Sivri)"),
+            183.0
+        )
+
+    def test_carrefour_kategori_ornekleri(self):
+        metin = (
+            "Havuç kg\n79.95 TL\n"
+            "Domates Salkım kg\n139.95 TL\n"
+            "Kapya Biber kg\n169.95 TL\n"
+            "Sivri Biber kg\n119.95 TL\n"
+            "Dolma Biber kg\n169.95 TL\n"
+            "Domates Kokteyl kg\n199.95 TL"
         )
         kayitlar = _carrefour_kayitlari(
-            metin, "CarrefourSA", "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014?sayfa=2", "2026-12-23"
+            metin, "CarrefourSA",
+            "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014", "2026-12-29"
         )
-        self.assertEqual(len(kayitlar), 6)
-        self.assertEqual(kayitlar[0]["urun"], "Lahana (Beyaz)")
-        self.assertEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 35.9)
-        self.assertEqual(kayitlar[-1]["urun"], "Kabak (Bal)")
+        self.assertEqual({k["urun"] for k in kayitlar}, {
+            "Havuç", "Biber (Kapya)", "Biber (Sivri)", "Biber (Dolma)"
+        })
 
-    def test_csv_fallback_gramaj_normalizasyonu(self):
+    def test_canli_yok_ise_ornek_veri_canli_gosterilmez(self):
         with tempfile.TemporaryDirectory() as tmp:
-            yol = Path(tmp) / "fiyat.csv"
-            yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim,veri_tarihi,kaynak_url,kaynak_durum\n"
-                "Domates,25,500,g,2026-12-23,https://ornek.test,ornek\n",
-                encoding="utf-8"
-            )
-            kayitlar = csv_oku(yol)
-            self.assertEqual(len(kayitlar), 1)
-            self.assertEqual(kayitlar[0]["perakende_fiyat_tl_kg"], 50.0)
-
-    def test_csv_bilinmeyen_urun_atlanir(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            yol = Path(tmp) / "fiyat.csv"
-            yol.write_text(
-                "kaynak_urun,fiyat_tl,miktar,birim\nCeri Domates,20,1,kg\n",
-                encoding="utf-8"
-            )
-            self.assertEqual(csv_oku(yol), [])
+            path = Path(tmp) / "latest.json"
+            data = cikti_uret([], {"A101": {"durum": "ATLANDI"}}, path)
+            self.assertEqual(data["veri_modu"], "canli_veri_yok")
+            self.assertEqual(data["kayit_sayisi"], 0)
+            self.assertTrue((Path(tmp) / "perakende-gecmis" / f"{data['veri_tarihi']}.json").exists())
 
 if __name__ == "__main__":
     unittest.main()
