@@ -400,8 +400,6 @@ def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI
     return veri
 
 if __name__ == "__main__":
-    try:
-        from playwright.sync_api import sync_playwright
     durumlar = {}
     try:
         from playwright.sync_api import sync_playwright
