@@ -284,14 +284,19 @@ def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
         ad = es.group("ad").strip()
         if not urun_eslestir(ad):
             continue
-        # Fiyat ayni kartin takip eden birkaç görünür satirinda olabilir.
-        for fiyat_satiri in satirlar[i + 1:min(i + 5, len(satirlar))]:
-            if "₺" not in fiyat_satiri:
-                continue
-            fiyatlar = fiyat_deseni.findall(fiyat_satiri)
-            if fiyatlar:
-                kaydi_ekle(ad, es.group("miktar"), es.group("birim"), fiyat_satiri)
+        # Ayni kartta once normal, sonra indirimli fiyat ayri satirlarda olabilir.
+        # Bir sonraki urun basligina kadar fiyat satirlarini topla ve sonuncuyu sec.
+        kart_fiyat_satirlari = []
+        for fiyat_satiri in satirlar[i + 1:min(i + 8, len(satirlar))]:
+            if satir_deseni.match(fiyat_satiri) or baslik_deseni.match(fiyat_satiri):
                 break
+            if "₺" in fiyat_satiri and fiyat_deseni.search(fiyat_satiri):
+                kart_fiyat_satirlari.append(fiyat_satiri)
+        if kart_fiyat_satirlari:
+            kaydi_ekle(
+                ad, es.group("miktar"), es.group("birim"),
+                kart_fiyat_satirlari[-1]
+            )
     return sonuc
 
 def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
