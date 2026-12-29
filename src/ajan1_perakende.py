@@ -56,6 +56,7 @@ URUN_ESLESTIRME = {
 KAYNAKLAR = {
     "A101 Kapıda": "https://www.a101.com.tr/kapida/meyve-sebze",
     "CarrefourSA": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
+    "Cepte ŞOK": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
 }
 
 def _norm(metin: str) -> str:
@@ -214,6 +215,38 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
             continue
     return sonuc
 
+def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
+    """Cepte ŞOK'un herkese açık kategori metninden ağırlıklı ürün fiyatlarını okur."""
+    sonuc = []
+    satir_deseni = re.compile(
+        r"^(?P<ad>.+?)\s+(?P<miktar>\d+(?:[.,]\d+)?)?\s*"
+        r"(?P<birim>kilogram|kg|gram|gr|g)\s+"
+        r"(?P<fiyatlar>\d[\d.,]*\s*₺(?:\s*\d[\d.,]*\s*₺)*)$",
+        re.IGNORECASE,
+    )
+    for satir in (s.strip() for s in metin.splitlines() if s.strip()):
+        es = satir_deseni.match(satir)
+        if not es:
+            continue
+        ad = es.group("ad").strip()
+        urun = urun_eslestir(ad)
+        if not urun:
+            continue
+        birim = es.group("birim").lower()
+        miktar = float((es.group("miktar") or "1").replace(",", "."))
+        fiyatlar = re.findall(r"\d[\d.,]*", es.group("fiyatlar"))
+        if not fiyatlar:
+            continue
+        try:
+            # İndirimli ürünlerde sayfada önce eski, sonra güncel fiyat gösterilir.
+            fiyat = _fiyat_sayi(fiyatlar[-1])
+            sonuc.append(_kayit(
+                urun, ad, fiyat, miktar, birim, kaynak, url, tarih
+            ))
+        except (ValueError, TypeError):
+            continue
+    return sonuc
+
 def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
     """Yalnizca ornek/veri hazirlama icin; canli ciktiya otomatik karistirilmaz."""
     kayitlar = []
@@ -269,9 +302,12 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                     }
                     continue
                 metin = page.locator("body").inner_text(timeout=20000)
-                yeni = (_carrefour_kayitlari(metin, ad, url, tarih)
-                        if "carrefour" in ad.casefold()
-                        else _satir_kayitlari(metin, ad, url, tarih))
+                if "carrefour" in ad.casefold():
+                    yeni = _carrefour_kayitlari(metin, ad, url, tarih)
+                elif "şok" in ad.casefold() or "sokmarket" in url.casefold():
+                    yeni = _sok_kayitlari(metin, ad, url, tarih)
+                else:
+                    yeni = _satir_kayitlari(metin, ad, url, tarih)
                 kayitlar.extend(yeni)
                 durumlar[ad] = {
                     "url": url,
@@ -314,7 +350,7 @@ def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI
             "il": "Antalya",
             "referans": "Antalya merkez",
             "geolocation": ANTALYA_GEO,
-            "konum_dogrulamasi": "Kaynak sayfa teslimat bolgesini acikca bildirmedikce Antalya bulunurlugu garanti edilmez.",
+            "konum_dogrulamasi": "Kaynak sayfalar il/teslimat bolgesini dogrulamiyor; bu fiyatlar Antalya subesine ait olarak yorumlanamaz.",
         },
         "veri_modu": "canli_web" if kayitlar else "canli_veri_yok",
         "kayit_sayisi": len(kayitlar),
@@ -338,6 +374,8 @@ if __name__ == "__main__":
         with sync_playwright() as p:
             kayitlar, durumlar = canli_topla(p)
         veri = cikti_uret(kayitlar, durumlar)
+        if not kayitlar:
+            raise RuntimeError("Izinli kaynaklardan canli perakende fiyati alinamadi; bos veriyle basarili cikis yapilamaz.")
         print(
             f"{veri['kayit_sayisi']} fiyat kaydi / {veri['urun_sayisi']} urun; "
             f"mod={veri['veri_modu']}; tarih={veri['veri_tarihi']}"
@@ -345,3 +383,4 @@ if __name__ == "__main__":
     except Exception as hata:
         veri = cikti_uret([], {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}: {hata}"}})
         print(f"CANLI_VERI_YOK: {hata}")
+        raise SystemExit(1)

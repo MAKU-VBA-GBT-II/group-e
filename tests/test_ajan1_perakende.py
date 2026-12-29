@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.ajan1_perakende import (
     urun_eslestir, tl_kg_hesapla, _fiyat_sayi, _satir_kayitlari,
-    _carrefour_kayitlari, robots_kontrolu, cikti_uret
+    _carrefour_kayitlari, _sok_kayitlari, robots_kontrolu, cikti_uret
 )
 
 class FakeResponse:
@@ -110,6 +110,26 @@ class PerakendeTest(unittest.TestCase):
         self.assertEqual({k["urun"] for k in kayitlar}, {
             "Havuç", "Biber (Kapya)", "Biber (Sivri)", "Biber (Dolma)"
         })
+
+    def test_sok_kategori_satirlari_ve_indirimli_fiyat(self):
+        metin = (
+            "Patates Kg 39,50₺\n"
+            "Yerli Muz Kg 109,00₺87,00₺\n"
+            "Domates Kg 99,00₺\n"
+            "Patlıcan Kemer Kg 125,00₺\n"
+            "Kabak Sakız Kg 119,50₺\n"
+            "Maydanoz Demet 32,90₺"
+        )
+        kayitlar = _sok_kayitlari(
+            metin, "Cepte ŞOK", "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20", "2026-12-29"
+        )
+        fiyatlar = {k["urun"]: k["perakende_fiyat_tl_kg"] for k in kayitlar}
+        self.assertEqual(fiyatlar["Patates"], 39.5)
+        self.assertEqual(fiyatlar["Muz (Yerli)"], 87.0)
+        self.assertEqual(fiyatlar["Domates"], 99.0)
+        self.assertEqual(fiyatlar["Patlıcan (Kemer)"], 125.0)
+        self.assertEqual(fiyatlar["Kabak (Sakız)"], 119.5)
+        self.assertNotIn("Maydanoz", fiyatlar)
 
     def test_canli_yok_ise_ornek_veri_canli_gosterilmez(self):
         with tempfile.TemporaryDirectory() as tmp:
