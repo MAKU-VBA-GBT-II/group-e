@@ -113,7 +113,7 @@ class PerakendeTest(unittest.TestCase):
 
     def test_carrefour_tek_satirli_kart_ve_indirimli_fiyat(self):
         metin = (
-            "Havuç kg CarrefourSA Kart ile 94.50 TL 39.95 TL\\n"
+            "Havuç kg CarrefourSA Kart ile 94.50 TL 39.95 TL\n"
             "Kapya Biber kg 169.95 TL"
         )
         kayitlar = _carrefour_kayitlari(
