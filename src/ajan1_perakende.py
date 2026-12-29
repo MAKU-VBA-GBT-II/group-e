@@ -47,15 +47,16 @@ URUN_ESLESTIRME = {
     "Mandalina": ("mandalina", "mandalina satsuma"),
     "Muz (Yerli)": ("yerli muz", "muz yerli"),
     "Patates": ("patates",),
-    "Patlıcan (Kemer)": ("kemer patlıcan", "patlıcan kemer", "patlican kemer"),
     "Salatalık": ("salatalık", "hıyar", "hiyar", "çengelköy salatalık"),
     "Soğan (Kuru)": ("soğan", "kuru soğan", "sogan", "kuru sogan"),
 }
 
 # Yalnizca bu iki acik kategori sayfasi taranir. API/private endpoint kullanilmaz.
+# A101 ve CarrefourSA, kullanım şartlarında içerik kopyalama/işleme yasağı
+# bulunduğundan yazılı izin olmadan kaynak listesine alınmaz.
+# ŞOK için yalnızca herkese açık kategori sayfası kullanılır; robots/HTTP
+# kontrolü başarısızsa sayfa kesinlikle taranmaz.
 KAYNAKLAR = {
-    "A101 Kapıda": "https://www.a101.com.tr/kapida/meyve-sebze",
-    "CarrefourSA": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
     "Cepte ŞOK": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
 }
 
