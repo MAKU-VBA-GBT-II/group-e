@@ -313,8 +313,8 @@ def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI
     cikti.parent.mkdir(parents=True, exist_ok=True)
     icerik = json.dumps(veri, ensure_ascii=False, indent=2)
     cikti.write_text(icerik, encoding="utf-8")
-    arsiv.mkdir(parents=True, exist_ok=True)
-    (arsiv / f"{tarih}.json").write_text(icerik, encoding="utf-8")
+    ARSIV.mkdir(parents=True, exist_ok=True)
+    (ARSIV / f"{tarih}.json").write_text(icerik, encoding="utf-8")
     return veri
 
 if __name__ == "__main__":
