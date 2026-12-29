@@ -1,0 +1,54 @@
+{
+  "mesaj_tipi": "perakende_piyasa_verisi",
+  "ureten_ajan": "ajan-1",
+  "uretim_zamani": "2026-12-29T19:53:49+03:00",
+  "veri_tarihi": "2026-12-29",
+  "referans_konum": {
+    "il": "Antalya",
+    "referans": "Antalya merkez",
+    "geolocation": {
+      "latitude": 36.8969,
+      "longitude": 30.7133
+    },
+    "konum_dogrulamasi": "Kaynak sayfa teslimat bolgesini acikca bildirmedikce Antalya bulunurlugu garanti edilmez."
+  },
+  "veri_modu": "canli_veri_yok",
+  "kayit_sayisi": 0,
+  "urun_sayisi": 0,
+  "eksik_urunler": [
+    "Biber (Dolma)",
+    "Biber (Kapya)",
+    "Biber (Sivri)",
+    "Biber (Çarliston)",
+    "Brokoli",
+    "Domates",
+    "Havuç",
+    "Ispanak",
+    "Kabak (Bal)",
+    "Kabak (Sakız)",
+    "Karnabahar",
+    "Lahana (Beyaz)",
+    "Limon",
+    "Mandalina",
+    "Muz (Yerli)",
+    "Patates",
+    "Patlıcan (Kemer)",
+    "Salatalık",
+    "Soğan (Kuru)",
+    "Çilek"
+  ],
+  "kaynak_durumlari": {
+    "A101 Kapıda": {
+      "url": "https://www.a101.com.tr/kapida/meyve-sebze",
+      "durum": "ERISIM_ENGELI_HTTP_403",
+      "toplama": "ATLANDI"
+    },
+    "CarrefourSA": {
+      "url": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
+      "durum": "ROBOTS_DOGRULANAMADI_HTTP_403",
+      "toplama": "ATLANDI"
+    }
+  },
+  "kayitlar": [],
+  "not": "Canli kayit yoksa eski/ornek CSV guncel fiyat olarak kullanilmaz. Adet/demet agirligi belirsiz urunler TL/kg'ye donusturulmez."
+}
