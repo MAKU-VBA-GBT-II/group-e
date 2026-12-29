@@ -113,11 +113,11 @@ class PerakendeTest(unittest.TestCase):
 
     def test_sok_kategori_satirlari_ve_indirimli_fiyat(self):
         metin = (
-            "Patates Kg 39,50₺\\n"
-            "Yerli Muz Kg 109,00₺87,00₺\\n"
-            "Domates Kg 99,00₺\\n"
-            "Patlıcan Kemer Kg 125,00₺\\n"
-            "Kabak Sakız Kg 119,50₺\\n"
+            "Patates Kg 39,50₺\n"
+            "Yerli Muz Kg 109,00₺87,00₺\n"
+            "Domates Kg 99,00₺\n"
+            "Patlıcan Kemer Kg 125,00₺\n"
+            "Kabak Sakız Kg 119,50₺\n"
             "Maydanoz Demet 32,90₺"
         )
         kayitlar = _sok_kayitlari(
