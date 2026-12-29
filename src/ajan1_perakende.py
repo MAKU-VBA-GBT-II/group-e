@@ -243,18 +243,18 @@ def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
     sonuc = []
     satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     satir_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?P<miktar>\\d+(?:[.,]\\d+)?)?\\s*"
-        r"(?P<birim>kilogram|kg|gram|gr|g)\\s+"
-        r"(?P<fiyatlar>\\d[\\d.,]*\\s*₺(?:\\s*\\d[\\d.,]*\\s*₺)*)$",
+        r"^(?P<ad>.+?)\s+(?P<miktar>\d+(?:[.,]\d+)?)?\s*"
+        r"(?P<birim>kilogram|kg|gram|gr|g)\s+"
+        r"(?P<fiyatlar>\d[\d.,]*\s*₺(?:\s*\d[\d.,]*\s*₺)*)$",
         re.IGNORECASE,
     )
     # Kategori kartlari bazen ürün adini/birimini ve fiyatini ayri DOM satirlarinda verir.
     baslik_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*)?"
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?"
         r"(?P<birim>kilogram|kg|gram|gr|g)$",
         re.IGNORECASE,
     )
-    fiyat_deseni = re.compile(r"(?:₺\\s*)?(\\d[\\d.,]*)\\s*₺?", re.IGNORECASE)
+    fiyat_deseni = re.compile(r"(?:₺\s*)?(\d[\d.,]*)\s*₺?", re.IGNORECASE)
 
     def kaydi_ekle(ad: str, miktar_metni: str | None, birim: str, fiyat_metni: str):
         urun = urun_eslestir(ad)
