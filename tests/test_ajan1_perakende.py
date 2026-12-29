@@ -142,9 +142,9 @@ class PerakendeTest(unittest.TestCase):
 
     def test_sok_cok_satirli_urun_karti(self):
         metin = (
-            "Patates Kg\\n39,50 ₺\\n"
-            "Domates Kg\\n99,00 ₺\\n"
-            "Yerli Muz Kg\\n109,00 ₺\\n87,00 ₺"
+            "Patates Kg\n39,50 ₺\n"
+            "Domates Kg\n99,00 ₺\n"
+            "Yerli Muz Kg\n109,00 ₺\n87,00 ₺"
         )
         kayitlar = _sok_kayitlari(
             metin, "Cepte ŞOK", "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20", "2026-12-29"
