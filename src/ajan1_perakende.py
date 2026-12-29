@@ -1,8 +1,9 @@
-"""Ajan 1: acik market sayfalarindan fiyat toplama ve TL/kg normalizasyonu.
+"""Ajan 1: izinli market kategori sayfalarindan gunluk fiyat toplama.
 
-Canli sayfaya gecmeden once robots.txt kontrol edilir. Erisim/robots belirsizligi
-fail-closed davranir. Kaynak fiyatlari urun ve gramaj eslesmesi dogrulanmadan
-karsilastirmaya sokulmaz.
+Yalnizca sayfada gorunen fiyatlar kullanilir. robots.txt kurallari izlenir;
+robots 404 durumu RFC 9309'a gore "unavailable" kabul edilir, 429/5xx ve
+ag hatalarinda toplama durur. Agirligi belirsiz adet/demet urunleri TL/kg
+karsilastirmasina alinmaz. Canli veri yoksa ornek CSV guncel veri gibi sunulmaz.
 """
 from __future__ import annotations
 
@@ -10,21 +11,26 @@ import csv
 import json
 import re
 import time
-from datetime import datetime, timezone
+import unicodedata
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.robotparser import RobotFileParser
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-CSV_YOLU = ROOT / "data" / "perakende-ornek.csv"
-CIKTI_YOLU = ROOT / "data" / "ajan1-perakende-cikti.json"
+DATA = ROOT / "data"
+CSV_YOLU = DATA / "perakende-ornek.csv"
+CIKTI_YOLU = DATA / "ajan1-perakende-cikti.json"
+ARSIV = DATA / "perakende-gecmis"
 AJAN = "RetailE-Egitim-Ajan1"
+TZ = ZoneInfo("Europe/Istanbul")
 
 URUN_ESLESTIRME = {
-    "Biber (Sivri)": ("sivri biber",),
-    "Biber (Dolma)": ("dolma biber", "dolmalik biber"),
-    "Biber (Kapya)": ("kapya biber",),
-    "Biber (Çarliston)": ("çarliston biber", "carliston biber"),
+    "Biber (Sivri)": ("sivri biber", "biber sivri"),
+    "Biber (Dolma)": ("dolma biber", "biber dolma", "dolmalik biber"),
+    "Biber (Kapya)": ("kapya biber", "biber kapya"),
+    "Biber (Çarliston)": ("çarliston biber", "carliston biber", "biber çarliston"),
     "Brokoli": ("brokoli",),
     "Çilek": ("çilek", "cilek"),
     "Domates": ("domates", "domates kg", "domates yerli"),
@@ -34,28 +40,48 @@ URUN_ESLESTIRME = {
     "Kabak (Sakız)": ("sakız kabak", "sakiz kabak", "kabak sakız", "kabak sakiz"),
     "Karnabahar": ("karnabahar",),
     "Lahana (Beyaz)": ("beyaz lahana", "lahana beyaz"),
-    "Limon": ("limon", "limon kg", "limon lamas"),
+    "Limon": ("limon", "limon lamas"),
     "Mandalina": ("mandalina", "mandalina satsuma"),
-    "Muz (Yerli)": ("yerli muz",),
-    "Patates": ("patates", "patates kg"),
-    "Patlıcan (Kemer)": ("patlıcan kemer", "kemer patlıcan", "patlican kemer", "patlıcan kemer pazar"),
-    "Salatalık": ("salatalık", "hıyar", "hiyar", "çengelköy salatalık", "salatalik sera"),
-    "Soğan (Kuru)": ("soğan", "sogan", "kuru soğan", "sogan kg"),
+    "Muz (Yerli)": ("yerli muz", "muz yerli"),
+    "Patates": ("patates",),
+    "Patlıcan (Kemer)": ("kemer patlıcan", "patlıcan kemer", "patlican kemer"),
+    "Salatalık": ("salatalık", "hıyar", "hiyar", "çengelköy salatalık"),
+    "Soğan (Kuru)": ("soğan", "kuru soğan", "sogan", "kuru sogan"),
 }
 
-# Kaynakta gramajla satilan paketler icin ad varyantlari. Adet/bağ gibi
-# agirligi belirsiz urunler bilerek TL/kg'ye cev inmez.
+# Yalnizca bu iki acik kategori sayfasi taranir. API/private endpoint kullanilmaz.
 KAYNAKLAR = {
     "A101 Kapıda": "https://www.a101.com.tr/kapida/meyve-sebze",
-    "CarrefourSA Hızlı Gelsin": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
-    "CarrefourSA Hızlı Gelsin (sayfa 2)": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014?sayfa=2",
+    "CarrefourSA": "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014",
 }
 
 def _norm(metin: str) -> str:
-    return re.sub(r"\s+", " ", (metin or "").strip().casefold())
+    metin = unicodedata.normalize("NFKD", str(metin or "").casefold())
+    metin = "".join(c for c in metin if not unicodedata.combining(c))
+    return (metin.replace("ı", "i").replace("ş", "s").replace("ğ", "g")
+                .replace("ç", "c").replace("ö", "o").replace("ü", "u"))
+
+def _baslik_temizle(metin: str) -> str:
+    ad = _norm(metin)
+    ad = re.sub(r"\b\d+(?:[.,]\d+)?\s*(?:kg|kilogram|g|gr|gram|adet)\b", " ", ad)
+    ad = re.sub(r"\b(paket|file|tabak|kg|kilogram|gram|gr|g|adet)\b", " ", ad)
+    return re.sub(r"\s+", " ", ad).strip(" -")
 
 def urun_eslestir(kaynak_adi: str) -> str | None:
-    ad = _norm(kaynak_adi)
+    ad = _baslik_temizle(kaynak_adi)
+    # Cesit/menşe farki olan urunleri genel urune zorla eslestirme.
+    if any(k in ad for k in ("ceri", "cherry", "salkim", "kokteyl", "pembe", "seker domates")):
+        return None
+    if "muz" in ad and ("ithal" in ad or "import" in ad):
+        return None
+    if "muz" in ad and "yerli" not in ad:
+        return None
+    if "patlican" in ad and not any(k in ad for k in ("kemer", "kemer pazar")):
+        return None
+    if "kabak" in ad and not any(k in ad for k in ("bal", "sakiz")):
+        return None
+    if "sogan" in ad and any(k in ad for k in ("arpacik", "mor", "yesil", "taze")):
+        return None
     for standart, varyantlar in URUN_ESLESTIRME.items():
         if ad in {_norm(v) for v in varyantlar}:
             return standart
@@ -80,6 +106,8 @@ def robots_kontrolu(request_context, url: str) -> str:
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
         yanit = request_context.get(robots_url, timeout=15000)
+        if yanit.status == 404:
+            return "ROBOTS_YOK_404_RFC9309_UNAVAILABLE"
         if yanit.status != 200:
             return f"ROBOTS_DOGRULANAMADI_HTTP_{yanit.status}"
         parser = RobotFileParser()
@@ -90,56 +118,66 @@ def robots_kontrolu(request_context, url: str) -> str:
         return f"ROBOTS_DOGRULANAMADI_{type(hata).__name__}"
 
 def _fiyat_sayi(metin: str) -> float:
-    metin = metin.strip().replace(" ", "")
-    if "," in metin:
-        metin = metin.replace(".", "").replace(",", ".")
-    elif "." in metin and len(metin.rsplit(".", 1)[1]) != 2:
-        metin = metin.replace(".", "")
-    return float(metin)
+    s = str(metin).replace("₺", "").replace("TL", "").replace(" ", "").strip()
+    if "," in s and "." in s:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "." in s and len(s.rsplit(".", 1)[1]) == 3:
+        s = s.replace(".", "")
+    return float(s)
+
+def _kayit(urun, kaynak_adi, fiyat, miktar, birim, kaynak, url, tarih):
+    tlkg = tl_kg_hesapla(fiyat, miktar, birim)
+    return {
+        "urun": urun,
+        "kaynak_urun": kaynak_adi,
+        "perakende_fiyat_tl_kg": tlkg,
+        "paket_fiyati_tl": round(fiyat, 4),
+        "paket_miktari": miktar,
+        "paket_birimi": birim.lower(),
+        "veri_tarihi": tarih,
+        "kaynak": url,
+        "market": kaynak,
+        "kaynak_durum": "canli_web",
+    }
 
 def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
-    """A101 listesinde urun+gramaj+TL ayni satirda; belirsiz birimleri atlar."""
+    """A101 kart metninden urun, gramaj ve guncel fiyati ayiklar."""
     bulunan = []
-    # Ornek: Sivri Biber Paket 300 G₺54,90 / Domates Kg₺99,50
     desen = re.compile(
-        r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)"
-        r"(?:\s+(?:paket|file|tabak))?\s*"
-        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?(?P<birim>gram|gr|kg|g)"
-        r"\s*₺\s*(?P<fiyat>\d[\d.]*[,\.]?\d*)",
+        r"(?P<ad>[A-Za-zÇĞİÖŞÜçğıöşü()'’ -]{2,}?)\s+"
+        r"(?:(?:paket|file|tabak)\s*)?"
+        r"(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?"
+        r"(?P<birim>kilogram|kg|gram|gr|g|adet)\b"
+        r"[^₺]{0,35}₺\s*(?P<fiyat>\d[\d.,]*)",
         re.IGNORECASE,
     )
     for es in desen.finditer(metin):
-        kaynak_adi = es.group("ad").strip(" -")
-        urun = urun_eslestir(kaynak_adi)
+        ad = es.group("ad").strip(" -")
+        urun = urun_eslestir(ad)
         if not urun:
             continue
         birim = es.group("birim").lower()
         miktar = float((es.group("miktar") or "1").replace(",", "."))
-        fiyat = _fiyat_sayi(es.group("fiyat"))
         try:
-            tlkg = tl_kg_hesapla(fiyat, miktar, birim)
-        except ValueError:
+            bulunan.append(_kayit(
+                urun, ad, _fiyat_sayi(es.group("fiyat")), miktar,
+                birim, kaynak, url, tarih
+            ))
+        except (ValueError, TypeError):
             continue
-        bulunan.append({
-            "urun": urun,
-            "kaynak_urun": kaynak_adi,
-            "perakende_fiyat_tl_kg": tlkg,
-            "paket_fiyati_tl": fiyat,
-            "paket_miktari": miktar,
-            "paket_birimi": birim,
-            "veri_tarihi": tarih,
-            "kaynak": url,
-            "market": kaynak,
-            "kaynak_durum": "canli_web",
-        })
     return bulunan
 
 def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
-    """CarrefourSA kategori metninde urun adi ve takip eden TL satirini esler."""
+    """CarrefourSA kart metninde baslik/fiyat satirlarini esler."""
     satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     sonuc = []
     urun_deseni = re.compile(
-        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|kg|g)|(?P<birim2>kg))$",
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|g)|(?P<kg>kg))$",
         re.IGNORECASE,
     )
     fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\s*TL", re.IGNORECASE)
@@ -151,45 +189,65 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
         urun = urun_eslestir(ad)
         if not urun:
             continue
-        birim = (es.group("birim") or es.group("birim2") or "").lower()
+        birim = (es.group("birim") or "kg").lower()
         miktar = float((es.group("miktar") or "1").replace(",", "."))
-        fiyat_satiri = next((satirlar[j] for j in range(i + 1, min(i + 4, len(satirlar)))
-                             if fiyat_deseni.search(satirlar[j])), None)
+        fiyat_satiri = next(
+            (satirlar[j] for j in range(i + 1, min(i + 4, len(satirlar)))
+             if fiyat_deseni.search(satirlar[j])),
+            None,
+        )
         if not fiyat_satiri:
             continue
         fiyatlar = fiyat_deseni.findall(fiyat_satiri)
         if not fiyatlar:
             continue
-        # Kampanya satirinda son fiyat gecerli indirimli fiyattir.
-        fiyat = _fiyat_sayi(fiyatlar[-1])
         try:
-            tlkg = tl_kg_hesapla(fiyat, miktar, birim)
-        except ValueError:
+            # Sayfada birden cok fiyat varsa ilk fiyat guncel satis fiyatidir.
+            sonuc.append(_kayit(
+                urun, ad, _fiyat_sayi(fiyatlar[0]), miktar, birim,
+                kaynak, url, tarih
+            ))
+        except (ValueError, TypeError):
             continue
-        sonuc.append({
-            "urun": urun, "kaynak_urun": ad,
-            "perakende_fiyat_tl_kg": tlkg, "paket_fiyati_tl": fiyat,
-            "paket_miktari": miktar, "paket_birimi": birim,
-            "veri_tarihi": tarih, "kaynak": url, "market": kaynak,
-            "kaynak_durum": "canli_web",
-            "fiyat_notu": "Son fiyat satiri kullanildi; kampanya/konum etkisi olabilir."
-        })
     return sonuc
 
+def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
+    """Yalnizca ornek/veri hazirlama icin; canli ciktiya otomatik karistirilmaz."""
+    kayitlar = []
+    if not yol.exists():
+        return kayitlar
+    with yol.open(encoding="utf-8-sig", newline="") as dosya:
+        for satir in csv.DictReader(dosya):
+            urun = urun_eslestir(satir.get("kaynak_urun", ""))
+            if not urun:
+                continue
+            try:
+                fiyat = _fiyat_sayi(satir.get("fiyat_tl", ""))
+                miktar = _fiyat_sayi(satir.get("miktar", ""))
+                birim = satir.get("birim", "")
+                kayitlar.append({
+                    "urun": urun,
+                    "kaynak_urun": satir.get("kaynak_urun", ""),
+                    "perakende_fiyat_tl_kg": tl_kg_hesapla(fiyat, miktar, birim),
+                    "veri_tarihi": satir.get("veri_tarihi", ""),
+                    "kaynak": satir.get("kaynak_url", ""),
+                    "market": satir.get("market", "CSV örnek"),
+                    "kaynak_durum": "ornek_csv",
+                })
+            except (ValueError, TypeError):
+                continue
+    return kayitlar
+
 def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], dict]:
-    """Playwright Chromium ile izinli kategori sayfalarini tek tek okur."""
     kaynaklar = kaynaklar or KAYNAKLAR
     browser = playwright.chromium.launch(headless=True)
-    context = browser.new_context(
-        user_agent=AJAN,
-        locale="tr-TR",
-    )
+    context = browser.new_context(user_agent=AJAN, locale="tr-TR")
     kayitlar, durumlar = [], {}
-    tarih = datetime.now(timezone.utc).date().isoformat()
+    tarih = datetime.now(TZ).date().isoformat()
     try:
         for ad, url in kaynaklar.items():
             durum = robots_kontrolu(context.request, url)
-            if durum != "ROBOTS_UYGUN":
+            if durum not in {"ROBOTS_UYGUN", "ROBOTS_YOK_404_RFC9309_UNAVAILABLE"}:
                 durumlar[ad] = {"url": url, "durum": durum, "toplama": "ATLANDI"}
                 continue
             page = context.new_page()
@@ -202,19 +260,21 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                         "toplama": "ATLANDI",
                     }
                     continue
-                metin = page.locator("body").inner_text(timeout=15000)
+                metin = page.locator("body").inner_text(timeout=20000)
                 yeni = (_carrefour_kayitlari(metin, ad, url, tarih)
                         if "carrefour" in ad.casefold()
                         else _satir_kayitlari(metin, ad, url, tarih))
                 kayitlar.extend(yeni)
                 durumlar[ad] = {
-                    "url": url, "durum": "ERISILDI",
+                    "url": url,
+                    "durum": "ERISILDI",
                     "toplanan_kayit": len(yeni),
-                    "not": "Fiyatlar web sayfasinda gorunen liste fiyatidir; sube/konum ve kampanya farki olabilir.",
+                    "urun_sayisi": len({k["urun"] for k in yeni}),
                 }
             except Exception as hata:
                 durumlar[ad] = {
-                    "url": url, "durum": f"ERISIM_HATASI_{type(hata).__name__}",
+                    "url": url,
+                    "durum": f"ERISIM_HATASI_{type(hata).__name__}",
                     "toplama": "ATLANDI",
                 }
             finally:
@@ -223,62 +283,50 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
     finally:
         context.close()
         browser.close()
-    return kayitlar, durumlar
-
-def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
-    kayitlar = []
-    if not yol.exists():
-        return kayitlar
-    with yol.open(encoding="utf-8-sig", newline="") as dosya:
-        for satir in csv.DictReader(dosya):
-            if not any((v or "").strip() for v in satir.values()):
-                continue
-            urun = urun_eslestir(satir.get("kaynak_urun", ""))
-            if not urun:
-                continue
-            try:
-                fiyat = float((satir.get("fiyat_tl") or "").replace(",", "."))
-                miktar = float((satir.get("miktar") or "").replace(",", "."))
-                tl_kg = tl_kg_hesapla(fiyat, miktar, satir.get("birim", ""))
-            except (ValueError, TypeError):
-                continue
-            kayitlar.append({
-                "urun": urun, "kaynak_urun": satir["kaynak_urun"],
-                "perakende_fiyat_tl_kg": tl_kg,
-                "veri_tarihi": satir.get("veri_tarihi", ""),
-                "kaynak": satir.get("kaynak_url", ""),
-                "market": satir.get("market", "CSV"),
-                "kaynak_durum": satir.get("kaynak_durum", "csv_fallback"),
-            })
-    return kayitlar
+    # Aynı market/ürün/gramaj kaydını iki kere yazma.
+    tekil, gorulen = [], set()
+    for kayit in kayitlar:
+        anahtar = (kayit["urun"], kayit["market"], kayit["kaynak_urun"],
+                   kayit["paket_fiyati_tl"], kayit["paket_miktari"], kayit["paket_birimi"])
+        if anahtar not in gorulen:
+            gorulen.add(anahtar)
+            tekil.append(kayit)
+    return tekil, durumlar
 
 def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI_YOLU):
+    tarih = datetime.now(TZ).date().isoformat()
+    urunler = sorted({k["urun"] for k in kayitlar})
+    beklenen = sorted(URUN_ESLESTIRME)
     veri = {
         "mesaj_tipi": "perakende_piyasa_verisi",
         "ureten_ajan": "ajan-1",
-        "uretim_zamani": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "veri_modu": "canli_web" if kayitlar and all(
-            k.get("kaynak_durum") == "canli_web" for k in kayitlar
-        ) else ("karma" if kayitlar else "csv_fallback"),
+        "uretim_zamani": datetime.now(TZ).isoformat(timespec="seconds"),
+        "veri_tarihi": tarih,
+        "veri_modu": "canli_web" if kayitlar else "canli_veri_yok",
+        "kayit_sayisi": len(kayitlar),
+        "urun_sayisi": len(urunler),
+        "eksik_urunler": sorted(set(beklenen) - set(urunler)),
         "kaynak_durumlari": kaynak_durumlari,
         "kayitlar": kayitlar,
-        "not": "Agirligi belirsiz adet/bag urunleri TL/kg karsilastirmasina alinmaz.",
+        "not": "Canli kayit yoksa eski/ornek CSV guncel fiyat olarak kullanilmaz. Adet/demet agirligi belirsiz urunler TL/kg'ye donusturulmez.",
     }
     cikti.parent.mkdir(parents=True, exist_ok=True)
-    cikti.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
+    icerik = json.dumps(veri, ensure_ascii=False, indent=2)
+    cikti.write_text(icerik, encoding="utf-8")
+    arsiv.mkdir(parents=True, exist_ok=True)
+    (arsiv / f"{tarih}.json").write_text(icerik, encoding="utf-8")
     return veri
 
 if __name__ == "__main__":
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            canli, durum = canli_topla(p)
-        if not canli:
-            canli = csv_oku()
-            for ad in KAYNAKLAR:
-                durum.setdefault(ad, {"durum": "CANLI_VERI_YOK", "toplama": "CSV_FALLBACK"})
-        veri = cikti_uret(canli, durum)
-        print(f"{len(canli)} fiyat kaydi; mod={veri['veri_modu']}")
+            kayitlar, durumlar = canli_topla(p)
+        veri = cikti_uret(kayitlar, durumlar)
+        print(
+            f"{veri['kayit_sayisi']} fiyat kaydi / {veri['urun_sayisi']} urun; "
+            f"mod={veri['veri_modu']}; tarih={veri['veri_tarihi']}"
+        )
     except Exception as hata:
-        veri = cikti_uret(csv_oku(), {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}"}})
-        print(f"Canli toplama tamamlanamadi; fallback={len(veri['kayitlar'])}")
+        veri = cikti_uret([], {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}: {hata}"}})
+        print(f"CANLI_VERI_YOK: {hata}")
