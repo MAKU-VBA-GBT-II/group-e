@@ -181,15 +181,15 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
     satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     sonuc = []
     urun_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*(?P<birim>gram|gr|g)|(?P<kg>kg))$",
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|g)|(?P<kg>kg))$",
         re.IGNORECASE,
     )
     inline_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?:(?P<miktar>\\d+(?:[.,]\\d+)?)\\s*(?P<birim>gram|gr|g)|(?P<kg>kg))"
-        r"\\s+(?P<fiyat_metni>.+)$",
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|g)|(?P<kg>kg))"
+        r"\s+(?P<fiyat_metni>.+)$",
         re.IGNORECASE,
     )
-    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\\s*TL", re.IGNORECASE)
+    fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\s*TL", re.IGNORECASE)
     for i, satir in enumerate(satirlar):
         es = inline_deseni.match(satir)
         if es:
