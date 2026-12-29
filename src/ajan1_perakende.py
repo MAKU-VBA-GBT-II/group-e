@@ -177,15 +177,39 @@ def _satir_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict
     return bulunan
 
 def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
-    """CarrefourSA kart metninde baslik/fiyat satirlarini esler."""
+    """CarrefourSA kartlarini hem satirli hem tek satirli gorunumde ayiklar."""
     satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     sonuc = []
     urun_deseni = re.compile(
         r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|g)|(?P<kg>kg))$",
         re.IGNORECASE,
     )
+    inline_deseni = re.compile(
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*(?P<birim>gram|gr|g)|(?P<kg>kg))"
+        r"\s+(?P<fiyat_metni>.+)$",
+        re.IGNORECASE,
+    )
     fiyat_deseni = re.compile(r"([0-9][0-9.,]*)\s*TL", re.IGNORECASE)
     for i, satir in enumerate(satirlar):
+        es = inline_deseni.match(satir)
+        if es:
+            ad = es.group("ad").strip()
+            urun = urun_eslestir(ad)
+            if not urun:
+                continue
+            birim = (es.group("birim") or "kg").lower()
+            miktar = float((es.group("miktar") or "1").replace(",", "."))
+            fiyatlar = fiyat_deseni.findall(es.group("fiyat_metni"))
+            if not fiyatlar:
+                continue
+            # Kartta sadakat indirimi iki fiyatla verildiyse son fiyat indirimli fiyattir.
+            fiyat = _fiyat_sayi(fiyatlar[-1] if len(fiyatlar) > 1 else fiyatlar[0])
+            try:
+                sonuc.append(_kayit(urun, ad, fiyat, miktar, birim, kaynak, url, tarih))
+            except (ValueError, TypeError):
+                continue
+            continue
+
         es = urun_deseni.match(satir)
         if not es:
             continue
@@ -205,12 +229,10 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
         fiyatlar = fiyat_deseni.findall(fiyat_satiri)
         if not fiyatlar:
             continue
+        # CarrefourSA Kart fiyati onceki fiyatla birlikte verilebilir.
+        fiyat = _fiyat_sayi(fiyatlar[-1] if len(fiyatlar) > 1 else fiyatlar[0])
         try:
-            # Sayfada birden cok fiyat varsa ilk fiyat guncel satis fiyatidir.
-            sonuc.append(_kayit(
-                urun, ad, _fiyat_sayi(fiyatlar[0]), miktar, birim,
-                kaynak, url, tarih
-            ))
+            sonuc.append(_kayit(urun, ad, fiyat, miktar, birim, kaynak, url, tarih))
         except (ValueError, TypeError):
             continue
     return sonuc
@@ -301,6 +323,8 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                         "toplama": "ATLANDI",
                     }
                     continue
+                # SPA kategori kartlari DOMContentLoaded sonrasinda gec gelebilir.
+                page.wait_for_timeout(1800)
                 metin = page.locator("body").inner_text(timeout=20000)
                 if "carrefour" in ad.casefold():
                     yeni = _carrefour_kayitlari(metin, ad, url, tarih)
@@ -311,16 +335,23 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                 kayitlar.extend(yeni)
                 durumlar[ad] = {
                     "url": url,
+                    "http_durumu": yanit.status,
+                    "sayfa_metin_karakter": len(metin),
                     "durum": "ERISILDI",
                     "toplanan_kayit": len(yeni),
                     "urun_sayisi": len({k["urun"] for k in yeni}),
                 }
+                print(
+                    f"KAYNAK {ad}: HTTP {yanit.status}, "
+                    f"metin={len(metin)} karakter, fiyat={len(yeni)}"
+                )
             except Exception as hata:
                 durumlar[ad] = {
                     "url": url,
-                    "durum": f"ERISIM_HATASI_{type(hata).__name__}",
+                    "durum": f"ERISIM_HATASI_{type(hata).__name__}: {hata}",
                     "toplama": "ATLANDI",
                 }
+                print(f"KAYNAK {ad}: HATA {type(hata).__name__}: {hata}")
             finally:
                 page.close()
             time.sleep(2)
@@ -369,18 +400,26 @@ def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI
     return veri
 
 if __name__ == "__main__":
+    durumlar = {}
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             kayitlar, durumlar = canli_topla(p)
         veri = cikti_uret(kayitlar, durumlar)
         if not kayitlar:
-            raise RuntimeError("Izinli kaynaklardan canli perakende fiyati alinamadi; bos veriyle basarili cikis yapilamaz.")
+            print("CANLI_VERI_YOK: izinli kaynaklardan fiyat kaydi cikmadi.")
+            raise SystemExit(1)
         print(
             f"{veri['kayit_sayisi']} fiyat kaydi / {veri['urun_sayisi']} urun; "
             f"mod={veri['veri_modu']}; tarih={veri['veri_tarihi']}"
         )
+    except SystemExit:
+        raise
     except Exception as hata:
-        veri = cikti_uret([], {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}: {hata}"}})
+        # Kaynak bazli hata/robots/HTTP ayrintilarini cikti dosyasinda koru.
+        durumlar["canli_toplama_hatasi"] = {
+            "durum": f"HATA_{type(hata).__name__}: {hata}"
+        }
+        cikti_uret([], durumlar)
         print(f"CANLI_VERI_YOK: {hata}")
         raise SystemExit(1)

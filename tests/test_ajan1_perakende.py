@@ -111,6 +111,19 @@ class PerakendeTest(unittest.TestCase):
             "Havuç", "Biber (Kapya)", "Biber (Sivri)", "Biber (Dolma)"
         })
 
+    def test_carrefour_tek_satirli_kart_ve_indirimli_fiyat(self):
+        metin = (
+            "Havuç kg CarrefourSA Kart ile 94.50 TL 39.95 TL\n"
+            "Kapya Biber kg 169.95 TL"
+        )
+        kayitlar = _carrefour_kayitlari(
+            metin, "CarrefourSA",
+            "https://www.carrefoursa.com/hizli-gelsin/meyve-sebze/c/31014", "2026-12-29"
+        )
+        fiyatlar = {k["urun"]: k["perakende_fiyat_tl_kg"] for k in kayitlar}
+        self.assertEqual(fiyatlar["Havuç"], 39.95)
+        self.assertEqual(fiyatlar["Biber (Kapya)"], 169.95)
+
     def test_sok_kategori_satirlari_ve_indirimli_fiyat(self):
         metin = (
             "Patates Kg 39,50₺\n"
