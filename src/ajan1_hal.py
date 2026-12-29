@@ -52,8 +52,6 @@ def _robots_izin(context, url):
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
         yanit = context.request.get(robots_url, timeout=15000)
-        if yanit.status == 404:
-            return True, "ROBOTS_YOK_404_IZINLI"
         if yanit.status != 200:
             return False, f"ROBOTS_HTTP_{yanit.status}"
         parser = RobotFileParser()
