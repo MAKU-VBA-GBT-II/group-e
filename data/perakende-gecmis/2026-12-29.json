@@ -1,7 +1,7 @@
 {
   "mesaj_tipi": "perakende_piyasa_verisi",
   "ureten_ajan": "ajan-1",
-  "uretim_zamani": "2026-12-29T20:12:24+03:00",
+  "uretim_zamani": "2026-12-29T21:05:36+03:00",
   "veri_tarihi": "2026-12-29",
   "referans_konum": {
     "il": "Antalya",
@@ -32,14 +32,18 @@
     "Mandalina",
     "Muz (Yerli)",
     "Patates",
-    "Patlıcan (Kemer)",
     "Salatalık",
     "Soğan (Kuru)",
     "Çilek"
   ],
   "kaynak_durumlari": {
-    "canli_toplama": {
-      "durum": "HATA_RuntimeError: Izinli kaynaklardan canli perakende fiyati alinamadi; bos veriyle basarili cikis yapilamaz."
+    "Cepte ŞOK": {
+      "url": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
+      "http_durumu": 200,
+      "sayfa_metin_karakter": 2204,
+      "durum": "ERISILDI",
+      "toplanan_kayit": 0,
+      "urun_sayisi": 0
     }
   },
   "kayitlar": [],
