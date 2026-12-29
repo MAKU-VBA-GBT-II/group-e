@@ -140,6 +140,20 @@ class PerakendeTest(unittest.TestCase):
         self.assertEqual(fiyatlar["Kabak (Sakız)"], 119.5)
         self.assertNotIn("Maydanoz", fiyatlar)
 
+    def test_sok_cok_satirli_urun_karti(self):
+        metin = (
+            "Patates Kg\n39,50 ₺\n"
+            "Domates Kg\n99,00 ₺\n"
+            "Yerli Muz Kg\n109,00 ₺\n87,00 ₺"
+        )
+        kayitlar = _sok_kayitlari(
+            metin, "Cepte ŞOK", "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20", "2026-12-29"
+        )
+        fiyatlar = {k["urun"]: k["perakende_fiyat_tl_kg"] for k in kayitlar}
+        self.assertEqual(fiyatlar["Patates"], 39.5)
+        self.assertEqual(fiyatlar["Domates"], 99.0)
+        self.assertEqual(fiyatlar["Muz (Yerli)"], 87.0)
+
     def test_yalnizca_kullanim_kosulu_incelenmis_kaynak_etkin(self):
         from src.ajan1_perakende import KAYNAKLAR
         self.assertEqual(

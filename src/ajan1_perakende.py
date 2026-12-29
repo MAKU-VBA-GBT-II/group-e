@@ -239,35 +239,64 @@ def _carrefour_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[
     return sonuc
 
 def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
-    """Cepte ŞOK'un herkese açık kategori metninden ağırlıklı ürün fiyatlarını okur."""
+    """Cepte ŞOK kategori metninden satir ici veya cok satirli agirlikli fiyatlari okur."""
     sonuc = []
+    satirlar = [s.strip() for s in metin.splitlines() if s.strip()]
     satir_deseni = re.compile(
         r"^(?P<ad>.+?)\s+(?P<miktar>\d+(?:[.,]\d+)?)?\s*"
         r"(?P<birim>kilogram|kg|gram|gr|g)\s+"
         r"(?P<fiyatlar>\d[\d.,]*\s*₺(?:\s*\d[\d.,]*\s*₺)*)$",
         re.IGNORECASE,
     )
-    for satir in (s.strip() for s in metin.splitlines() if s.strip()):
+    # Kategori kartlari bazen ürün adini/birimini ve fiyatini ayri DOM satirlarinda verir.
+    baslik_deseni = re.compile(
+        r"^(?P<ad>.+?)\s+(?:(?P<miktar>\d+(?:[.,]\d+)?)\s*)?"
+        r"(?P<birim>kilogram|kg|gram|gr|g)$",
+        re.IGNORECASE,
+    )
+    fiyat_deseni = re.compile(r"(?:₺\s*)?(\d[\d.,]*)\s*₺?", re.IGNORECASE)
+
+    def kaydi_ekle(ad: str, miktar_metni: str | None, birim: str, fiyat_metni: str):
+        urun = urun_eslestir(ad)
+        if not urun:
+            return
+        miktar = float((miktar_metni or "1").replace(",", "."))
+        fiyatlar = fiyat_deseni.findall(fiyat_metni)
+        if not fiyatlar:
+            return
+        try:
+            # Fiyat etiketi birden fazlaysa sonuncusu sayfadaki güncel/indirimli fiyattır.
+            sonuc.append(_kayit(
+                urun, ad, _fiyat_sayi(fiyatlar[-1]), miktar,
+                birim.lower(), kaynak, url, tarih
+            ))
+        except (ValueError, TypeError):
+            return
+
+    for i, satir in enumerate(satirlar):
         es = satir_deseni.match(satir)
+        if es:
+            kaydi_ekle(es.group("ad"), es.group("miktar"), es.group("birim"), es.group("fiyatlar"))
+            continue
+        es = baslik_deseni.match(satir)
         if not es:
             continue
         ad = es.group("ad").strip()
-        urun = urun_eslestir(ad)
-        if not urun:
+        if not urun_eslestir(ad):
             continue
-        birim = es.group("birim").lower()
-        miktar = float((es.group("miktar") or "1").replace(",", "."))
-        fiyatlar = re.findall(r"\d[\d.,]*", es.group("fiyatlar"))
-        if not fiyatlar:
-            continue
-        try:
-            # İndirimli ürünlerde sayfada önce eski, sonra güncel fiyat gösterilir.
-            fiyat = _fiyat_sayi(fiyatlar[-1])
-            sonuc.append(_kayit(
-                urun, ad, fiyat, miktar, birim, kaynak, url, tarih
-            ))
-        except (ValueError, TypeError):
-            continue
+        # Ayni kartta once normal, sonra indirimli fiyat ayri satirlarda olabilir.
+        # Bir sonraki urun basligina kadar fiyat satirlarini topla ve sonuncuyu sec.
+        kart_fiyat_satirlari = []
+        for fiyat_satiri in satirlar[i + 1:min(i + 8, len(satirlar))]:
+            if satir_deseni.match(fiyat_satiri) or baslik_deseni.match(fiyat_satiri):
+                break
+            if "₺" in fiyat_satiri and fiyat_deseni.search(fiyat_satiri):
+                kart_fiyat_satirlari.append(fiyat_satiri)
+        if kart_fiyat_satirlari:
+            kaydi_ekle(
+                ad, es.group("miktar"), es.group("birim"),
+                kart_fiyat_satirlari[-1]
+            )
     return sonuc
 
 def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
@@ -325,8 +354,14 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                     }
                     continue
                 # SPA kategori kartlari DOMContentLoaded sonrasinda gec gelebilir.
-                page.wait_for_timeout(1800)
+                # Kategori kartlari istemci tarafinda geç çizilebildiği için kısa bekleme.
+                page.wait_for_timeout(4000)
                 metin = page.locator("body").inner_text(timeout=20000)
+                baslik = page.title()
+                son_url = page.url
+                kart_adaylari = page.locator(
+                    "[class*='product'], [data-testid*='product'], [data-product]"
+                ).count()
                 if "carrefour" in ad.casefold():
                     yeni = _carrefour_kayitlari(metin, ad, url, tarih)
                 elif "şok" in ad.casefold() or "sokmarket" in url.casefold():
@@ -338,6 +373,10 @@ def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], 
                     "url": url,
                     "http_durumu": yanit.status,
                     "sayfa_metin_karakter": len(metin),
+                    "sayfa_basligi": baslik[:160],
+                    "son_url": son_url,
+                    "urun_karti_aday_sayisi": kart_adaylari,
+                    "sayfa_onizleme": " ".join(metin.split())[:500],
                     "durum": "ERISILDI",
                     "toplanan_kayit": len(yeni),
                     "urun_sayisi": len({k["urun"] for k in yeni}),
