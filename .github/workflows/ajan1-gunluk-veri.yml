@@ -30,9 +30,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Ajan 1 hal verisini topla
         run: python src/ajan1_hal.py
+        continue-on-error: true
       - name: Ajan 1 market verisini topla
         run: python src/ajan1_perakende.py
+        continue-on-error: true
       - name: Gunluk ciktilari commit et
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
