@@ -3,8 +3,9 @@ import unittest
 from src.ajan1_hal import URUNLER, fiyat_donustur
 
 class HalSepetTest(unittest.TestCase):
-    def test_sepet_20_urun(self):
-        self.assertEqual(len(URUNLER), 20)
+    def test_sepet_19_urun_pdfdeki_gercek_satirlardan_olusur(self):
+        self.assertEqual(len(URUNLER), 19)
+        self.assertNotIn("Patlıcan (Kemer)", URUNLER)
 
     def test_fiyat_virgul_format(self):
         self.assertEqual(fiyat_donustur("1.234,56"), 1234.56)
