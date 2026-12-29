@@ -34,6 +34,15 @@
     }
   },
   "maksimum_geri_gonderme_turu": 2,
+  "marj_modeli_ayarlari": {
+    "hedef_marj_gun_sayisi": 7,
+    "minimum_hedef_gun_sayisi": 3,
+    "karar_toleransi_yuzde": 2.0,
+    "varsayilan_fire_orani": 0.15,
+    "nakliye_gideri_tl_kg": 0.0,
+    "fire_kaynagi": "Antalya Ticaret ve Sanayi Odası (ATSO) Fire Listesi",
+    "gerekce": "Hedef marj son 7 günlük piyasa marjlarının medyanından hesaplanır; en az 3 günlük veri yoksa raporda 'hedef tek günlük veriye dayanıyor' uyarısı gösterilir. Ürün bazlı fire oranı data/ altındaki fire tablosundan okunur; tabloda olmayan ürünler için varsayılan fire oranı kullanılır. Alım kararında bugünkü marj hedef marjın tolerans bandı (±%2.0) üstündeyse Öncelikli Alım, içindeyse Normal Alım, altındaysa Bekle, eksiyse Alım Önerilmez."
+  },
   "ajan_girdileri": {
     "ajan1_cikti_yolu": "data/ajan1-hal-cikti.json",
     "ajan2_cikti_yolu": "data/ajan2-analiz-cikti.json",

@@ -1221,7 +1221,17 @@ def _marj_tablosu_verisi() -> dict:
                     continue
                 hal_f = _marj_sayisi(k.get("ortalama_fiyat") or k.get("hal_ortalama_maliyet") or k.get("fiyat"))
                 per_f = _marj_sayisi(k.get("perakende_medyan"))
-                maliyet_f = round(hal_f * 1.15, 2) if hal_f is not None else None
+                cfg = _json_dosyasini_oku(KOK_DIZIN / "config.json")
+               
+                marj_ayar = cfg.get("marj_modeli_ayarlari", {}) if isinstance(cfg, dict) else {}
+                fire_orani = _marj_sayisi(k.get("fire_orani"))
+                if fire_orani is None:
+                    fire_orani = _marj_sayisi(marj_ayar.get("varsayilan_fire_orani")) or 0.0
+                nakliye = _marj_sayisi(marj_ayar.get("nakliye_gideri_tl_kg")) or 0.0
+                if hal_f is not None and 0 <= fire_orani < 1:
+                    maliyet_f = round(hal_f / (1.0 - fire_orani) + nakliye, 2)
+                else:
+                    maliyet_f = None
                 ajan2_satirlari.append({
                     "urun": u,
                     "hal_ortalama_maliyet": hal_f,
@@ -1270,14 +1280,27 @@ def _marj_tablosu_verisi() -> dict:
             kar = None
             marj = None
 
+        cfg_marj = _json_dosyasini_oku(KOK_DIZIN / "config.json")
+        marj_ayarlari = cfg_marj.get("marj_modeli_ayarlari", {}) if isinstance(cfg_marj, dict) else {}
+        tolerans = _marj_sayisi(marj_ayarlari.get("karar_toleransi_yuzde"))
+        if tolerans is None:
+            tolerans = 2.0
+        hedef_m = _marj_sayisi(analiz.get("hedef_marj_yuzde"))
+        if hedef_m is None:
+            hedef_m = _marj_sayisi(onay.get("hedef_marj_yuzde"))
         if marj is None:
-            sinif = "Gercek perakende verisi bekleniyor"
-        elif marj >= 25:
-            sinif = "Yuksek Kar Firsati"
-        elif marj >= 10:
-            sinif = "Orta Marj"
+            sinif = "Market fiyati yok"
+        elif marj < 0:
+            sinif = "Alim Onerilmez"
+        elif hedef_m is not None:
+            if marj > hedef_m + tolerans:
+                sinif = "Oncelikli Alim"
+            elif marj >= hedef_m - tolerans:
+                sinif = "Normal Alim"
+            else:
+                sinif = "Bekle"
         else:
-            sinif = "Dusuk / Negatif Marj (Riskli)"
+            sinif = "Hedef marj bekleniyor"
 
         denetim = str(onay.get("denetim_durumu") or "Denetim kaydi yok")
         if perakende is None:

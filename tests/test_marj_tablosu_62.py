@@ -68,7 +68,7 @@ class TestMarjTablosu62(unittest.TestCase):
         elma, domates, biber = sonuc["satirlar"]
         self.assertEqual(elma["net_kar_tl_kg"], 8.0)
         self.assertEqual(elma["gercek_marj_yuzde"], 40.0)
-        self.assertEqual(elma["sinif"], "Yuksek Kar Firsati")
+        self.assertEqual(elma["sinif"], "Hedef marj bekleniyor")
         self.assertEqual(domates["gercek_marj_yuzde"], 10.0)
         self.assertIsNone(biber["perakende_fiyati"])
         self.assertIsNone(biber["gercek_marj_yuzde"])
