@@ -25,6 +25,9 @@ CIKTI_YOLU = DATA / "ajan1-perakende-cikti.json"
 ARSIV = DATA / "perakende-gecmis"
 AJAN = "RetailE-Egitim-Ajan1"
 TZ = ZoneInfo("Europe/Istanbul")
+# Antalya merkez referans koordinati; kaynak teslimat bolgesi/urun bulunurlugunu
+# kendi tarafinda dogrulamiyorsa bu deger fiyatlari Antalya'ya ait diye garanti etmez.
+ANTALYA_GEO = {"latitude": 36.8969, "longitude": 30.7133}
 
 URUN_ESLESTIRME = {
     "Biber (Sivri)": ("sivri biber", "biber sivri"),
@@ -241,7 +244,12 @@ def csv_oku(yol: Path = CSV_YOLU) -> list[dict]:
 def canli_topla(playwright, kaynaklar: dict | None = None) -> tuple[list[dict], dict]:
     kaynaklar = kaynaklar or KAYNAKLAR
     browser = playwright.chromium.launch(headless=True)
-    context = browser.new_context(user_agent=AJAN, locale="tr-TR")
+    context = browser.new_context(
+        user_agent=AJAN,
+        locale="tr-TR",
+        geolocation=ANTALYA_GEO,
+        permissions=["geolocation"],
+    )
     kayitlar, durumlar = [], {}
     tarih = datetime.now(TZ).date().isoformat()
     try:
@@ -302,6 +310,12 @@ def cikti_uret(kayitlar: list[dict], kaynak_durumlari: dict, cikti: Path = CIKTI
         "ureten_ajan": "ajan-1",
         "uretim_zamani": datetime.now(TZ).isoformat(timespec="seconds"),
         "veri_tarihi": tarih,
+        "referans_konum": {
+            "il": "Antalya",
+            "referans": "Antalya merkez",
+            "geolocation": ANTALYA_GEO,
+            "konum_dogrulamasi": "Kaynak sayfa teslimat bolgesini acikca bildirmedikce Antalya bulunurlugu garanti edilmez.",
+        },
         "veri_modu": "canli_web" if kayitlar else "canli_veri_yok",
         "kayit_sayisi": len(kayitlar),
         "urun_sayisi": len(urunler),
