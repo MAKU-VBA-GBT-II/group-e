@@ -219,9 +219,9 @@ def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
     """Cepte ŞOK'un herkese açık kategori metninden ağırlıklı ürün fiyatlarını okur."""
     sonuc = []
     satir_deseni = re.compile(
-        r"^(?P<ad>.+?)\\s+(?P<miktar>\\d+(?:[.,]\\d+)?)?\\s*"
-        r"(?P<birim>kilogram|kg|gram|gr|g)\\s+"
-        r"(?P<fiyatlar>\\d[\\d.,]*\\s*₺(?:\\s*\\d[\\d.,]*\\s*₺)*)$",
+        r"^(?P<ad>.+?)\s+(?P<miktar>\d+(?:[.,]\d+)?)?\s*"
+        r"(?P<birim>kilogram|kg|gram|gr|g)\s+"
+        r"(?P<fiyatlar>\d[\d.,]*\s*₺(?:\s*\d[\d.,]*\s*₺)*)$",
         re.IGNORECASE,
     )
     for satir in (s.strip() for s in metin.splitlines() if s.strip()):
@@ -234,7 +234,7 @@ def _sok_kayitlari(metin: str, kaynak: str, url: str, tarih: str) -> list[dict]:
             continue
         birim = es.group("birim").lower()
         miktar = float((es.group("miktar") or "1").replace(",", "."))
-        fiyatlar = re.findall(r"\\d[\\d.,]*", es.group("fiyatlar"))
+        fiyatlar = re.findall(r"\d[\d.,]*", es.group("fiyatlar"))
         if not fiyatlar:
             continue
         try:
@@ -383,3 +383,4 @@ if __name__ == "__main__":
     except Exception as hata:
         veri = cikti_uret([], {"canli_toplama": {"durum": f"HATA_{type(hata).__name__}: {hata}"}})
         print(f"CANLI_VERI_YOK: {hata}")
+        raise SystemExit(1)
