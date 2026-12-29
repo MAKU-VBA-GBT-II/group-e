@@ -34,8 +34,6 @@ class PerakendeTest(unittest.TestCase):
         self.assertEqual(urun_eslestir("Yerli Muz Kg"), "Muz (Yerli)")
         self.assertIsNone(urun_eslestir("Arpacık Soğan File 500 G"))
         self.assertEqual(urun_eslestir("Kuru Soğan Kg"), "Soğan (Kuru)")
-        self.assertIsNone(urun_eslestir("Patlıcan Kg"))
-        self.assertEqual(urun_eslestir("Kemer Patlıcan 1 Kg"), "Patlıcan (Kemer)")
 
     def test_robots_404_rfc9309_unavailable(self):
         ctx = FakeContext(FakeResponse(404)).request
@@ -129,7 +127,6 @@ class PerakendeTest(unittest.TestCase):
             "Patates Kg 39,50₺\n"
             "Yerli Muz Kg 109,00₺87,00₺\n"
             "Domates Kg 99,00₺\n"
-            "Patlıcan Kemer Kg 125,00₺\n"
             "Kabak Sakız Kg 119,50₺\n"
             "Maydanoz Demet 32,90₺"
         )
@@ -140,9 +137,15 @@ class PerakendeTest(unittest.TestCase):
         self.assertEqual(fiyatlar["Patates"], 39.5)
         self.assertEqual(fiyatlar["Muz (Yerli)"], 87.0)
         self.assertEqual(fiyatlar["Domates"], 99.0)
-        self.assertEqual(fiyatlar["Patlıcan (Kemer)"], 125.0)
         self.assertEqual(fiyatlar["Kabak (Sakız)"], 119.5)
         self.assertNotIn("Maydanoz", fiyatlar)
+
+    def test_yalnizca_kullanim_kosulu_incelenmis_kaynak_etkin(self):
+        from src.ajan1_perakende import KAYNAKLAR
+        self.assertEqual(
+            KAYNAKLAR,
+            {"Cepte ŞOK": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20"}
+        )
 
     def test_canli_yok_ise_ornek_veri_canli_gosterilmez(self):
         with tempfile.TemporaryDirectory() as tmp:

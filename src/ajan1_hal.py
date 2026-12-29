@@ -36,7 +36,6 @@ URUNLER = {
     "Mandalina": ("Mandalina", "Mandalina (Satsuma)"),
     "Muz (Yerli)": ("Muz (Yerli)",),
     "Patates": ("Patates",),
-    "Patlıcan (Kemer)": ("Patlıcan (Kemer)", "Patlican (Kemer)"),
     "Salatalık": ("Hıyar", "Salatalık", "Salatalık (Sera)"),
     "Soğan (Kuru)": ("Soğan (Kuru)", "Soğan(Kuru)"),
 }
