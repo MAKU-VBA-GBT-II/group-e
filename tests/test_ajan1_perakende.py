@@ -38,6 +38,13 @@ class PerakendeNormalizeTest(unittest.TestCase):
             "ROBOTS_UYGUN"
         )
 
+    def test_robots_404_ise_fail_closed(self):
+        ctx = FakeContext(FakeResponse(404, "")).request
+        self.assertEqual(
+            robots_kontrolu(ctx, "https://www.a101.com.tr/kapida/meyve-sebze"),
+            "ROBOTS_DOGRULANAMADI_HTTP_404"
+        )
+
     def test_robots_engelini_atlamaz(self):
         ctx = FakeContext(FakeResponse(200, "User-agent: *\nDisallow: /kapida/\n")).request
         self.assertEqual(
