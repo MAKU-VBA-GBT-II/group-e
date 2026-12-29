@@ -53,7 +53,19 @@ REFERANS_TARIH = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 ARAC_ADI = "Python 3.12 + OpenCode (ACP uyumlu)"
 
 # Gercek perakende marji hesabi icin varsayilan parametreler.
-VARSAYILAN_FIRE_LOJISTIK_ORANI = 0.15
+def _config_marj_ayarlari_yukle() -> dict:
+    cfg_yolu = Path(__file__).resolve().parent.parent / "config.json"
+    if cfg_yolu.exists():
+        try:
+            veri = json.loads(cfg_yolu.read_text(encoding="utf-8"))
+            if isinstance(veri, dict):
+                return veri.get("marj_modeli_ayarlari", {}) or {}
+        except Exception:
+            pass
+    return {}
+
+_MARJ_AYARLARI = _config_marj_ayarlari_yukle()
+VARSAYILAN_FIRE_LOJISTIK_ORANI = float(_MARJ_AYARLARI.get("varsayilan_fire_orani", 0.0))
 VARSAYILAN_YUKSEK_MARJ_ESIGI = 25.0
 VARSAYILAN_ORTA_MARJ_ESIGI = 10.0
 
