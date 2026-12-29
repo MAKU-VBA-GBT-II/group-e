@@ -52,6 +52,10 @@ def _robots_izin(context, url):
     robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
     try:
         yanit = context.request.get(robots_url, timeout=15000)
+        # RFC 9309 §2.3.1.3: 4xx unavailable; 404 means no published rules.
+        # 5xx/network failures remain fail-closed and the target URL is checked separately.
+        if yanit.status == 404:
+            return True, "ROBOTS_YOK_404_RFC9309_UNAVAILABLE"
         if yanit.status != 200:
             return False, f"ROBOTS_HTTP_{yanit.status}"
         parser = RobotFileParser()
