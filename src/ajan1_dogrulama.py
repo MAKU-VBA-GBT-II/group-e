@@ -3,11 +3,11 @@ import math
 from pathlib import Path
 from datetime import date, datetime
 
+from ajan1_hal import URUNLER as HAL_URUNLER
+
 ROOT = Path(__file__).resolve().parent.parent
 DOSYA = ROOT / "data/ajan1-hal-cikti.json"
-
-URUNLER = {"Domates", "Salatalik", "Biber", "Elma"}
-URUNLER = {u.replace("Salatalik", "Salatal\u0131k") for u in URUNLER}
+URUNLER = set(HAL_URUNLER)
 
 ALANLAR = {
     "urun", "kategori", "piyasa_min_fiyat",
@@ -39,15 +39,22 @@ def dogrula():
             "Ajan adi hatali")
     kontrol(isinstance(veri["arac_izi"], dict),
             "Arac izi hatali")
+    kontrol(veri.get("sepet_hedefi") == len(URUNLER),
+            "Sepet hedefi hatali")
 
     zaman_kontrol(veri["uretim_zamani"])
 
     kayitlar = veri["kayitlar"]
-
     kontrol(isinstance(kayitlar, list),
             "Kayitlar liste olmali")
-    kontrol(len(kayitlar) == 4,
+    kontrol(len(kayitlar) == len(URUNLER),
             "Kayit sayisi hatali")
+
+    urun_adlari = [k.get("urun") for k in kayitlar]
+    kontrol(len(set(urun_adlari)) == len(urun_adlari),
+            "Tekrarlanan urun kaydi var")
+    kontrol(set(urun_adlari) == URUNLER,
+            "Urun listesi hatali")
 
     for k in kayitlar:
         kontrol(ALANLAR.issubset(k),
@@ -62,7 +69,7 @@ def dogrula():
                 "Fiyat araligi hatali")
         kontrol(k["birim"] == "TL/kg",
                 "Olcu birimi hatali")
-        kontrol(k["kategori"] == "G\u0131da",
+        kontrol(k["kategori"] == "Gida",
                 "Kategori hatali")
 
         tarih = date.fromisoformat(k["veri_tarihi"])
@@ -74,13 +81,9 @@ def dogrula():
                 "Kaynak adresi hatali")
 
         zaman_kontrol(k["uretim_zamani"])
-
         print(k["urun"], "- GECTI")
 
-    kontrol({k["urun"] for k in kayitlar} == URUNLER,
-            "Urun listesi hatali")
-
-    print("BASARILI: Tum kontroller gecti.")
+    print(f"BASARILI: {len(kayitlar)}/{len(URUNLER)} urun dogrulandi.")
     print("JSON, Ajan 2 icin yapisal olarak uygun.")
 
 
