@@ -129,8 +129,11 @@ def canli_veri_al():
             dosya = DATA / f"hal-{tarih.strftime('%d-%m-%Y')}.pdf"
             dosya.write_bytes(icerik)
 
-            ajan1_hal.PDF = dosya
-            ajan1_hal.hal_verisi_oku()
+            ajan1_hal.hal_verisi_oku(
+                dosya,
+                pdf_url,
+                {"durum": "CANLI_PDF_INDIRILDI", "url": pdf_url}
+            )
 
             cikti = DATA / "ajan1-hal-cikti.json"
             veri = json.loads(cikti.read_text(encoding="utf-8"))
