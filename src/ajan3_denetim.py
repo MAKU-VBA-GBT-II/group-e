@@ -397,6 +397,172 @@ def ajan2_ciktisini_denetle(
     return True, "OK", "Tum denetim kurallari basariyla gecti.", [], None
 
 
+def _json_oku(yol):
+    try:
+        veri = json.loads(Path(yol).read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return {}
+    return veri if isinstance(veri, dict) else {}
+
+
+def _pozitif_sayi(deger):
+    if isinstance(deger, bool):
+        return None
+    try:
+        sayi = float(deger)
+    except (TypeError, ValueError):
+        return None
+    return sayi if math.isfinite(sayi) and sayi > 0 else None
+
+
+def _gunluk_fiyatlar(yollar, fiyat_oku):
+    """{tarih: {urun: [fiyat, ...]}}; sonraki dosya ayni tarih ve urunu ezer."""
+    sonuc = {}
+    for yol in yollar:
+        veri = _json_oku(yol)
+        dosya = {}
+        for kayit in veri.get("kayitlar") or []:
+            tarih = str(kayit.get("veri_tarihi") or veri.get("veri_tarihi") or "").strip()
+            urun = _turkce_norm(kayit.get("urun"))
+            fiyat = fiyat_oku(kayit)
+            if tarih and urun and fiyat is not None:
+                dosya.setdefault((tarih, urun), []).append(fiyat)
+        for (tarih, urun), fiyatlar in dosya.items():
+            sonuc.setdefault(tarih, {})[urun] = fiyatlar
+    return sonuc
+
+
+def _hal_ortalamasi(kayit):
+    alt = _pozitif_sayi(kayit.get("piyasa_min_fiyat"))
+    ust = _pozitif_sayi(kayit.get("piyasa_max_fiyat"))
+    if alt is None or ust is None or ust < alt:
+        return None
+    return round((alt + ust) / 2.0, 2)
+
+
+def bagimsiz_hesapla(veri_dizini, varsayilan_fire, ayarlar):
+    """Maliyet, marj, hedef ve karari yalniz ham dosyalardan hesaplar."""
+    veri_dizini = Path(veri_dizini)
+    hal = _gunluk_fiyatlar(
+        sorted((veri_dizini / "hal-gecmis").glob("*.json")) + [veri_dizini / "ajan1-hal-cikti.json"],
+        _hal_ortalamasi,
+    )
+    market = _gunluk_fiyatlar(
+        sorted((veri_dizini / "perakende-gecmis").glob("*.json"))
+        + [veri_dizini / "ajan1-perakende-cikti.json"],
+        lambda k: _pozitif_sayi(k.get("perakende_fiyat_tl_kg")),
+    )
+    fire_tablosu = {}
+    for kayit in _json_oku(veri_dizini / "fire-zayiat-oranlari.json").get("kayitlar") or []:
+        yuzde = kayit.get("fire_zayiat_orani_yuzde")
+        if yuzde is not None and not isinstance(yuzde, bool) and 0 <= float(yuzde) < 100:
+            fire_tablosu[_turkce_norm(kayit.get("urun"))] = float(yuzde) / 100.0
+
+    nakliye = float(ayarlar.get("nakliye_gideri_tl_kg", 0.0))
+    hedef_gun = max(1, int(ayarlar.get("hedef_marj_gun_sayisi", 7)))
+    tolerans = float(ayarlar.get("karar_toleransi_yuzde", 2.0))
+    son_market_gunu = max(market) if market else None
+
+    sonuc = {}
+    guncel_hal = _json_oku(veri_dizini / "ajan1-hal-cikti.json")
+    for kayit in guncel_hal.get("kayitlar") or []:
+        urun = _turkce_norm(kayit.get("urun"))
+        hal_fiyati = _hal_ortalamasi(kayit)
+        if not urun or hal_fiyati is None:
+            continue
+        fire = fire_tablosu.get(urun, float(varsayilan_fire))
+        maliyet = round(hal_fiyati / (1.0 - fire) + nakliye, 2)
+        hesap = {
+            "maliyet": maliyet, "market": None, "bugun_marj": None,
+            "hedef_marj": None, "gun_sayisi": 0, "raf": None, "karar": "Market fiyatı yok",
+        }
+        sonuc[urun] = hesap
+        bugunku = market.get(son_market_gunu, {}).get(urun)
+        if not bugunku:
+            continue
+
+        fiyat = round(float(statistics.median(bugunku)), 2)
+        bugun = round((fiyat - maliyet) / fiyat * 100.0, 1)
+        marjlar = {}
+        for tarih in set(hal) & set(market):
+            if urun not in hal[tarih] or urun not in market[tarih]:
+                continue
+            gun_maliyet = round(hal[tarih][urun][-1] / (1.0 - fire) + nakliye, 2)
+            gun_market = round(float(statistics.median(market[tarih][urun])), 2)
+            marjlar[tarih] = round((gun_market - gun_maliyet) / gun_market * 100.0, 1)
+        marjlar[son_market_gunu] = bugun
+        secili = [marjlar[t] for t in sorted(marjlar)][-hedef_gun:]
+        hedef = round(float(statistics.median(secili)), 1)
+
+        if bugun < 0:
+            karar = "Alım Önerilmez"
+        elif bugun > hedef + tolerans:
+            karar = "Öncelikli Alım"
+        elif bugun >= hedef - tolerans:
+            karar = "Normal Alım"
+        else:
+            karar = "Bekle"
+        hesap.update(
+            market=fiyat, bugun_marj=bugun, hedef_marj=hedef, gun_sayisi=len(secili),
+            raf=round(maliyet / (1.0 - hedef / 100.0), 2) if hedef < 100 else None,
+            karar=karar,
+        )
+    return sonuc
+
+
+def bagimsiz_karsilastir(urunler, hesaplar, urun_filtresi="", min_kar_marji_yuzde=None):
+    """Ajan 2 tablosunu bagimsiz hesapla karsilastirir; uyusmazlikta red doner."""
+    def _red(mesaj, alan, kayit):
+        return False, "AUD_INDEPENDENT_MISMATCH", mesaj, [alan], kayit
+
+    gelenler = set()
+    for idx, u in enumerate(urunler):
+        ad = _turkce_norm(u.get("urun"))
+        alan = f"urun_bazli_analizler[{idx}]"
+        h = hesaplar.get(ad)
+        if h is None or ad in gelenler:
+            return _red(f"{u.get('urun')}: ham hal verisinde yok veya tekrarlanmis.", alan, u)
+        gelenler.add(ad)
+        for anahtar, beklenen, pay in (
+            ("fire_lojistik_dahil_maliyet", h["maliyet"], 0.02),
+            ("market_medyani", h["market"], 0.02),
+            ("bugun_marj_yuzde", h["bugun_marj"], 0.2),
+            ("hedef_marj_yuzde", h["hedef_marj"], 0.2),
+            ("onerilen_raf_fiyati", h["raf"], 0.02),
+        ):
+            gelen = u.get(anahtar)
+            if beklenen is None and gelen is None:
+                continue
+            if (
+                beklenen is None
+                or not isinstance(gelen, (int, float))
+                or not abs(beklenen - gelen) <= pay
+            ):
+                return _red(
+                    f"{u.get('urun')}: {anahtar} ham veriden {beklenen}, Ajan 2'den {gelen}.",
+                    f"{alan}.{anahtar}", u,
+                )
+        beklenen_karar = h["karar"]
+        if (
+            min_kar_marji_yuzde is not None
+            and h["bugun_marj"] is not None
+            and 0 <= h["bugun_marj"] < float(min_kar_marji_yuzde)
+        ):
+            beklenen_karar = "Hedef Marj Altında"
+        if not str(u.get("tedarik_karari") or "").casefold().startswith(beklenen_karar.casefold()):
+            return _red(
+                f"{u.get('urun')}: karar ham veriden '{beklenen_karar}', "
+                f"Ajan 2'den '{u.get('tedarik_karari')}'.",
+                f"{alan}.tedarik_karari", u,
+            )
+
+    if not _filtre_tokenleri(urun_filtresi):
+        eksik = sorted(set(hesaplar) - gelenler)
+        if eksik:
+            return _red(f"Ajan 2 tablosunda eksik urun: {', '.join(eksik)}", "urun_bazli_analizler", eksik)
+    return True, "OK", "Bagimsiz hesap ile uyumlu.", [], None
+
+
 def calistir():
     zorunlu_red_kontrolu = (
         "--test-red" in sys.argv
@@ -444,6 +610,13 @@ def calistir():
         beklenen_csv_kaynak=csv_kaynak_etiket if aktif else None,
         min_kar_marji_yuzde=min_kar_marji_yuzde,
     )
+    if onayli:
+        hesaplar = bagimsiz_hesapla(
+            Path(ANALIZ_GIRIS_YOLU).parent, fire_lojistik_orani, marj_ayarlari
+        )
+        onayli, kod, mesaj, alanlar, hatali = bagimsiz_karsilastir(
+            ajan2["urun_bazli_analizler"], hesaplar, urun_filtresi, min_kar_marji_yuzde
+        )
     if not onayli:
         red = red_zarfi_olustur(kod, mesaj, alanlar, hatali)
         with open(AJAN3_RED_YOLU, mode="w", encoding="utf-8") as f:
@@ -533,8 +706,8 @@ def calistir():
         try:
             perakende_veri = json.loads(perakende_yolu.read_text(encoding="utf-8"))
             for pk in perakende_veri.get("kayitlar", []):
-                ad = str(pk.get("urun") or pk.get("eslesen_urun") or "").strip().lower()
-                fiyat = pk.get("birim_fiyat") or pk.get("kg_fiyat") or pk.get("fiyat")
+                ad = _turkce_norm(pk.get("urun") or pk.get("eslesen_urun"))
+                fiyat = pk.get("perakende_fiyat_tl_kg")
                 if ad and isinstance(fiyat, (int, float)) and fiyat > 0:
                     perakende_harita.setdefault(ad, []).append(float(fiyat))
         except Exception:
@@ -543,7 +716,7 @@ def calistir():
     for u_satir in denetlenen_urunler:
         u_ad = str(u_satir.get("urun") or "").strip()
         u_hal = u_satir.get("hal_ortalama_maliyet")
-        fiyatlar = perakende_harita.get(u_ad.lower(), [])
+        fiyatlar = perakende_harita.get(_turkce_norm(u_ad), [])
         if fiyatlar and isinstance(u_hal, (int, float)) and u_hal > 0:
             sirali = sorted(fiyatlar)
             medyan_p = sirali[len(sirali) // 2]
@@ -579,6 +752,7 @@ def calistir():
             "kaynak_izlenebilirlik_kontrolu": f"BASARILI ({len(denetlenen_urunler)}/{len(denetlenen_urunler)} urun kaynak + uretim_zamani dogrulandi)",
             "g2_csv_capraz_kontrol": f"BASARILI ({csv_gercek['genel_gida_islem']} Gida islemi, {csv_gercek['antalya_gida_islem']} Antalya islemi, {csv_gercek['antalya_ort_fiyat']} TL ort. birim fiyat)",
             "ajan2_red_kaniti_kontrolu": f"BASARILI ({red_kodu_ozet})",
+            "bagimsiz_hesap_kontrolu": f"BASARILI ({len(denetlenen_urunler)} urun ham dosyalardan yeniden hesaplandi)",
             "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)",
             "birim_donusum_ve_sapma_kontrolu": f"TAMAM ({len(denetim_uyarilari)} uc sapma uyarisi)",
         },
