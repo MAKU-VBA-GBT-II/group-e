@@ -1,6 +1,7 @@
 """Grup E (RetailE) — 3-OS Capraz Platform, Config ve ACP Zincir Dogrulama Testleri."""
 
 import json
+import importlib
 import os
 import shutil
 import sys
@@ -9,6 +10,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import cekirdek_acp
 from cekirdek_acp import CokAjanliOrkestrator, ayarlari_yukle, izole_ortam_olustur
 
 
@@ -46,6 +48,10 @@ class TestCaprazOSVeACP(unittest.TestCase):
                         self.assertNotIn(desen, icerik, f"Sabit makine yolu tespit edildi ({desen}): {yol}")
 
     def test_04_sahte_acp_ile_uctan_uca_zincir_ve_geri_gonderme(self):
+        # Testler arasinda kalmis modül seviyesi istemci yamalarini temizle.
+        importlib.reload(cekirdek_acp)
+        orkestrator_sinifi = cekirdek_acp.CokAjanliOrkestrator
+        ayarlari_yukle = cekirdek_acp.ayarlari_yukle
         with tempfile.TemporaryDirectory() as gecici_dir:
             gecici = Path(gecici_dir)
             for klasor in ("src", "data", "reports", "skills", "tests"):
@@ -66,7 +72,7 @@ class TestCaprazOSVeACP(unittest.TestCase):
             eski_dizin = os.getcwd()
             try:
                 os.chdir(gecici)
-                ork = CokAjanliOrkestrator(ayarlar=ayarlar, secilen_arac="ci_sahte", izin_callback=lambda _: True)
+                ork = orkestrator_sinifi(ayarlar=ayarlar, secilen_arac="ci_sahte", izin_callback=lambda _: True)
                 sonuc = ork.kosuyu_yurut("CI 3-OS test gorevi", red_senaryosu_testi=True)
                 self.assertIn(sonuc["son_durum"], ("onay", "ust_sinirda_durdu"))
                 self.assertGreaterEqual(sonuc["toplam_geri_gonderme_turu"], 1)
