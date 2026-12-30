@@ -1,13 +1,13 @@
 {
   "mesaj_tipi": "piyasa_verisi",
-  "uretim_zamani": "2026-12-29T22:34:14Z",
+  "uretim_zamani": "2026-12-30T08:09:59Z",
   "ureten_ajan": "ajan-1",
   "arac_izi": {
     "arac": "pdfplumber",
     "ziyaret_edilen_url": [
-      "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf"
+      "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat"
     ],
-    "yerel_dosya": "hal-2026-12-29.pdf",
+    "yerel_dosya": "hal-29-12-2026.pdf",
     "veri_modu": "canli_indirilen_pdf"
   },
   "sepet_hedefi": 19,
@@ -23,8 +23,8 @@
       "piyasa_ort_fiyat": 85.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Biber (Çarliston)",
@@ -35,8 +35,8 @@
       "piyasa_ort_fiyat": 52.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Biber (Kapya)",
@@ -47,8 +47,8 @@
       "piyasa_ort_fiyat": 100.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Çilek",
@@ -59,8 +59,8 @@
       "piyasa_ort_fiyat": 215.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Biber (Sivri)",
@@ -71,8 +71,8 @@
       "piyasa_ort_fiyat": 65.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Brokoli",
@@ -83,8 +83,8 @@
       "piyasa_ort_fiyat": 67.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Limon",
@@ -95,8 +95,8 @@
       "piyasa_ort_fiyat": 12.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Mandalina",
@@ -107,8 +107,8 @@
       "piyasa_ort_fiyat": 29.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Domates",
@@ -119,8 +119,8 @@
       "piyasa_ort_fiyat": 75.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Muz (Yerli)",
@@ -131,8 +131,8 @@
       "piyasa_ort_fiyat": 60.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Havuç",
@@ -143,8 +143,8 @@
       "piyasa_ort_fiyat": 27.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Salatalık",
@@ -155,8 +155,8 @@
       "piyasa_ort_fiyat": 47.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Ispanak",
@@ -167,8 +167,8 @@
       "piyasa_ort_fiyat": 40.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Kabak (Bal)",
@@ -179,8 +179,8 @@
       "piyasa_ort_fiyat": 25.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Kabak (Sakız)",
@@ -191,8 +191,8 @@
       "piyasa_ort_fiyat": 45.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Karnabahar",
@@ -203,8 +203,8 @@
       "piyasa_ort_fiyat": 67.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Lahana (Beyaz)",
@@ -215,8 +215,8 @@
       "piyasa_ort_fiyat": 20.0,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Patates",
@@ -227,8 +227,8 @@
       "piyasa_ort_fiyat": 29.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     },
     {
       "urun": "Soğan (Kuru)",
@@ -239,12 +239,11 @@
       "piyasa_ort_fiyat": 29.5,
       "birim": "TL/kg",
       "veri_tarihi": "2026-12-29",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf",
-      "uretim_zamani": "2026-12-29T22:34:14Z"
+      "kaynak": "https://gezipanel.antalya.bel.tr/hal-gunluk-fiyat",
+      "uretim_zamani": "2026-12-30T08:09:59Z"
     }
   ],
   "canli_erisim_raporu": {
-    "durum": "CANLI_PDF_INDIRILDI",
-    "url": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf"
+    "durum": "BILINMIYOR"
   }
 }
