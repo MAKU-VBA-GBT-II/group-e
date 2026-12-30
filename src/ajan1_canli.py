@@ -30,20 +30,28 @@ def _robots_izin_kontrol(request_context, hedef_url, onbellek):
     if kok not in onbellek:
         robots_url = f"{kok}/robots.txt"
         yanit = request_context.get(robots_url, timeout=15000)
-        if yanit.status != 200:
+        if yanit.status == 404:
+            # RFC 9309: 4xx "unavailable" yaniti; robots.txt yoksa
+            # crawler kaynaklara erismeye devam edebilir.
+            parser = RobotFileParser()
+            parser.set_url(robots_url)
+            parser.parse([])
+        elif yanit.status == 200:
+            parser = RobotFileParser()
+            parser.set_url(robots_url)
+            parser.parse(yanit.text().splitlines())
+        else:
+            # 5xx / ag hatalari ve beklenmeyen yanitlarda fail-closed.
             raise RuntimeError(
                 f"robots.txt dogrulanamadi (HTTP {yanit.status}); "
                 "fail-closed geregi islem durduruldu."
             )
-        parser = RobotFileParser()
-        parser.set_url(robots_url)
-        parser.parse(yanit.text().splitlines())
-        onbellek[kok] = parser
+        onbellek[kok] = (parser, yanit.status)
 
-    parser = onbellek[kok]
+    parser, robots_status = onbellek[kok]
     if not parser.can_fetch(AJAN, hedef_url):
         raise PermissionError(f"robots.txt erisimi engelliyor: {hedef_url}")
-    return "ROBOTS_UYGUN"
+    return "ROBOTS_404_YOK_ERISIM_IZINLI" if robots_status == 404 else "ROBOTS_UYGUN"
 
 
 def canli_veri_al():
