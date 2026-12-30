@@ -68,11 +68,13 @@ class TestMarjTablosu62(unittest.TestCase):
         elma, domates, biber = sonuc["satirlar"]
         self.assertEqual(elma["net_kar_tl_kg"], 8.0)
         self.assertEqual(elma["gercek_marj_yuzde"], 40.0)
-        self.assertEqual(elma["sinif"], "Hedef marj bekleniyor")
+        self.assertEqual(elma["bugun_marj_yuzde"], 40.0)
+        self.assertEqual(elma["sinif"], "Hedef Marj Bekleniyor")
         self.assertEqual(domates["gercek_marj_yuzde"], 10.0)
         self.assertIsNone(biber["perakende_fiyati"])
         self.assertIsNone(biber["gercek_marj_yuzde"])
-        self.assertIn("Canli perakende medyani yok", biber["denetim"])
+        self.assertIn("market fiyatı yok", biber["denetim"])
+        self.assertEqual(biber["sinif"], "Market fiyatı yok")
 
     def test_onerilen_raf_fiyati_gercek_perakende_gibi_kullanilmaz(self):
         self._json_yaz("ajan2-analiz-cikti.json", {

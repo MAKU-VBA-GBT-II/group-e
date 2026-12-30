@@ -497,6 +497,18 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
             param_yolu.parent.mkdir(parents=True, exist_ok=True)
             hal_yolu.write_text(json.dumps(hal_ornek, ensure_ascii=False), encoding="utf-8")
             csv_yolu.write_text(GECERLI_G2_CSV, encoding="utf-8")
+            (tdir / "fire-zayiat-oranlari.json").write_text(
+                json.dumps(
+                    {
+                        "kayitlar": [
+                            {"urun": "Domates", "fire_zayiat_orani_yuzde": 10},
+                            {"urun": "Biber", "fire_zayiat_orani_yuzde": 15},
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
 
             with mock.patch.object(ajan2_analiz, "ROOT_DIR", tdir), mock.patch.object(
                 ajan2_analiz, "HAL_VERI_YOLU", hal_yolu
@@ -526,12 +538,18 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 ajan2_analiz.calistir()
                 a2 = json.loads(analiz_yolu.read_text(encoding="utf-8"))
                 self.assertEqual(len(a2["urun_bazli_analizler"]), 1)
-                elma = a2["urun_bazli_analizler"][0]
-                self.assertEqual(elma["urun"], "Domates")
-                self.assertEqual(elma["fire_lojistik_dahil_maliyet"], 53.12)
-                self.assertEqual(elma["onerilen_raf_fiyati"], 64.78)
-                self.assertEqual(elma["tahmini_brut_kar_marji_yuzde"], 18.0)
-                self.assertFalse(elma["hedef_marj_saglandi"])
+                domates = a2["urun_bazli_analizler"][0]
+                self.assertEqual(domates["urun"], "Domates")
+                # Domates icin urun bazli fire %10 (temp fire-zayiat-oranlari.json)
+                self.assertEqual(domates["fire_orani"], 0.1)
+                self.assertEqual(domates["fire_orani_kaynagi"], "data/fire-zayiat-oranlari.json")
+                self.assertEqual(domates["fire_lojistik_dahil_maliyet"], 47.22)
+                self.assertIsNone(domates["market_medyani"])
+                self.assertIsNone(domates["bugun_marj_yuzde"])
+                self.assertIsNone(domates["hedef_marj_yuzde"])
+                self.assertIsNone(domates["onerilen_raf_fiyati"])
+                self.assertEqual(domates["tedarik_karari"], "Market fiyatı yok")
+                self.assertFalse(domates["hedef_marj_saglandi"])
                 self.assertEqual(a2["sirket_gida_portfoy_ozeti"]["antalya_magaza_gida_ort_fiyat"], 100.0)
 
                 ajan3_denetim.calistir()
@@ -539,15 +557,18 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertEqual(final["durum"], "ONAYLANDI")
                 self.assertEqual(len(final["onaylanan_urun_tablosu"]), 1)
                 rapor_md = rapor_yolu.read_text(encoding="utf-8")
-                self.assertIn("%25 Fire+Lojistik (TL/kg)", rapor_md)
+                self.assertIn("Market Medyanı (TL/kg)", rapor_md)
+                self.assertIn("market fiyatı yok", rapor_md)
                 self.assertIn("Filtre: Domates", rapor_md)
                 self.assertIn("ozel.csv", rapor_md)
                 self.assertNotIn("| Biber |", rapor_md)
 
-                # Senaryo 2: ajan3 uyusmayan fire/filtrede reddetmeli
+                # Senaryo 2: ajan3 hatali raf fiyatini/formulu reddetmeli
                 csv_gercek = ajan3_denetim.bagimsiz_csv_kontrolu(csv_yolu=csv_yolu)
+                bozuk_formul = json.loads(json.dumps(a2))
+                bozuk_formul["urun_bazli_analizler"][0]["fire_lojistik_dahil_maliyet"] = 53.12
                 ok_fire, kod_fire, *_ = ajan3_denetim.ajan2_ciktisini_denetle(
-                    a2, csv_gercek, fire_lojistik_orani=0.15
+                    bozuk_formul, csv_gercek, fire_lojistik_orani=0.15
                 )
                 self.assertFalse(ok_fire)
                 self.assertEqual(kod_fire, "AUD_FORMULA_MISMATCH")
@@ -558,7 +579,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertFalse(ok_filtre)
                 self.assertEqual(kod_filtre, "AUD_FILTER_MISMATCH")
 
-                # Senaryo 3: min marj %40 -> %36.0 < %40 -> Hedef Marj Altında
+                # Senaryo 3: min marj %40 -> piyasa verisi olmadigi icin hedef saglanmaz
                 param_yolu.write_text(
                     json.dumps(
                         {
@@ -573,9 +594,9 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 ajan2_analiz.calistir()
                 a2_dusuk = json.loads(analiz_yolu.read_text(encoding="utf-8"))
                 self.assertFalse(a2_dusuk["urun_bazli_analizler"][0]["hedef_marj_saglandi"])
-                self.assertTrue(a2_dusuk["urun_bazli_analizler"][0]["tedarik_karari"].startswith("Hedef Marj Altında"))
+                self.assertEqual(a2_dusuk["urun_bazli_analizler"][0]["tedarik_karari"], "Market fiyatı yok")
                 ajan3_denetim.calistir()
-                self.assertIn("minimum hedef kâr marjının altında", rapor_yolu.read_text(encoding="utf-8"))
+                self.assertIn("Market fiyatı yok", rapor_yolu.read_text(encoding="utf-8"))
 
                 # Senaryo 4: Kapsam disi filtre dogrudan yazilsa bile ajan2 reddetmeli
                 param_yolu.write_text(
