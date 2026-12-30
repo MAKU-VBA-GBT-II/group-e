@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - "src/ajan1_hal.py"
+      - "src/ajan1_canli.py"
+      - "src/ajan1_dogrulama.py"
       - "src/ajan1_perakende.py"
       - "tests/test_ajan1_hal.py"
+      - "tests/test_ajan1_dogrulama.py"
+      - "tests/test_ajan1_canli_issue63.py"
       - "tests/test_ajan1_perakende.py"
       - ".github/workflows/ajan1-gunluk-veri.yml"
   schedule:
