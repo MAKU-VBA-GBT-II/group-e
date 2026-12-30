@@ -64,6 +64,19 @@ class Ajan1CanliTarihTestleri(unittest.TestCase):
             )
 
 
+    def test_robots_404_ise_erisim_izinli_kabul_edilir(self):
+        class Yanit:
+            status = 404
+
+        class Istek:
+            def get(self, url, timeout):
+                return Yanit()
+
+        self.assertEqual(
+            ajan1_canli._robots_izin_kontrol(Istek(), ajan1_canli.URL, {}),
+            "ROBOTS_404_YOK_ERISIM_IZINLI",
+        )
+
     def test_robots_dogrulanamazsa_fail_closed_durdurur(self):
         class Yanit:
             status = 503
