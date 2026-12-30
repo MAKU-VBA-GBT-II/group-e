@@ -81,7 +81,7 @@ def dogrula():
                 "Kaynak adresi hatali")
 
         zaman_kontrol(k["uretim_zamani"])
-        print(k["urun"], "- GECTI")
+        print("URUN KAYDI - GECTI")
 
     print(f"BASARILI: {len(kayitlar)}/{len(URUNLER)} urun dogrulandi.")
     print("JSON, Ajan 2 icin yapisal olarak uygun.")
