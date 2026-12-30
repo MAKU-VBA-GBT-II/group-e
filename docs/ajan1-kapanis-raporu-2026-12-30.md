@@ -7,12 +7,11 @@ Ajan 1'in teslim durumu, doğrulanabilen canlı veriler ve erişim sınırlılı
 ### 1. Antalya Hal verisi
 
 - Hedef sepet: 19 ürün.
-- Son günlük GitHub Actions çalışması: [Run #6](https://github.com/MAKU-VBA-GBT-II/group-e/actions/runs/52705148440).
-- Sonuç: **0/19 — doğrulanamadı**.
-- `src/ajan1_canli.py` akışı çalıştırılmış; resmî kaynağın `robots.txt` kontrolü HTTP 404 döndürdüğü için fail-closed kuralı gereği indirme durdurulmuştur.
-- Hata: `robots.txt dogrulanamadi (HTTP 404); fail-closed geregi islem durduruldu.`
-- Eski/yerel PDF'ye geri dönüş yapılmamış ve Hal fiyatı uydurulmamıştır.
-- Bu nedenle Hal tarafı 19/19 başarılı olarak raporlanamaz.
+- Son günlük GitHub Actions çalışması: [Run #52711166576](https://github.com/MAKU-VBA-GBT-II/group-e/actions/runs/52711166576).
+- Sonuç: **19/19 — başarılı ve doğrulandı**.
+- Resmî Antalya Hal PDF'si canlı olarak indirildi; `robots.txt` HTTP 404 yanıtı RFC 9309 kapsamındaki unavailable durumu olarak ele alındı.
+- Bülten tarihi: **29.12.2026**. 19 ürünün tamamı kanonik ürün listesi, birim ve fiyat doğrulamasından geçti.
+- Eski/yerel PDF'ye geri dönüş yapılmadı ve fiyat uydurulmadı.
 
 ### 2. Perakende verisi
 
@@ -29,8 +28,8 @@ Ajan 1'in teslim durumu, doğrulanabilen canlı veriler ve erişim sınırlılı
 - [PR #84 — fire-zayiat referans tablosu](https://github.com/MAKU-VBA-GBT-II/group-e/pull/84) birleştirildi.
 - [PR #85 — günlük Hal API/PDF akışı](https://github.com/MAKU-VBA-GBT-II/group-e/pull/85) birleştirildi.
 - [PR #84 birleştirme sonrası çapraz işletim sistemi testleri](https://github.com/MAKU-VBA-GBT-II/group-e/actions/runs/52705078917): Ubuntu, macOS ve Windows başarılı.
-- [PR #85 birleştirme sonrası çapraz işletim sistemi testleri](https://github.com/MAKU-VBA-GBT-II/group-e/actions/runs/52705148487): Ubuntu, macOS ve Windows başarılı.
-- Günlük iş akışı Hal adımında erişim kontrolü nedeniyle başarısız; perakende adımı 9/19 kayıtla tamamlandı.
+- [PR #88 ve #89 sonrası çapraz işletim sistemi testleri](https://github.com/MAKU-VBA-GBT-II/group-e/actions/runs/52711166573): Ubuntu, macOS ve Windows başarılı.
+- Günlük iş akışı Hal adımında 19/19 doğrulamayla, perakende adımında mevcut 9/19 kayıtla başarılı tamamlandı.
 
 ## Ajan 1 kapanış kararı
 
