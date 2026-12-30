@@ -69,7 +69,7 @@ def dogrula():
                 "Fiyat araligi hatali")
         kontrol(k["birim"] == "TL/kg",
                 "Olcu birimi hatali")
-        kontrol(k["kategori"] == "Gida",
+        kontrol(k["kategori"] == "Gıda",
                 "Kategori hatali")
 
         tarih = date.fromisoformat(k["veri_tarihi"])
