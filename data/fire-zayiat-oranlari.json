@@ -1,0 +1,149 @@
+{
+  "mesaj_tipi": "fire_zayiat_referans_tablosu",
+  "kaynak_kurum": "Antalya Ticaret Borsası",
+  "kaynak_baslik": "Antalya Ticaret Borsası kotasyonuna tabi maddelerin fire ve zaiyat oranlarına ilişkin teamül kararları",
+  "kaynak_url": "https://www.antalyaborsa.org.tr/fire-ve-zaiyat-oranlari",
+  "kaynak_kontrol_tarihi": "2026-12-30",
+  "birim": "yuzde",
+  "aciklama": "Kaynakta listelenen fire-zayiat oranı ile ayrıca belirtilen doğal nem kaybı ayrı alanlarda tutulur. Bu oranlar üretimden satışa kadar farklı aşamalardaki teamül kararlarını kapsar; doğrudan mağaza içi günlük fire veya lojistik oranı olarak yorumlanmamalıdır. Modelde hangi aşamanın maliyete uygulanacağı ayrıca gerekçelendirilmelidir.",
+  "kayitlar": [
+    {
+      "urun": "Biber (Dolma)",
+      "kaynak_cins": "Dolbiber",
+      "eslesme": "yakın_ad",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 8
+    },
+    {
+      "urun": "Biber (Kapya)",
+      "kaynak_cins": null,
+      "eslesme": "kaynakta_acik_eslesme_yok",
+      "fire_zayiat_orani_yuzde": null,
+      "dogal_nem_kaybi_orani_yuzde": null
+    },
+    {
+      "urun": "Biber (Sivri)",
+      "kaynak_cins": "Sivribiber",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 8
+    },
+    {
+      "urun": "Biber (Çarliston)",
+      "kaynak_cins": "Çarliston Biber",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 8
+    },
+    {
+      "urun": "Brokoli",
+      "kaynak_cins": null,
+      "eslesme": "kaynakta_acik_eslesme_yok",
+      "fire_zayiat_orani_yuzde": null,
+      "dogal_nem_kaybi_orani_yuzde": null
+    },
+    {
+      "urun": "Çilek",
+      "kaynak_cins": "Çilek",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Domates",
+      "kaynak_cins": "Domates",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 2
+    },
+    {
+      "urun": "Havuç",
+      "kaynak_cins": "Havuç",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 15,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Ispanak",
+      "kaynak_cins": "Ispanak",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 25,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Kabak (Bal)",
+      "kaynak_cins": "Balkabağı",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 10,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Kabak (Sakız)",
+      "kaynak_cins": "Kabak",
+      "eslesme": "genel_cins_eslesmesi",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 4
+    },
+    {
+      "urun": "Karnabahar",
+      "kaynak_cins": "Karnabahar",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 15,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Lahana (Beyaz)",
+      "kaynak_cins": "Lahana",
+      "eslesme": "genel_cins_eslesmesi",
+      "fire_zayiat_orani_yuzde": 25,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Limon",
+      "kaynak_cins": "Limon",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Mandalina",
+      "kaynak_cins": "Mandarin",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Muz (Yerli)",
+      "kaynak_cins": "Muz",
+      "eslesme": "genel_cins_eslesmesi",
+      "fire_zayiat_orani_yuzde": 5,
+      "dogal_nem_kaybi_orani_yuzde": 2
+    },
+    {
+      "urun": "Patates",
+      "kaynak_cins": "Patates",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 15,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    },
+    {
+      "urun": "Salatalık",
+      "kaynak_cins": "Salatalık",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 20,
+      "dogal_nem_kaybi_orani_yuzde": 4
+    },
+    {
+      "urun": "Soğan (Kuru)",
+      "kaynak_cins": "Kuru Soğan",
+      "eslesme": "dogrudan",
+      "fire_zayiat_orani_yuzde": 15,
+      "dogal_nem_kaybi_orani_yuzde": 3
+    }
+  ],
+  "sinirlar": [
+    "Biber (Kapya) ve Brokoli için kaynakta açık bir karşılık bulunmadığından oran uydurulmamıştır.",
+    "Genel cins eşleşmeleri (Kabak, Lahana, Muz) ürün çeşidine özel oran olarak kabul edilmemeli; modelde kullanmadan önce kapsam doğrulanmalıdır.",
+    "Fire-zayiat oranı ile doğal nem kaybı oranı birbirine eklenmemeli veya birbirinin yerine kullanılmamalıdır."
+  ]
+}
