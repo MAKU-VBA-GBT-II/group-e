@@ -37,7 +37,7 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
       - name: Ajan 1 hal verisini topla
-        run: python src/ajan1_hal.py
+        run: python src/ajan1_canli.py
       - name: Ajan 1 market verisini topla
         if: always()
         run: python src/ajan1_perakende.py
