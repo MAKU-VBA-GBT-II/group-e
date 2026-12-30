@@ -485,7 +485,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
-            hal_yolu = tdir / "hal.json"
+            hal_yolu = tdir / "ajan1-hal-cikti.json"
             csv_yolu = tdir / "ozel.csv"
             analiz_yolu = tdir / "ajan2.json"
             red2_yolu = tdir / "ajan2_red.json"
