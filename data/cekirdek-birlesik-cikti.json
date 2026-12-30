@@ -1,1126 +1,1056 @@
 {
-  "oturum_id": "oturum-20261223-184927-c386",
-  "acp_session_id": "ses_d5bc3341dffepT9rsPQ1F8hxxI",
+  "oturum_id": "oturum-20261230-193047-f2f0",
+  "acp_session_id": "ses_d3790e8c0ffe11a0isGl9scuYb",
   "acp_ajan_oturumlari": {
-    "ajan-1": "ses_d5bc3341dffepT9rsPQ1F8hxxI",
-    "ajan-2": "ses_d5bc24744ffeJnZoX7uCLGePj9",
-    "ajan-3": "ses_d5bc0b8d2ffeaKTIEIzb84OuSz"
+    "ajan-1": "ses_d3790e8c0ffe11a0isGl9scuYb",
+    "ajan-2": "ses_d37900e24ffeGl0Dd6I5i1UZwS",
+    "ajan-3": "ses_d378eda30ffeQQJkR7IjRC7ex5"
   },
-  "baslangic_zamani": "2026-12-23T18:49:27Z",
-  "bitis_zamani": "2026-12-23T18:52:56Z",
-  "kullanici_gorevi": "Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret.\n\n[Kullanici Parametreleri]\n- Urun/Kategori Filtresi: Domates\n- Fire + Lojistik Orani: %15 (0.15)\n- Minimum Hedef Kar Marji: %15",
+  "baslangic_zamani": "2026-12-30T19:30:47Z",
+  "bitis_zamani": "2026-12-30T19:33:57Z",
+  "kullanici_gorevi": "Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret.\n\n[Kullanici Parametreleri]\n- Urun/Kategori Filtresi: Tumu\n- Fire + Lojistik Orani: %15 (0.15)\n- Minimum Hedef Kar Marji: %15",
   "secilen_acp_araci": "OpenCode (1.19.6)",
   "son_durum": "onay",
   "toplam_geri_gonderme_turu": 0,
   "maksimum_geri_gonderme_siniri": 2,
   "ara_cikti_dosyalari": [
-    "runs/oturum-20261223-184927-c386/tur0_ajan1_ajan1-hal-cikti.json",
-    "runs/oturum-20261223-184927-c386/tur0_ajan2_ajan2-analiz-cikti.json",
-    "runs/oturum-20261223-184927-c386/tur0_ajan3_final_ajan3-final-cikti.json",
-    "runs/oturum-20261223-184927-c386/tur0_rapor_final-yonetici-raporu.md"
+    "runs/oturum-20261230-193047-f2f0/tur0_ajan1_ajan1-hal-cikti.json",
+    "runs/oturum-20261230-193047-f2f0/tur0_ajan2_ajan2-analiz-cikti.json",
+    "runs/oturum-20261230-193047-f2f0/tur0_ajan3_final_ajan3-final-cikti.json",
+    "runs/oturum-20261230-193047-f2f0/tur0_rapor_final-yonetici-raporu.md"
   ],
   "arac_izleri": [
     {
-      "zaman_damgasi": "2026-12-23T18:49:27Z",
+      "zaman_damgasi": "2026-12-30T19:30:47Z",
       "ajan": "cekirdek",
       "acp_araci": "OpenCode (Zed ACP)",
       "asama": "acp_alt_surec_baslatildi",
       "detay": "opencode.CMD acp"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:33Z",
+      "zaman_damgasi": "2026-12-30T19:30:51Z",
       "ajan": "cekirdek",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_initialize_tamam",
       "detay": "Baglanilan Zed ACP: OpenCode (1.19.6)"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:37Z",
+      "zaman_damgasi": "2026-12-30T19:30:53Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_session_new",
-      "detay": "ACP Session ID (ajan-1): ses_d5bc3341dffepT9rsPQ1F8hxxI",
-      "session_id": "ses_d5bc3341dffepT9rsPQ1F8hxxI"
+      "detay": "ACP Session ID (ajan-1): ses_d3790e8c0ffe11a0isGl9scuYb",
+      "session_id": "ses_d3790e8c0ffe11a0isGl9scuYb"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:37Z",
+      "zaman_damgasi": "2026-12-30T19:30:53Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_gonderildi",
       "detay": "Sen RetailE Ajan 1 (Dis Veri ve Piyasa Toplayici) rolundesin. Kullanici gorevi: 'Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite rap",
-      "session_id": "ses_d5bc3341dffepT9rsPQ1F8hxxI"
+      "session_id": "ses_d3790e8c0ffe11a0isGl9scuYb"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "skills\\ajan1-isleme\\SKILL.md"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan1-alma\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:48Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan1-teslim\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:53Z",
+      "zaman_damgasi": "2026-12-30T19:31:00Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "skills\\ajan1-isleme\\SKILL.md"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:06Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "bash"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:53Z",
+      "zaman_damgasi": "2026-12-30T19:31:06Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan1_canli.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:49:53Z",
+      "zaman_damgasi": "2026-12-30T19:31:06Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan1_canli.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:01Z",
+      "zaman_damgasi": "2026-12-30T19:31:17Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan1_canli.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:01Z",
+      "zaman_damgasi": "2026-12-30T19:31:18Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan1_canli.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:07Z",
+      "zaman_damgasi": "2026-12-30T19:31:25Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:07Z",
+      "zaman_damgasi": "2026-12-30T19:31:25Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:07Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "src\\ajan1_canli.py"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:14Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "bash"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:14Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "try { $r = Invoke-WebRequest -Uri \"https://gezipanel.antalya.bel.tr/robots.txt\" -UseBasicParsing -TimeoutSec 15; \"HTTP $($r.StatusCode)\" } catch { \"HATA: $($_.Exception.Message)\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:14Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "try { $r = Invoke-WebRequest -Uri \"https://gezipanel.antalya.bel.tr/robots.txt\" -UseBasicParsing -TimeoutSec 15; \"HTTP $($r.StatusCode)\" } catch { \"HATA: $($_.Exception.Message)\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:14Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "bash"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:15Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:15Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "try { $r = Invoke-WebRequest -Uri \"https://gezipanel.antalya.bel.tr/robots.txt\" -UseBasicParsing -TimeoutSec 15; \"HTTP $($r.StatusCode)\" } catch { \"HATA: $($_.Exception.Message)\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"data/ajan1-hal-cikti.json\") { Get-Item -LiteralPath \"data/ajan1-hal-cikti.json\" | Select-Object FullName, Length, LastWriteTime | Format-List } else { \"DOSYA YOK\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:20Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "try { $r = Invoke-WebRequest -Uri \"https://gezipanel.antalya.bel.tr/robots.txt\" -UseBasicParsing -TimeoutSec 15; \"HTTP $($r.StatusCode)\" } catch { \"HATA: $($_.Exception.Message)\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:27Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "read"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:27Z",
-      "ajan": "ajan-1",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "read"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:27Z",
+      "zaman_damgasi": "2026-12-30T19:31:25Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "data\\ajan1-hal-cikti.json"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:38Z",
+      "zaman_damgasi": "2026-12-30T19:31:35Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call",
+      "detay": "bash"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:35Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python src/ajan1_dogrulama.py"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:35Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python src/ajan1_dogrulama.py"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:37Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python src/ajan1_dogrulama.py"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:37Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python src/ajan1_dogrulama.py"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:49Z",
       "ajan": "ajan-1",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_tamam",
       "detay": "stopReason=end_turn",
-      "session_id": "ses_d5bc3341dffepT9rsPQ1F8hxxI"
+      "session_id": "ses_d3790e8c0ffe11a0isGl9scuYb"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:38Z",
+      "zaman_damgasi": "2026-12-30T19:31:49Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_session_new",
-      "detay": "ACP Session ID (ajan-2): ses_d5bc24744ffeJnZoX7uCLGePj9",
-      "session_id": "ses_d5bc24744ffeJnZoX7uCLGePj9"
+      "detay": "ACP Session ID (ajan-2): ses_d37900e24ffeGl0Dd6I5i1UZwS",
+      "session_id": "ses_d37900e24ffeGl0Dd6I5i1UZwS"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:38Z",
+      "zaman_damgasi": "2026-12-30T19:31:49Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_gonderildi",
       "detay": "Sen RetailE Ajan 2 (Analiz ve Fizibilite) rolundesin. Kullanici gorevi: 'Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret",
-      "session_id": "ses_d5bc24744ffeJnZoX7uCLGePj9"
+      "session_id": "ses_d37900e24ffeGl0Dd6I5i1UZwS"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "skills\\ajan2-alma\\SKILL.md"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan2-isleme\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:46Z",
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "skills\\ajan2-alma\\SKILL.md"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:31:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan2-teslim\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
-      "detay": "read"
+      "detay": "bash"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
-      "detay": "read"
+      "detay": "python src/ajan2_analiz.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python src/ajan2_analiz.py"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:00Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "data\\ajan1-hal-cikti.json"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:50:51Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "src\\ajan2_analiz.py"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:58Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "bash"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:58Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"runs\\_aktif_parametreler.json\") { Get-Content -LiteralPath \"runs\\_aktif_parametreler.json\" -Raw } else { \"NO_ACTIVE_PARAM_FILE\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:50:58Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"runs\\_aktif_parametreler.json\") { Get-Content -LiteralPath \"runs\\_aktif_parametreler.json\" -Raw } else { \"NO_ACTIVE_PARAM_FILE\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:02Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"runs\\_aktif_parametreler.json\") { Get-Content -LiteralPath \"runs\\_aktif_parametreler.json\" -Raw } else { \"NO_ACTIVE_PARAM_FILE\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:02Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "if (Test-Path -LiteralPath \"runs\\_aktif_parametreler.json\") { Get-Content -LiteralPath \"runs\\_aktif_parametreler.json\" -Raw } else { \"NO_ACTIVE_PARAM_FILE\" }"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:08Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "bash"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:08Z",
+      "zaman_damgasi": "2026-12-30T19:32:01Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan2_analiz.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:08Z",
+      "zaman_damgasi": "2026-12-30T19:32:02Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan2_analiz.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:11Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "python src/ajan2_analiz.py"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:11Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "python src/ajan2_analiz.py"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "data\\ajan2-analiz-cikti.json"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "data\\ajan2-red-cikti.json"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:27Z",
+      "zaman_damgasi": "2026-12-30T19:32:15Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "bash"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:27Z",
+      "zaman_damgasi": "2026-12-30T19:32:15Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:27Z",
+      "zaman_damgasi": "2026-12-30T19:32:15Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:17Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:17Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:17Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:17Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:32Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:33Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:33Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:33Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:33Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:34Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:34Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:34Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:34Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:35Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:35Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:35Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:36Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:36Z",
+      "zaman_damgasi": "2026-12-30T19:32:18Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:19Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:19Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:19Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:19Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:20Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:20Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:20Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:20Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:21Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:21Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:21Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:21Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:22Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:37Z",
+      "zaman_damgasi": "2026-12-30T19:32:22Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:22Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:22Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:51:52Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:01Z",
+      "zaman_damgasi": "2026-12-30T19:32:23Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:01Z",
+      "zaman_damgasi": "2026-12-30T19:32:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:01Z",
+      "zaman_damgasi": "2026-12-30T19:32:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:01Z",
+      "zaman_damgasi": "2026-12-30T19:32:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:09Z",
-      "ajan": "ajan-2",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "bash"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:52:09Z",
+      "zaman_damgasi": "2026-12-30T19:32:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
-      "detay": "python -c \"import json; d=json.load(open('data/ajan2-analiz-cikti.json',encoding='utf-8')); print(d['uygulanan_parametreler'], len(d['urun_bazli_analizler']), d['urun_bazli_analizler'][0]['urun'], d['urun_bazli_analizler'][0]['hedef_marj_saglandi'])\""
+      "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:09Z",
+      "zaman_damgasi": "2026-12-30T19:32:53Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
-      "detay": "python -c \"import json; d=json.load(open('data/ajan2-analiz-cikti.json',encoding='utf-8')); print(d['uygulanan_parametreler'], len(d['urun_bazli_analizler']), d['urun_bazli_analizler'][0]['urun'], d['urun_bazli_analizler'][0]['hedef_marj_saglandi'])\""
+      "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:12Z",
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
-      "detay": "python -c \"import json; d=json.load(open('data/ajan2-analiz-cikti.json',encoding='utf-8')); print(d['uygulanan_parametreler'], len(d['urun_bazli_analizler']), d['urun_bazli_analizler'][0]['urun'], d['urun_bazli_analizler'][0]['hedef_marj_saglandi'])\""
+      "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:12Z",
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
-      "detay": "python -c \"import json; d=json.load(open('data/ajan2-analiz-cikti.json',encoding='utf-8')); print(d['uygulanan_parametreler'], len(d['urun_bazli_analizler']), d['urun_bazli_analizler'][0]['urun'], d['urun_bazli_analizler'][0]['hedef_marj_saglandi'])\""
+      "detay": "python -m unittest discover -s tests -v"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:20Z",
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:54Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:57Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:57Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:57Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:32:57Z",
+      "ajan": "ajan-2",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_tool_call_update",
+      "detay": "python -m unittest discover -s tests -v"
+    },
+    {
+      "zaman_damgasi": "2026-12-30T19:33:08Z",
       "ajan": "ajan-2",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_tamam",
       "detay": "stopReason=end_turn",
-      "session_id": "ses_d5bc24744ffeJnZoX7uCLGePj9"
+      "session_id": "ses_d37900e24ffeGl0Dd6I5i1UZwS"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:20Z",
+      "zaman_damgasi": "2026-12-30T19:33:08Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_session_new",
-      "detay": "ACP Session ID (ajan-3): ses_d5bc0b8d2ffeaKTIEIzb84OuSz",
-      "session_id": "ses_d5bc0b8d2ffeaKTIEIzb84OuSz"
+      "detay": "ACP Session ID (ajan-3): ses_d378eda30ffeQQJkR7IjRC7ex5",
+      "session_id": "ses_d378eda30ffeQQJkR7IjRC7ex5"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:20Z",
+      "zaman_damgasi": "2026-12-30T19:33:08Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_gonderildi",
       "detay": "Sen RetailE Ajan 3 (Denetim ve Son Cikti) rolundesin. Kullanici gorevi: 'Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret",
-      "session_id": "ses_d5bc0b8d2ffeaKTIEIzb84OuSz"
+      "session_id": "ses_d378eda30ffeQQJkR7IjRC7ex5"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan3-alma\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan3-isleme\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:26Z",
+      "zaman_damgasi": "2026-12-30T19:33:27Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "skills\\ajan3-teslim\\SKILL.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:31Z",
+      "zaman_damgasi": "2026-12-30T19:33:35Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "bash"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:31Z",
+      "zaman_damgasi": "2026-12-30T19:33:35Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan3_denetim.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:31Z",
+      "zaman_damgasi": "2026-12-30T19:33:35Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan3_denetim.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:35Z",
+      "zaman_damgasi": "2026-12-30T19:33:36Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan3_denetim.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:35Z",
+      "zaman_damgasi": "2026-12-30T19:33:36Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "python src/ajan3_denetim.py"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "read"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "data\\ajan3-final-cikti.json"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:41Z",
+      "zaman_damgasi": "2026-12-30T19:33:43Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "acp_tool_call_update",
       "detay": "reports\\final-yonetici-raporu.md"
     },
     {
-      "zaman_damgasi": "2026-12-23T18:52:47Z",
-      "ajan": "ajan-3",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call",
-      "detay": "read"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:52:47Z",
-      "ajan": "ajan-3",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "read"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:52:47Z",
-      "ajan": "ajan-3",
-      "acp_araci": "OpenCode (1.19.6)",
-      "asama": "acp_tool_call_update",
-      "detay": "data\\ajan3-red-cikti.json"
-    },
-    {
-      "zaman_damgasi": "2026-12-23T18:52:55Z",
+      "zaman_damgasi": "2026-12-30T19:33:57Z",
       "ajan": "ajan-3",
       "acp_araci": "OpenCode (1.19.6)",
       "asama": "session_prompt_tamam",
       "detay": "stopReason=end_turn",
-      "session_id": "ses_d5bc0b8d2ffeaKTIEIzb84OuSz"
+      "session_id": "ses_d378eda30ffeQQJkR7IjRC7ex5"
     }
   ],
-  "son_cikti_ozeti": "# Grup E (RetailE) — Antalya Mağazası Taze Gıda Fizibilite ve Kalite Denetim Raporu\n\n**Rapor Tarihi (UTC):** 2026-12-23T18:52:35Z  \n**Üreten Birim:** Ajan 3 — Denetim ve Son Çıktı (Sena Çiftçi)  \n**Denetim Sonucu:** ONAYLANDI (Tüm Şema, Matematik ve Kalite Kapısı Kontrolleri Başarılı)\n\n## 1. Yönetici Özeti ve Stratejik Karar\nŞirketin mevcut kuru/paketli gıda satış verisi (`data/perakende-satislari-g2.csv`) ile Antalya Toptancı Hali günlük bülteni (`data/ajan1-hal-cikti.json`) kategori bazlı referans fiyat modeliyle birleştirilmiş ve Ajan 3 tarafından bağımsız denetimden geçirilmiştir.\n* **Uygulanan Parametreler:** Filtre: Domates | Fire+Lojistik: %15 | Min. Hedef Kâr Marjı: %15 | Satış CSV: `data/perakende-satislari-g2.csv`\n* **Mevcut Antalya Mağazası Gıda Ortalaması:** 150.18 TL (7 işlem, 1973.5 TL ciro)\n* **Yeni Taze Meyve-Sebze Önerilen Ortalama Raf Fiyatı:** 97.03 TL/kg\n* **Kapsam Dışı Tutulan Kategoriler:** Elektronik, Ev ve Yaşam, Giyim, Kozmetik (pilot dikey sınırı gereği elenmiştir).\n* **Tedarik Aksiyonu:** **Yok** (`<= 45.00 TL/kg` toptan maliyet eşiği altında) Antalya mağazası taze reyonu için **Yüksek Öncelikli Alım** olarak onaylanmıştır. **Domates** yüksek birim maliyet nedeniyle **Kontrollü Alım** kapsamına alınmıştır.\n\n## 2. Denetlenen Ürün Bazlı Fizibilite Tablosu\n| Ürün | Hal Ort. Maliyet (TL/kg) | %15 Fire+Lojistik (TL/kg) | Önerilen Raf Fiyatı (TL/kg) | Brüt Kâr Marjı | Tedarik Kararı | Denetim |\n| :--- | :---: | :---: | :---: | :---: | :--- | :---: |\n| Domates | 67.50 | 77.62 | 97.03 | %30.4 | Kontrollü Alım (Yüksek Birim Maliyet - Günlük Fire Takibi Gerekli) | ONAYLANDI |\n\n## 3. Uçtan Uca Kalite Kapısı ve İzlenebilirlik Kanıtları\n* **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.\n* **Ajan 2 -> Ajan 3 Denetim Kapısı:** Hatalı raf fiyatı formülü içeren test senaryosunun `AUD_FORMULA_MISMATCH` koduyla reddedildiği `data/ajan3-red-cikti.json` dosyasında belgelendi.\n* **G2 Veri Seti Çapraz Doğrulaması:** 30 genel Gıda ve 7 Antalya mağazası Gıda işlemi `data/perakende-satislari-g2.csv` üzerinden bağımsız yeniden hesaplanarak onaylandı.\n"
+  "son_cikti_ozeti": "# Grup E (RetailE) — Antalya Mağazası Taze Gıda Fizibilite ve Kalite Denetim Raporu\n\n**Rapor Tarihi (UTC):** 2026-12-30T19:33:36Z  \n**Üreten Birim:** Ajan 3 — Denetim ve Son Çıktı (Sena Çiftçi)  \n**Denetim Sonucu:** ONAYLANDI (Tüm Şema, Matematik ve Kalite Kapısı Kontrolleri Başarılı)\n\n## 1. Yönetici Özeti ve Stratejik Karar\nŞirketin mevcut kuru/paketli gıda satış verisi (`data/perakende-satislari-g2.csv`) ile Antalya Toptancı Hali günlük bülteni (`data/ajan1-hal-cikti.json`) ve canlı market fiyatları (`data/ajan1-perakende-cikti.json`) dinamik marj modeliyle birleştirilmiş ve Ajan 3 tarafından denetimden geçirilmiştir.\n* **Marj Modeli (Issue #78):** Maliyet = hal fiyatı / (1 - ürün fire oranı) + nakliye gideri; Günün marjı = (market medyanı - maliyet) / market medyanı; Hedef marj = son 7 günlük marjların medyanı; Önerilen raf fiyatı = bugünkü maliyet / (1 - hedef marj).\n* **Marj Ayarları:** Hedef penceresi: 7 gün | Minimum hedef veri günü: 3 gün | Karar toleransı: ±%2 | Varsayılan fire (tablo dışı): %15 | Nakliye: 0 TL/kg | Fire tablosu: `data/fire-zayiat-oranlari.json`\n* **Uygulanan Parametreler:** Filtre: Tümü (Antalya Hal Pilot) | Varsayılan Fire (tablo dışı): %15 | Min. Hedef Kâr Marjı: %15 | Satış CSV: `data/perakende-satislari-g2.csv`\n* **Mevcut Antalya Mağazası Gıda Ortalaması:** 150.18 TL (7 işlem, 1973.5 TL ciro)\n* **Yeni Taze Meyve-Sebze Önerilen Ortalama Raf Fiyatı:** 74.82 TL/kg\n* **Kapsam Dışı Tutulan Kategoriler:** Elektronik, Ev ve Yaşam, Giyim, Kozmetik (pilot dikey sınırı gereği elenmiştir).\n* **Tedarik Aksiyonu (Dinamik Marj):** Öncelikli Alım: **Yok** | Normal Alım: **Biber (Çarliston), Muz (Yerli), Havuç, Salatalık, Kabak (Sakız)** | Bekle: **Yok** | Alım Önerilmez: **Mandalina** | Market fiyatı yok: **Biber (Dolma), Biber (Kapya), Çilek, Biber (Sivri), Brokoli, Limon, Ispanak, Kabak (Bal), Karnabahar, Lahana (Beyaz)**. **Domates, Patates, Soğan (Kuru)** belirlenen %15 minimum hedef kâr marjının altında kalmıştır.\n\n## 2. Denetlenen Ürün Bazlı Fizibilite Tablosu\n| Ürün | Hal Ort. (TL/kg) | Fire (%) | Maliyet (TL/kg) | Market Medyanı (TL/kg) | Bugünkü Marj | Hedef Marj | Veri Günü | Önerilen Raf Fiyatı (TL/kg) | Tedarik Kararı | Denetim |\n| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |\n| Biber (Dolma) | 85.00 | %20.0 | 106.25 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Biber (Çarliston) | 57.50 | %20.0 | 71.88 | 99.00 | %27.4 | %27.4 | 1 (uyarı) | 99.01 | Normal Alım | ONAYLANDI |\n| Biber (Kapya) | 100.00 | %15.0 | 117.65 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Çilek | 215.00 | %20.0 | 268.75 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Biber (Sivri) | 67.50 | %20.0 | 84.38 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Brokoli | 67.50 | %15.0 | 79.41 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Limon | 12.50 | %20.0 | 15.62 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Mandalina | 29.00 | %20.0 | 36.25 | 31.90 | -13.6% | -13.6% | 1 (uyarı) | 31.91 | Alım Önerilmez | ONAYLANDI |\n| Domates | 75.00 | %20.0 | 93.75 | 99.00 | %5.3 | %5.3 | 1 (uyarı) | 99.00 | Hedef Marj Altında (%5.3 < %15 - Yeniden Değerlendirme Gerekli) | ONAYLANDI |\n| Muz (Yerli) | 60.00 | %5.0 | 63.16 | 87.00 | %27.4 | %27.4 | 1 (uyarı) | 87.00 | Normal Alım | ONAYLANDI |\n| Havuç | 27.50 | %15.0 | 32.35 | 59.00 | %45.2 | %45.2 | 1 (uyarı) | 59.03 | Normal Alım | ONAYLANDI |\n| Salatalık | 45.00 | %20.0 | 56.25 | 99.00 | %43.2 | %43.2 | 1 (uyarı) | 99.03 | Normal Alım | ONAYLANDI |\n| Ispanak | 40.00 | %25.0 | 53.33 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Kabak (Bal) | 25.00 | %10.0 | 27.78 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Kabak (Sakız) | 45.00 | %20.0 | 56.25 | 119.50 | %52.9 | %52.9 | 1 (uyarı) | 119.43 | Normal Alım | ONAYLANDI |\n| Karnabahar | 67.50 | %15.0 | 79.41 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Lahana (Beyaz) | 20.00 | %25.0 | 26.67 | market fiyatı yok | - | - | 0 | - | Market fiyatı yok | ONAYLANDI |\n| Patates | 29.50 | %15.0 | 34.71 | 39.50 | %12.1 | %12.1 | 1 (uyarı) | 39.49 | Hedef Marj Altında (%12.1 < %15 - Yeniden Değerlendirme Gerekli) | ONAYLANDI |\n| Soğan (Kuru) | 29.50 | %15.0 | 34.71 | 39.50 | %12.1 | %12.1 | 1 (uyarı) | 39.49 | Hedef Marj Altında (%12.1 < %15 - Yeniden Değerlendirme Gerekli) | ONAYLANDI |\n\n### Hedef Marj Veri Uyarıları\nAşağıdaki ürünlerde hedef marj en az 3 günlük veri yerine tek günlük veriye dayanmaktadır; **hedef tek günlük veriye dayanıyor**.\n* **Biber (Çarliston):** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Mandalina:** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Domates:** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Muz (Yerli):** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Havuç:** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Salatalık:** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Kabak (Sakız):** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Patates:** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n* **Soğan (Kuru):** hedef tek günlük veriye dayanıyor (hedef veri günü: 1, minimum: 3).\n\n## 3. Uçtan Uca Kalite Kapısı ve İzlenebilirlik Kanıtları\n* **Ajan 1 -> Ajan 2 Kalite Kapısı:** Bayat tarihli test verisinin `VAL_STALE_DATA` koduyla reddedildiği `data/ajan2-red-cikti.json` üzerinden doğrulandı.\n* **Ajan 2 -> Ajan 3 Denetim Kapısı:** Hatalı maliyet/marj formülü içeren test senaryosunun `AUD_FORMULA_MISMATCH` koduyla reddedildiği `data/ajan3-red-cikti.json` dosyasında belgelendi.\n* **G2 Veri Seti Çapraz Doğrulaması:** 30 genel Gıda ve 7 Antalya mağazası Gıda işlemi `data/perakende-satislari-g2.csv` üzerinden bağımsız yeniden hesaplanarak onaylandı.\n"
 }

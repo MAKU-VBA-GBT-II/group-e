@@ -1,0 +1,55 @@
+{
+  "oturum_id": "oturum-20261224-095045-3bd4",
+  "acp_session_id": "ses_d588a1bb1ffenA66Rt2V0cAkIl",
+  "acp_ajan_oturumlari": {
+    "ajan-1": "ses_d588a1bb1ffenA66Rt2V0cAkIl"
+  },
+  "baslangic_zamani": "2026-12-24T09:50:45Z",
+  "bitis_zamani": "2026-12-24T09:52:16Z",
+  "kullanici_gorevi": "Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite raporu üret.\n\n[Kullanici Parametreleri]\n- Urun/Kategori Filtresi: Biber (Kapya)\n- Fire + Lojistik Orani: %20 (0.2)\n- Minimum Hedef Kar Marji: %15",
+  "secilen_acp_araci": "OpenCode (1.19.6)",
+  "son_durum": "hata",
+  "toplam_geri_gonderme_turu": 0,
+  "maksimum_geri_gonderme_siniri": 2,
+  "ara_cikti_dosyalari": [],
+  "arac_izleri": [
+    {
+      "zaman_damgasi": "2026-12-24T09:50:45Z",
+      "ajan": "cekirdek",
+      "acp_araci": "OpenCode (Zed ACP)",
+      "asama": "acp_alt_surec_baslatildi",
+      "detay": "opencode.CMD acp"
+    },
+    {
+      "zaman_damgasi": "2026-12-24T09:50:48Z",
+      "ajan": "cekirdek",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_initialize_tamam",
+      "detay": "Baglanilan Zed ACP: OpenCode (1.19.6)"
+    },
+    {
+      "zaman_damgasi": "2026-12-24T09:50:50Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "acp_session_new",
+      "detay": "ACP Session ID (ajan-1): ses_d588a1bb1ffenA66Rt2V0cAkIl",
+      "session_id": "ses_d588a1bb1ffenA66Rt2V0cAkIl"
+    },
+    {
+      "zaman_damgasi": "2026-12-24T09:50:50Z",
+      "ajan": "ajan-1",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "session_prompt_gonderildi",
+      "detay": "Sen RetailE Ajan 1 (Dis Veri ve Piyasa Toplayici) rolundesin. Kullanici gorevi: 'Antalya hal güncel taze sebze-meyve fiyatlarını topla, RetailE G2 satış verisiyle birleştirip haftalık tedarik ve raf fiyatı fizibilite rap",
+      "session_id": "ses_d588a1bb1ffenA66Rt2V0cAkIl"
+    },
+    {
+      "zaman_damgasi": "2026-12-24T09:52:16Z",
+      "ajan": "cekirdek",
+      "acp_araci": "OpenCode (1.19.6)",
+      "asama": "hata",
+      "detay": "Zed ACP alt sureci kapandi (cikis kodu: None)."
+    }
+  ],
+  "son_cikti_ozeti": "Calisma sirasinda hata olustu: Zed ACP alt sureci kapandi (cikis kodu: None)."
+}

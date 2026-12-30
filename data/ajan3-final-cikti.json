@@ -1,6 +1,6 @@
 {
   "mesaj_tipi": "final_rapor",
-  "uretim_zamani": "2026-12-30T11:31:27Z",
+  "uretim_zamani": "2026-12-30T19:33:36Z",
   "ureten_ajan": "ajan-3",
   "hedef_ajan": "yonetim",
   "durum": "ONAYLANDI",
@@ -24,6 +24,7 @@
     "kaynak_izlenebilirlik_kontrolu": "BASARILI (19/19 urun kaynak + uretim_zamani dogrulandi)",
     "g2_csv_capraz_kontrol": "BASARILI (30 Gida islemi, 7 Antalya islemi, 150.18 TL ort. birim fiyat)",
     "ajan2_red_kaniti_kontrolu": "BASARILI (VAL_STALE_DATA)",
+    "bagimsiz_hesap_kontrolu": "BASARILI (19 urun ham dosyalardan yeniden hesaplandi)",
     "guvenlik_hijyen_kontrolu": "TEMIZ (API anahtari veya gizli veri tespit edilmedi)",
     "birim_donusum_ve_sapma_kontrolu": "TAMAM (0 uc sapma uyarisi)"
   },
@@ -37,17 +38,14 @@
       "Kozmetik"
     ],
     "mevcut_antalya_gida_ort_fiyat": 150.18,
-    "yeni_taze_portfoy_ort_raf_fiyati": 74.81,
+    "yeni_taze_portfoy_ort_raf_fiyati": 74.82,
     "oncelikli_alim_urunleri": [],
     "normal_alim_urunleri": [
       "Biber (Çarliston)",
-      "Domates",
       "Muz (Yerli)",
       "Havuç",
       "Salatalık",
-      "Kabak (Sakız)",
-      "Patates",
-      "Soğan (Kuru)"
+      "Kabak (Sakız)"
     ],
     "bekle_urunleri": [],
     "alim_onerilmeyen_urunler": [
@@ -124,13 +122,10 @@
     "yuksek_oncelikli_urunler": [],
     "kontrollu_alim_urunleri": [
       "Biber (Çarliston)",
-      "Domates",
       "Muz (Yerli)",
       "Havuç",
       "Salatalık",
-      "Kabak (Sakız)",
-      "Patates",
-      "Soğan (Kuru)"
+      "Kabak (Sakız)"
     ],
     "marj_modeli_ayarlari": {
       "hedef_marj_gun_sayisi": 7,
@@ -140,14 +135,25 @@
       "nakliye_gideri_tl_kg": 0.0,
       "fire_kaynagi": "Antalya Ticaret ve Sanayi Odası (ATSO) Fire Listesi",
       "gerekce": "Hedef marj son 7 günlük piyasa marjlarının medyanından hesaplanır; en az 3 günlük veri yoksa raporda 'hedef tek günlük veriye dayanıyor' uyarısı gösterilir. Ürün bazlı fire oranı data/ altındaki fire tablosundan okunur; tabloda olmayan ürünler için varsayılan fire oranı kullanılır. Alım kararında bugünkü marj hedef marjın tolerans bandı (±%2.0) üstündeyse Öncelikli Alım, içindeyse Normal Alım, altındaysa Bekle, eksiyse Alım Önerilmez."
+    },
+    "hedef_marj_alti_urunler": [
+      "Domates",
+      "Patates",
+      "Soğan (Kuru)"
+    ],
+    "uygulanan_parametreler": {
+      "urun_filtresi": "Tümü (Antalya Hal Pilot)",
+      "fire_lojistik_yuzde": 15.0,
+      "min_kar_marji_yuzde": 15.0,
+      "satis_csv": "data/perakende-satislari-g2.csv"
     }
   },
   "onaylanan_urun_tablosu": [
     {
       "urun": "Biber (Dolma)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 85.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -170,27 +176,29 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Biber (Çarliston)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
-      "hal_ortalama_maliyet": 52.5,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
+      "hal_ortalama_maliyet": 57.5,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
       "fire_orani_kaynagi": "data/fire-zayiat-oranlari.json",
       "nakliye_gideri_tl_kg": 0.0,
-      "fire_lojistik_dahil_maliyet": 65.62,
-      "gercek_birim_maliyet": 65.62,
-      "maliyet": 65.62,
+      "fire_lojistik_dahil_maliyet": 71.88,
+      "gercek_birim_maliyet": 71.88,
+      "maliyet": 71.88,
       "market_medyani": 99.0,
       "market_fiyati": 99.0,
       "perakende_medyan": 99.0,
-      "bugun_marj_yuzde": 33.7,
-      "gercek_net_marj_yuzde": 33.7,
-      "hedef_marj_yuzde": 33.7,
+      "bugun_marj_yuzde": 27.4,
+      "gercek_net_marj_yuzde": 27.4,
+      "hedef_marj_yuzde": 27.4,
       "hedef_veri_gun_sayisi": 1,
       "hedef_marj_gun_sayisi": 7,
       "minimum_hedef_gun_sayisi": 3,
@@ -198,21 +206,23 @@
       "gunluk_marjlar": [
         {
           "tarih": "2026-12-30",
-          "maliyet": 65.62,
+          "maliyet": 71.88,
           "market_medyani": 99.0,
-          "marj_yuzde": 33.7
+          "marj_yuzde": 27.4
         }
       ],
-      "onerilen_raf_fiyati": 98.97,
-      "tahmini_brut_kar_marji_yuzde": 33.7,
+      "onerilen_raf_fiyati": 99.01,
+      "tahmini_brut_kar_marji_yuzde": 27.4,
       "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     },
     {
       "urun": "Biber (Kapya)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 100.0,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -235,13 +245,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Çilek",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 215.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -264,21 +276,23 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Biber (Sivri)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
-      "hal_ortalama_maliyet": 65.0,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
+      "hal_ortalama_maliyet": 67.5,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
       "fire_orani_kaynagi": "data/fire-zayiat-oranlari.json",
       "nakliye_gideri_tl_kg": 0.0,
-      "fire_lojistik_dahil_maliyet": 81.25,
-      "gercek_birim_maliyet": 81.25,
-      "maliyet": 81.25,
+      "fire_lojistik_dahil_maliyet": 84.38,
+      "gercek_birim_maliyet": 84.38,
+      "maliyet": 84.38,
       "market_medyani": null,
       "market_fiyati": null,
       "perakende_medyan": null,
@@ -293,13 +307,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Brokoli",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 67.5,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -322,13 +338,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Limon",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 12.5,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -351,13 +369,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Mandalina",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 29.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -387,13 +407,15 @@
       "onerilen_raf_fiyati": 31.91,
       "tahmini_brut_kar_marji_yuzde": -13.6,
       "tedarik_karari": "Alım Önerilmez",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Domates",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 75.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -422,14 +444,16 @@
       ],
       "onerilen_raf_fiyati": 99.0,
       "tahmini_brut_kar_marji_yuzde": 5.3,
-      "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "tedarik_karari": "Hedef Marj Altında (%5.3 < %15 - Yeniden Değerlendirme Gerekli)",
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Muz (Yerli)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 60.0,
       "fire_orani": 0.05,
       "fire_orani_yuzde": 5.0,
@@ -459,13 +483,15 @@
       "onerilen_raf_fiyati": 87.0,
       "tahmini_brut_kar_marji_yuzde": 27.4,
       "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     },
     {
       "urun": "Havuç",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 27.5,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -495,27 +521,29 @@
       "onerilen_raf_fiyati": 59.03,
       "tahmini_brut_kar_marji_yuzde": 45.2,
       "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     },
     {
       "urun": "Salatalık",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
-      "hal_ortalama_maliyet": 47.5,
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
+      "hal_ortalama_maliyet": 45.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
       "fire_orani_kaynagi": "data/fire-zayiat-oranlari.json",
       "nakliye_gideri_tl_kg": 0.0,
-      "fire_lojistik_dahil_maliyet": 59.38,
-      "gercek_birim_maliyet": 59.38,
-      "maliyet": 59.38,
+      "fire_lojistik_dahil_maliyet": 56.25,
+      "gercek_birim_maliyet": 56.25,
+      "maliyet": 56.25,
       "market_medyani": 99.0,
       "market_fiyati": 99.0,
       "perakende_medyan": 99.0,
-      "bugun_marj_yuzde": 40.0,
-      "gercek_net_marj_yuzde": 40.0,
-      "hedef_marj_yuzde": 40.0,
+      "bugun_marj_yuzde": 43.2,
+      "gercek_net_marj_yuzde": 43.2,
+      "hedef_marj_yuzde": 43.2,
       "hedef_veri_gun_sayisi": 1,
       "hedef_marj_gun_sayisi": 7,
       "minimum_hedef_gun_sayisi": 3,
@@ -523,21 +551,23 @@
       "gunluk_marjlar": [
         {
           "tarih": "2026-12-30",
-          "maliyet": 59.38,
+          "maliyet": 56.25,
           "market_medyani": 99.0,
-          "marj_yuzde": 40.0
+          "marj_yuzde": 43.2
         }
       ],
-      "onerilen_raf_fiyati": 98.97,
-      "tahmini_brut_kar_marji_yuzde": 40.0,
+      "onerilen_raf_fiyati": 99.03,
+      "tahmini_brut_kar_marji_yuzde": 43.2,
       "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     },
     {
       "urun": "Ispanak",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 40.0,
       "fire_orani": 0.25,
       "fire_orani_yuzde": 25.0,
@@ -560,13 +590,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Kabak (Bal)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 25.0,
       "fire_orani": 0.1,
       "fire_orani_yuzde": 10.0,
@@ -589,13 +621,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Kabak (Sakız)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 45.0,
       "fire_orani": 0.2,
       "fire_orani_yuzde": 20.0,
@@ -625,13 +659,15 @@
       "onerilen_raf_fiyati": 119.43,
       "tahmini_brut_kar_marji_yuzde": 52.9,
       "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
     },
     {
       "urun": "Karnabahar",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 67.5,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -654,13 +690,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Lahana (Beyaz)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 20.0,
       "fire_orani": 0.25,
       "fire_orani_yuzde": 25.0,
@@ -683,13 +721,15 @@
       "onerilen_raf_fiyati": null,
       "tahmini_brut_kar_marji_yuzde": null,
       "tedarik_karari": "Market fiyatı yok",
-      "denetim_durumu": "ONAYLANDI"
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Patates",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 29.5,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -718,14 +758,16 @@
       ],
       "onerilen_raf_fiyati": 39.49,
       "tahmini_brut_kar_marji_yuzde": 12.1,
-      "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "tedarik_karari": "Hedef Marj Altında (%12.1 < %15 - Yeniden Değerlendirme Gerekli)",
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     },
     {
       "urun": "Soğan (Kuru)",
-      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/53062423-271f-4e3d-92e8-d9402410284a_29.12.2026.pdf + data/perakende-satislari-g2.csv",
-      "kaynak_uretim_zamani": "2026-12-30T11:31:27Z",
-      "denetim_zamani": "2026-12-30T11:31:27Z",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "kaynak_uretim_zamani": "2026-12-30T19:32:01Z",
+      "denetim_zamani": "2026-12-30T19:33:36Z",
       "hal_ortalama_maliyet": 29.5,
       "fire_orani": 0.15,
       "fire_orani_yuzde": 15.0,
@@ -754,8 +796,10 @@
       ],
       "onerilen_raf_fiyati": 39.49,
       "tahmini_brut_kar_marji_yuzde": 12.1,
-      "tedarik_karari": "Normal Alım",
-      "denetim_durumu": "ONAYLANDI"
+      "tedarik_karari": "Hedef Marj Altında (%12.1 < %15 - Yeniden Değerlendirme Gerekli)",
+      "denetim_durumu": "ONAYLANDI",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": false
     }
   ]
 }

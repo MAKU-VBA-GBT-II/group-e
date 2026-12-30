@@ -1,0 +1,143 @@
+{
+  "mesaj_tipi": "analiz_sonucu",
+  "uretim_zamani": "2026-12-30T19:25:35Z",
+  "ureten_ajan": "ajan-2",
+  "hedef_ajan": "ajan-3",
+  "arac_izi": {
+    "arac": "Python 3.12 + OpenCode (ACP uyumlu)",
+    "calistirma_komutu": "python src/ajan2_analiz.py",
+    "uygulanan_beceriler": [
+      "ajan2-alma",
+      "ajan2-isleme",
+      "ajan2-teslim"
+    ],
+    "girdi_dosyalari": [
+      "data/ajan1-hal-cikti.json",
+      "data/ajan1-perakende-cikti.json",
+      "data/fire-zayiat-oranlari.json",
+      "config.json",
+      "data/perakende-satislari-g2.csv"
+    ],
+    "birlestirme_kurali": "Sirket sentetik verisinde taze meyve-sebze SKU'su bulunmadigindan kategori == 'Gıda' ve Antalya magaza bolgesi uzerinden fizibilite ve kar marji birlestirmesi yapilmistir. Marj modeli urun bazli fire, guncel market medyani ve son gunluk marjlarin medyanindan dinamik olarak hesaplanir.",
+    "marj_modeli_ayarlari": {
+      "hedef_marj_gun_sayisi": 7,
+      "minimum_hedef_gun_sayisi": 3,
+      "karar_toleransi_yuzde": 2.0,
+      "varsayilan_fire_orani": 0.15,
+      "nakliye_gideri_tl_kg": 0.0
+    }
+  },
+  "sirket_gida_portfoy_ozeti": {
+    "kaynak": "data/perakende-satislari-g2.csv",
+    "kaynak_dosya": "data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-30T19:25:35Z",
+    "alt_portfoy": "Mevcut Kuru/Paketli Gıda Portföyü",
+    "eslestirme_anahtari": "kategori == 'Gıda' & magaza == 'Antalya'",
+    "kapsam_disi_kategoriler": [
+      "Elektronik",
+      "Ev ve Yaşam",
+      "Giyim",
+      "Kozmetik"
+    ],
+    "genel_gida_islem_sayisi": 30,
+    "genel_gida_toplam_adet": 88,
+    "genel_gida_ort_birim_fiyat": 167.83,
+    "genel_gida_toplam_ciro": 10214.5,
+    "antalya_magaza_gida_islem_sayisi": 7,
+    "antalya_magaza_gida_toplam_adet": 19,
+    "antalya_magaza_gida_ort_fiyat": 150.18,
+    "antalya_magaza_gida_ciro": 1973.5
+  },
+  "ozet_metrikler": {
+    "kaynak": "data/ajan1-hal-cikti.json + data/ajan1-perakende-cikti.json + data/perakende-satislari-g2.csv",
+    "uretim_zamani": "2026-12-30T19:25:35Z",
+    "analiz_edilen_urun_sayisi": 1,
+    "yuksek_oncelikli_urun_sayisi": 0,
+    "market_fiyati_olmayan_urun_sayisi": 0,
+    "tek_gun_uyarisi_olan_urun_sayisi": 1,
+    "ortalama_hal_maliyeti": 57.5,
+    "ortalama_onerilen_raf_fiyati": 99.01,
+    "hedef_uyarilari": [
+      {
+        "urun": "Biber (Çarliston)",
+        "uyari": "hedef tek günlük veriye dayanıyor",
+        "hedef_veri_gun_sayisi": 1,
+        "minimum_hedef_gun_sayisi": 3
+      }
+    ],
+    "gercek_marj_hesaplanan_urun_sayisi": 1,
+    "ortalama_gercek_net_marj_yuzde": 27.4,
+    "kar_marji_siniflandirmasi": {
+      "Normal Alım": 1
+    }
+  },
+  "urun_bazli_analizler": [
+    {
+      "urun": "Biber (Çarliston)",
+      "alt_portfoy": "Yeni Taze Meyve-Sebze (Antalya Hal)",
+      "birim": "TL/kg",
+      "veri_tarihi": "2026-12-30",
+      "kaynak": "https://gezipanel.antalya.bel.tr/Hal/Uploads/GunlukFiyatlar/818607c8-a815-4876-9b11-b6488810894d_30.12.2026.pdf + data/perakende-satislari-g2.csv",
+      "uretim_zamani": "2026-12-30T19:25:35Z",
+      "hal_min_fiyat": 30.0,
+      "hal_max_fiyat": 85.0,
+      "hal_ortalama_maliyet": 57.5,
+      "fire_orani": 0.2,
+      "fire_orani_yuzde": 20.0,
+      "fire_orani_kaynagi": "data/fire-zayiat-oranlari.json",
+      "nakliye_gideri_tl_kg": 0.0,
+      "fire_lojistik_dahil_maliyet": 71.88,
+      "gercek_birim_maliyet": 71.88,
+      "maliyet": 71.88,
+      "market_medyani": 99.0,
+      "market_fiyati": 99.0,
+      "perakende_medyan": 99.0,
+      "gercek_kar_tl": 27.12,
+      "bugun_marj_yuzde": 27.4,
+      "gercek_net_marj_yuzde": 27.4,
+      "hedef_marj_yuzde": 27.4,
+      "hedef_veri_gun_sayisi": 1,
+      "hedef_marj_gun_sayisi": 7,
+      "minimum_hedef_gun_sayisi": 3,
+      "hedef_uyari": "hedef tek günlük veriye dayanıyor",
+      "gunluk_marjlar": [
+        {
+          "tarih": "2026-12-30",
+          "maliyet": 71.88,
+          "market_medyani": 99.0,
+          "marj_yuzde": 27.4
+        }
+      ],
+      "onerilen_raf_fiyati": 99.01,
+      "tahmini_brut_kar_marji_yuzde": 27.4,
+      "antalya_gida_ort_fiyat_karsilastirma": -51.17,
+      "tedarik_karari": "Normal Alım",
+      "karar": "Normal Alım",
+      "kar_marji_sinifi": "Normal Alım",
+      "marj_hesap_durumu": "hesaplandi",
+      "hedef_kar_marji_yuzde": 15.0,
+      "hedef_marj_saglandi": true
+    }
+  ],
+  "uygulanan_parametreler": {
+    "urun_filtresi": "Biber (Çarliston)",
+    "fire_lojistik_orani": 0.15,
+    "fire_lojistik_yuzde": 15.0,
+    "min_kar_marji_yuzde": 15.0,
+    "satis_csv": "data/perakende-satislari-g2.csv",
+    "hedef_marj_gun_sayisi": 7,
+    "minimum_hedef_gun_sayisi": 3,
+    "karar_toleransi_yuzde": 2.0,
+    "nakliye_gideri_tl_kg": 0.0
+  },
+  "firsat_siralamasi": [
+    {
+      "sira": 1,
+      "urun": "Biber (Çarliston)",
+      "gercek_net_marj_yuzde": 27.4,
+      "bugun_marj_yuzde": 27.4,
+      "kar_marji_sinifi": "Normal Alım",
+      "tedarik_karari": "Normal Alım"
+    }
+  ]
+}

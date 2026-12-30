@@ -1,0 +1,23 @@
+{
+  "oturum_id": "oturum-20261229-075733-db5f",
+  "acp_session_id": null,
+  "acp_ajan_oturumlari": {},
+  "baslangic_zamani": "2026-12-29T07:57:33Z",
+  "bitis_zamani": "2026-12-29T07:57:33Z",
+  "kullanici_gorevi": "--help",
+  "secilen_acp_araci": "Mistral Vibe (Zed ACP)",
+  "son_durum": "hata",
+  "toplam_geri_gonderme_turu": 0,
+  "maksimum_geri_gonderme_siniri": 2,
+  "ara_cikti_dosyalari": [],
+  "arac_izleri": [
+    {
+      "zaman_damgasi": "2026-12-29T07:57:33Z",
+      "ajan": "cekirdek",
+      "acp_araci": "Mistral Vibe (Zed ACP)",
+      "asama": "hata",
+      "detay": "Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'vibe-acp'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+    }
+  ],
+  "son_cikti_ozeti": "Calisma sirasinda hata olustu: Secilen Zed ACP araci sistem PATH icinde bulunamadi: 'vibe-acp'. Lutfen aracin kurulu oldugunu kontrol edin veya arayuzden farkli bir ACP araci secin."
+}
