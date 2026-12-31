@@ -39,7 +39,7 @@
     "minimum_hedef_gun_sayisi": 3,
     "karar_toleransi_yuzde": 2.0,
     "nakliye_gideri_tl_kg": 0.0,
-    "fire_kaynagi": "Antalya Ticaret ve Sanayi Odası (ATSO) Fire Listesi",
+    "fire_kaynagi": "Antalya Ticaret Borsası Fire/Zayiat Oranları",
     "gerekce": "Hedef marj son 7 günlük piyasa marjlarının medyanından hesaplanır; günlük marj sayısı minimum_hedef_gun_sayisi değerinin (3) altındaysa hedef marj, önerilen raf fiyatı ve alım kararı boş bırakılır ve 'yeterli gün yok (x/3)' gösterilir; negatif marjda 'Alım Önerilmez' korunur. Ürün bazlı fire oranı data/fire-zayiat-oranlari.json dosyasından okunur; oranı olmayan ürünlerde sabit varsayılan uygulanmaz, 'fire oranı yok' gösterilir ve maliyet hesaplanmaz. Alım kararında bugünkü marj hedef marjın tolerans bandı (±%2.0) üstündeyse Öncelikli Alım, içindeyse Normal Alım, altındaysa Bekle, eksiyse Alım Önerilmez."
   },
   "ajan_girdileri": {
