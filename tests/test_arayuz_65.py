@@ -547,7 +547,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertIsNone(domates["hedef_marj_yuzde"])
                 self.assertIsNone(domates["onerilen_raf_fiyati"])
                 self.assertEqual(domates["tedarik_karari"], "Market fiyatı yok")
-                self.assertFalse(domates.get("hedef_marj_saglandi", False))
+                self.assertNotIn("hedef_marj_saglandi", domates)
                 self.assertEqual(a2["sirket_gida_portfoy_ozeti"]["antalya_magaza_gida_ort_fiyat"], 100.0)
 
                 ajan3_denetim.calistir()
@@ -577,7 +577,26 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertFalse(ok_filtre)
                 self.assertEqual(kod_filtre, "AUD_FILTER_MISMATCH")
 
-                # Senaryo 3: Kapsam disi filtre dogrudan yazilsa bile ajan2 reddetmeli
+                # Senaryo 3: min marj %40 -> piyasa verisi olmadigi icin hedef saglanmaz
+                param_yolu.write_text(
+                    json.dumps(
+                        {
+                            "urun_filtresi": "Domates",
+                            "fire_lojistik_orani": 0.25,
+                            "min_kar_marji_yuzde": 40.0,
+                            "satis_csv_yolu": "ozel.csv",
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                ajan2_analiz.calistir()
+                a2_dusuk = json.loads(analiz_yolu.read_text(encoding="utf-8"))
+                self.assertNotIn("hedef_marj_saglandi", a2_dusuk["urun_bazli_analizler"][0])
+                self.assertEqual(a2_dusuk["urun_bazli_analizler"][0]["tedarik_karari"], "Market fiyatı yok")
+                ajan3_denetim.calistir()
+                self.assertIn("Market fiyatı yok", rapor_yolu.read_text(encoding="utf-8"))
+
+                # Senaryo 4: Kapsam disi filtre dogrudan yazilsa bile ajan2 reddetmeli
                 param_yolu.write_text(
                     json.dumps({"urun_filtresi": "Duş Jeli", "fire_lojistik_orani": 0.15}),
                     encoding="utf-8",

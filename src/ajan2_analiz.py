@@ -67,7 +67,7 @@ VARSAYILAN_MARJ_AYARLARI = {
     "nakliye_gideri_tl_kg": 0.0,
 }
 
-HEDEF_UYARI_TEK_GUN = "hedef tek günlük veriye dayanıyor"
+YETERSIZ_GUN_METNI = "yeterli gün yok"
 MARKET_YOK_METNI = "market fiyatı yok"
 
 
@@ -295,15 +295,6 @@ def aktif_parametreleri_yukle():
     if not math.isfinite(fire_orani) or fire_orani < 0.0 or fire_orani > 0.95:
         raise ValueError("fire_lojistik_orani 0 ile 0.95 arasinda olmalidir.")
 
-    ham_marj = veri.get("min_kar_marji_yuzde")
-    min_marj = None
-    if ham_marj is not None:
-        if isinstance(ham_marj, bool):
-            raise ValueError("min_kar_marji_yuzde sayisal olmalidir.")
-        min_marj = float(ham_marj)
-        if not math.isfinite(min_marj) or min_marj < 0.0 or min_marj > 100.0:
-            raise ValueError("min_kar_marji_yuzde 0 ile 100 arasinda olmalidir.")
-
     urun_filtresi = str(veri.get("urun_filtresi") or "").strip()[:200]
     satis_csv_yolu = None
     ham_csv = veri.get("satis_csv_yolu")
@@ -321,7 +312,6 @@ def aktif_parametreleri_yukle():
     return {
         "urun_filtresi": urun_filtresi,
         "fire_lojistik_orani": fire_orani,
-        "min_kar_marji_yuzde": min_marj,
         "satis_csv_yolu": satis_csv_yolu,
     }
 
@@ -672,14 +662,13 @@ def gercek_marj_alanlari_olustur(
 def calistir(
     fire_lojistik_orani=None,
     urun_filtresi=None,
-    min_kar_marji_yuzde=None,
     satis_csv_yolu=None,
 ):
     marj_ayarlari = _config_marj_ayarlari_yukle()
     varsayilan_fire_ayari = float(marj_ayarlari.get("varsayilan_fire_orani", 0.15))
     acik_param_verildi = any(
         v is not None
-        for v in (fire_lojistik_orani, urun_filtresi, min_kar_marji_yuzde, satis_csv_yolu)
+        for v in (fire_lojistik_orani, urun_filtresi, satis_csv_yolu)
     )
     aktif = aktif_parametreleri_yukle() or {}
     if fire_lojistik_orani is None:
@@ -693,11 +682,6 @@ def calistir(
         urun_filtresi = str(aktif.get("urun_filtresi") or "").strip()
     else:
         urun_filtresi = str(urun_filtresi).strip()
-
-    if min_kar_marji_yuzde is None:
-        min_kar_marji_yuzde = aktif.get("min_kar_marji_yuzde")
-    else:
-        min_kar_marji_yuzde = float(min_kar_marji_yuzde)
 
     if satis_csv_yolu is None and aktif.get("satis_csv_yolu") is not None:
         satis_csv_yolu = aktif["satis_csv_yolu"]
@@ -852,11 +836,12 @@ def calistir(
                     float(statistics.median([x["marj_yuzde"] for x in secili_gunler])), 1
                 )
             if hedef_veri_gun_sayisi < minimum_hedef_gun_sayisi:
-                hedef_uyari = HEDEF_UYARI_TEK_GUN
+                hedef_uyari = f"{YETERSIZ_GUN_METNI} ({hedef_veri_gun_sayisi}/{minimum_hedef_gun_sayisi})"
+                hedef_marj = None
                 hedef_uyarilari.append(
                     {
                         "urun": urun,
-                        "uyari": HEDEF_UYARI_TEK_GUN,
+                        "uyari": hedef_uyari,
                         "hedef_veri_gun_sayisi": hedef_veri_gun_sayisi,
                         "minimum_hedef_gun_sayisi": minimum_hedef_gun_sayisi,
                     }
@@ -864,21 +849,12 @@ def calistir(
             if hedef_marj is not None and hedef_marj < 100.0:
                 onerilen_raf = round(fire_lojistik_maliyet / (1.0 - hedef_marj / 100.0), 2)
 
-        hedef_saglandi = None
-        if min_kar_marji_yuzde is not None:
-            hedef_saglandi = (
-                bugun_marj is not None and bugun_marj >= float(min_kar_marji_yuzde)
-            )
-
         if bugun_marj is None:
             karar = "Market fiyatı yok"
         elif bugun_marj < 0:
             karar = "Alım Önerilmez"
-        elif hedef_saglandi is False:
-            karar = (
-                f"Hedef Marj Altında (%{bugun_marj:.1f} < %{min_kar_marji_yuzde:g} - "
-                "Yeniden Değerlendirme Gerekli)"
-            )
+        elif hedef_uyari:
+            karar = hedef_uyari
         else:
             karar = dinamik_karar_ver(
                 bugun_marj, hedef_marj, karar_toleransi_yuzde
@@ -933,10 +909,6 @@ def calistir(
             "kar_marji_sinifi": karar,
             "marj_hesap_durumu": "hesaplandi" if market_medyani is not None else MARKET_YOK_METNI,
         }
-        if min_kar_marji_yuzde is not None:
-            urun_kaydi["hedef_kar_marji_yuzde"] = round(float(min_kar_marji_yuzde), 2)
-            urun_kaydi["hedef_marj_saglandi"] = hedef_saglandi
-
         if bugun_marj is not None:
             firsat_kayitlari.append((bugun_marj, urun, karar))
         urun_analizleri.append(urun_kaydi)
@@ -1001,7 +973,6 @@ def calistir(
             "urun_filtresi": urun_filtresi,
             "fire_lojistik_orani": round(fire_lojistik_orani, 4),
             "fire_lojistik_yuzde": round(fire_lojistik_orani * 100.0, 2),
-            "min_kar_marji_yuzde": round(float(min_kar_marji_yuzde), 2) if min_kar_marji_yuzde is not None else None,
             "satis_csv": csv_kaynak,
             "hedef_marj_gun_sayisi": hedef_gun_sayisi,
             "minimum_hedef_gun_sayisi": minimum_hedef_gun_sayisi,
