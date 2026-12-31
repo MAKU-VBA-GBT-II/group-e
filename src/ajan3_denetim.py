@@ -101,15 +101,6 @@ def aktif_parametreleri_yukle():
     if not math.isfinite(fire_orani) or fire_orani < 0.0 or fire_orani > 0.95:
         raise ValueError("fire_lojistik_orani 0 ile 0.95 arasinda olmalidir.")
 
-    ham_marj = veri.get("min_kar_marji_yuzde")
-    min_marj = None
-    if ham_marj is not None:
-        if isinstance(ham_marj, bool):
-            raise ValueError("min_kar_marji_yuzde sayisal olmalidir.")
-        min_marj = float(ham_marj)
-        if not math.isfinite(min_marj) or min_marj < 0.0 or min_marj > 100.0:
-            raise ValueError("min_kar_marji_yuzde 0 ile 100 arasinda olmalidir.")
-
     urun_filtresi = str(veri.get("urun_filtresi") or "").strip()[:200]
     satis_csv_yolu = None
     ham_csv = veri.get("satis_csv_yolu")
@@ -127,7 +118,6 @@ def aktif_parametreleri_yukle():
     return {
         "urun_filtresi": urun_filtresi,
         "fire_lojistik_orani": fire_orani,
-        "min_kar_marji_yuzde": min_marj,
         "satis_csv_yolu": satis_csv_yolu,
     }
 
@@ -181,7 +171,6 @@ def ajan2_ciktisini_denetle(
     fire_lojistik_orani=None,
     urun_filtresi="",
     beklenen_csv_kaynak=None,
-    min_kar_marji_yuzde=None,
 ):
     if not isinstance(ajan2, dict) or ajan2.get("mesaj_tipi") != "analiz_sonucu":
         return False, "AUD_CONTRACT_VIOLATION", "Gecersiz mesaj_tipi: 'analiz_sonucu' bekleniyor.", ["mesaj_tipi"], ajan2
@@ -341,6 +330,16 @@ def ajan2_ciktisini_denetle(
                     )
                 except (KeyError, TypeError, ValueError):
                     return _formul_red(u, idx, "gunluk marj gecmisi okunamadi")
+                if len(secili) < minimum_gun:
+                    if u.get("hedef_marj_yuzde") is not None or u.get("onerilen_raf_fiyati") is not None:
+                        return (
+                            False,
+                            "AUD_INSUFFICIENT_DAYS",
+                            f"{u.get('urun')}: {len(secili)}/{minimum_gun} gunluk veriyle oneri verilmis.",
+                            [f"urun_bazli_analizler[{idx}]"],
+                            u,
+                        )
+                    continue
                 gelen_hedef = u.get("hedef_marj_yuzde")
                 if gelen_hedef is None or abs(beklenen_hedef - float(gelen_hedef)) > 0.2:
                     return _formul_red(
@@ -351,9 +350,6 @@ def ajan2_ciktisini_denetle(
                 gelen_gun_sayisi = u.get("hedef_veri_gun_sayisi")
                 if gelen_gun_sayisi is not None and int(gelen_gun_sayisi) != len(secili):
                     return _formul_red(u, idx, "hedef veri gun sayisi gecmisle uyusmuyor")
-                uyari_metni = str(u.get("hedef_uyari") or "")
-                if len(secili) < minimum_gun and "hedef tek günlük veriye dayanıyor" not in uyari_metni.casefold():
-                    return _formul_red(u, idx, "tek gunluk hedef uyarisi eksik")
                 hedef_marj = beklenen_hedef
             else:
                 ham_hedef = u.get("hedef_marj_yuzde")
@@ -376,23 +372,6 @@ def ajan2_ciktisini_denetle(
                     )
             elif u.get("onerilen_raf_fiyati") is not None:
                 return _formul_red(u, idx, "hedef marj yokken onerilen raf fiyati hesaplanmis")
-
-        if min_kar_marji_yuzde is not None and "hedef_marj_saglandi" in u:
-            try:
-                gelen_bugun_s = float(u.get("bugun_marj_yuzde")) if u.get("bugun_marj_yuzde") is not None else None
-            except (TypeError, ValueError):
-                return _formul_red(u, idx, "hedef marj kontrolu icin bugun marji okunamadi")
-            beklenen_saglandi = (
-                gelen_bugun_s is not None and gelen_bugun_s >= float(min_kar_marji_yuzde)
-            )
-            if u.get("hedef_marj_saglandi") is not beklenen_saglandi:
-                return (
-                    False,
-                    "AUD_FORMULA_MISMATCH",
-                    f"{u.get('urun')} urunu icin hedef marj kontrolu tutarsiz.",
-                    [f"urun_bazli_analizler[{idx}].hedef_marj_saglandi"],
-                    u,
-                )
 
     return True, "OK", "Tum denetim kurallari basariyla gecti.", [], None
 
@@ -460,6 +439,7 @@ def bagimsiz_hesapla(veri_dizini, varsayilan_fire, ayarlar):
 
     nakliye = float(ayarlar.get("nakliye_gideri_tl_kg", 0.0))
     hedef_gun = max(1, int(ayarlar.get("hedef_marj_gun_sayisi", 7)))
+    minimum_gun = max(1, int(ayarlar.get("minimum_hedef_gun_sayisi", 3)))
     tolerans = float(ayarlar.get("karar_toleransi_yuzde", 2.0))
     son_market_gunu = max(market) if market else None
 
@@ -475,6 +455,7 @@ def bagimsiz_hesapla(veri_dizini, varsayilan_fire, ayarlar):
         hesap = {
             "maliyet": maliyet, "market": None, "bugun_marj": None,
             "hedef_marj": None, "gun_sayisi": 0, "raf": None, "karar": "Market fiyatı yok",
+            "minimum_gun": minimum_gun,
         }
         sonuc[urun] = hesap
         bugunku = market.get(son_market_gunu, {}).get(urun)
@@ -507,10 +488,14 @@ def bagimsiz_hesapla(veri_dizini, varsayilan_fire, ayarlar):
             raf=round(maliyet / (1.0 - hedef / 100.0), 2) if hedef < 100 else None,
             karar=karar,
         )
+        if len(secili) < minimum_gun:
+            hesap.update(hedef_marj=None, raf=None)
+            if bugun >= 0:
+                hesap["karar"] = f"yeterli gün yok ({len(secili)}/{minimum_gun})"
     return sonuc
 
 
-def bagimsiz_karsilastir(urunler, hesaplar, urun_filtresi="", min_kar_marji_yuzde=None):
+def bagimsiz_karsilastir(urunler, hesaplar, urun_filtresi=""):
     """Ajan 2 tablosunu bagimsiz hesapla karsilastirir; uyusmazlikta red doner."""
     def _red(mesaj, alan, kayit):
         return False, "AUD_INDEPENDENT_MISMATCH", mesaj, [alan], kayit
@@ -523,6 +508,18 @@ def bagimsiz_karsilastir(urunler, hesaplar, urun_filtresi="", min_kar_marji_yuzd
         if h is None or ad in gelenler:
             return _red(f"{u.get('urun')}: ham hal verisinde yok veya tekrarlanmis.", alan, u)
         gelenler.add(ad)
+        if h["market"] is not None and h["gun_sayisi"] < h["minimum_gun"]:
+            karar = str(u.get("tedarik_karari") or "").casefold()
+            izinli = "alım önerilmez" if h["bugun_marj"] < 0 else "yeterli gün yok"
+            if (
+                u.get("hedef_marj_yuzde") is not None
+                or u.get("onerilen_raf_fiyati") is not None
+                or (karar and not karar.startswith(izinli))
+            ):
+                return False, "AUD_INSUFFICIENT_DAYS", (
+                    f"{u.get('urun')}: ham veride {h['gun_sayisi']}/{h['minimum_gun']} gun var, "
+                    "Ajan 2 oneri vermis."
+                ), [alan], u
         for anahtar, beklenen, pay in (
             ("fire_lojistik_dahil_maliyet", h["maliyet"], 0.02),
             ("market_medyani", h["market"], 0.02),
@@ -543,12 +540,8 @@ def bagimsiz_karsilastir(urunler, hesaplar, urun_filtresi="", min_kar_marji_yuzd
                     f"{alan}.{anahtar}", u,
                 )
         beklenen_karar = h["karar"]
-        if (
-            min_kar_marji_yuzde is not None
-            and h["bugun_marj"] is not None
-            and 0 <= h["bugun_marj"] < float(min_kar_marji_yuzde)
-        ):
-            beklenen_karar = "Hedef Marj Altında"
+        if beklenen_karar.startswith("yeterli gün yok"):
+            continue
         if not str(u.get("tedarik_karari") or "").casefold().startswith(beklenen_karar.casefold()):
             return _red(
                 f"{u.get('urun')}: karar ham veriden '{beklenen_karar}', "
@@ -575,7 +568,6 @@ def calistir():
     fire_lojistik_orani = float(aktif.get("fire_lojistik_orani", varsayilan_fire))
     fire_yuzde = round(fire_lojistik_orani * 100.0, 2)
     urun_filtresi = str(aktif.get("urun_filtresi") or "").strip()
-    min_kar_marji_yuzde = aktif.get("min_kar_marji_yuzde")
     aktif_csv_yolu = aktif.get("satis_csv_yolu") or SIRKET_CSV_YOLU
     try:
         csv_kaynak_etiket = str(Path(aktif_csv_yolu).resolve().relative_to(ROOT_DIR.resolve())).replace("\\", "/")
@@ -608,14 +600,13 @@ def calistir():
         fire_lojistik_orani=fire_lojistik_orani,
         urun_filtresi=urun_filtresi,
         beklenen_csv_kaynak=csv_kaynak_etiket if aktif else None,
-        min_kar_marji_yuzde=min_kar_marji_yuzde,
     )
     if onayli:
         hesaplar = bagimsiz_hesapla(
             Path(ANALIZ_GIRIS_YOLU).parent, fire_lojistik_orani, marj_ayarlari
         )
         onayli, kod, mesaj, alanlar, hatali = bagimsiz_karsilastir(
-            ajan2["urun_bazli_analizler"], hesaplar, urun_filtresi, min_kar_marji_yuzde
+            ajan2["urun_bazli_analizler"], hesaplar, urun_filtresi
         )
     if not onayli:
         red = red_zarfi_olustur(kod, mesaj, alanlar, hatali)
@@ -632,15 +623,20 @@ def calistir():
     bekle_urunleri = []
     alim_onerilmeyen = []
     market_yok_urunleri = []
-    hedef_alti = []
+    yeterli_gun_yok = []
 
     minimum_hedef_gun_rapor = int(marj_ayarlari.get("minimum_hedef_gun_sayisi", 3))
     for u in ajan2["urun_bazli_analizler"]:
         karar_str = str(u["tedarik_karari"])
         karar_kucuk = karar_str.casefold()
-        if karar_str.startswith("Hedef Marj Altında"):
-            hedef_alti.append(u["urun"])
-        elif karar_kucuk.startswith("öncelikli alım"):
+        h = hesaplar[_turkce_norm(u["urun"])]
+        eksik_gun = h["market"] is not None and h["gun_sayisi"] < h["minimum_gun"]
+        if eksik_gun:
+            karar_str = h["karar"]
+            karar_kucuk = karar_str.casefold()
+            if karar_str.startswith("yeterli gün yok"):
+                yeterli_gun_yok.append(u["urun"])
+        if karar_kucuk.startswith("öncelikli alım"):
             oncelikli_alim.append(u["urun"])
         elif karar_kucuk.startswith("normal alım"):
             normal_alim.append(u["urun"])
@@ -692,9 +688,15 @@ def calistir():
             "tedarik_karari": u["tedarik_karari"],
             "denetim_durumu": "ONAYLANDI",
         }
-        if "hedef_marj_saglandi" in u:
-            kayit_satir["hedef_kar_marji_yuzde"] = u.get("hedef_kar_marji_yuzde")
-            kayit_satir["hedef_marj_saglandi"] = u.get("hedef_marj_saglandi")
+        if eksik_gun:
+            gun_metni = f"yeterli gün yok ({h['gun_sayisi']}/{h['minimum_gun']})"
+            kayit_satir.update(
+                hedef_marj_yuzde=None,
+                onerilen_raf_fiyati=None,
+                hedef_veri_gun_sayisi=h["gun_sayisi"],
+                hedef_uyari=gun_metni,
+                tedarik_karari=karar_str,
+            )
         denetlenen_urunler.append(kayit_satir)
 
     # Ham hal ve ham perakende kaynaklarindan bagimsiz birim/uc sapma kontrolu
@@ -774,13 +776,11 @@ def calistir():
         },
         "onaylanan_urun_tablosu": denetlenen_urunler,
     }
-    if hedef_alti:
-        final_zarf["yonetici_ozeti"]["hedef_marj_alti_urunler"] = hedef_alti
+    final_zarf["yonetici_ozeti"]["yeterli_gun_olmayan_urunler"] = yeterli_gun_yok
     if aktif:
         final_zarf["yonetici_ozeti"]["uygulanan_parametreler"] = {
             "urun_filtresi": urun_filtresi or "Tümü (Antalya Hal Pilot)",
             "fire_lojistik_yuzde": fire_yuzde,
-            "min_kar_marji_yuzde": round(min_kar_marji_yuzde, 2) if min_kar_marji_yuzde is not None else None,
             "satis_csv": csv_kaynak_etiket,
         }
 
@@ -805,7 +805,7 @@ def calistir():
         "# Grup E (RetailE) — Antalya Mağazası Taze Gıda Fizibilite ve Kalite Denetim Raporu",
         "",
         f"**Rapor Tarihi (UTC):** {final_zarf['uretim_zamani']}  ",
-        "**Üreten Birim:** Ajan 3 — Denetim ve Son Çıktı (Sena Çiftçi)  ",
+        "**Üreten Birim:** Ajan 3 — Denetim ve Son Çıktı (Sena Çifçi)  ",
         "**Denetim Sonucu:** ONAYLANDI (Tüm Şema, Matematik ve Kalite Kapısı Kontrolleri Başarılı)",
         "",
         "## 1. Yönetici Özeti ve Stratejik Karar",
@@ -814,18 +814,17 @@ def calistir():
         f"* **Marj Ayarları:** Hedef penceresi: {hedef_gun} gün | Minimum hedef veri günü: {minimum_hedef_gun} gün | Karar toleransı: ±%{karar_toleransi:g} | Varsayılan fire (tablo dışı): %{fire_yuzde:g} | Nakliye: {nakliye_gideri:g} TL/kg | Fire tablosu: `data/fire-zayiat-oranlari.json`",
     ]
     if aktif:
-        marj_metin = f"%{min_kar_marji_yuzde:g}" if min_kar_marji_yuzde is not None else "Varsayılan"
         satirlar.append(
             f"* **Uygulanan Parametreler:** Filtre: {urun_filtresi or 'Tümü (Antalya Hal Pilot)'} | "
-            f"Varsayılan Fire (tablo dışı): %{fire_yuzde:g} | Min. Hedef Kâr Marjı: {marj_metin} | Satış CSV: `{csv_kaynak_etiket}`"
+            f"Varsayılan Fire (tablo dışı): %{fire_yuzde:g} | Satış CSV: `{csv_kaynak_etiket}`"
         )
     tedarik_satiri = (
         f"* **Tedarik Aksiyonu (Dinamik Marj):** Öncelikli Alım: **{oncelikli_str}** | "
         f"Normal Alım: **{normal_str}** | Bekle: **{bekle_str}** | "
         f"Alım Önerilmez: **{alim_yok_str}** | Market fiyatı yok: **{market_yok_str}**."
     )
-    if hedef_alti:
-        tedarik_satiri += f" **{', '.join(hedef_alti)}** belirlenen %{min_kar_marji_yuzde:g} minimum hedef kâr marjının altında kalmıştır."
+    if yeterli_gun_yok:
+        tedarik_satiri += f" Yeterli gün yok: **{', '.join(yeterli_gun_yok)}**."
 
     satirlar.extend([
         f"* **Mevcut Antalya Mağazası Gıda Ortalaması:** {ozet['antalya_magaza_gida_ort_fiyat']} TL ({csv_gercek['antalya_gida_islem']} işlem, {ozet['antalya_magaza_gida_ciro']} TL ciro)",
@@ -868,27 +867,12 @@ def calistir():
             raf_str = f"{raf_u:.2f}" if raf_u is not None else "-"
             gun_str = str(int(u.get("hedef_veri_gun_sayisi") or 0))
             if u.get("hedef_uyari"):
-                gun_str += " (uyarı)"
+                hedef_str = raf_str = u["hedef_uyari"]
         satirlar.append(
             f"| {u['urun']} | {u['hal_ortalama_maliyet']:.2f} | {fire_str} | "
             f"{u['fire_lojistik_dahil_maliyet']:.2f} | {market_str} | {bugun_str} | "
             f"{hedef_str} | {gun_str} | {raf_str} | {u['tedarik_karari']} | {u['denetim_durumu']} |"
         )
-
-    uyarili_urunler = [u for u in denetlenen_urunler if u.get("hedef_uyari")]
-    if uyarili_urunler:
-        satirlar.extend(
-            [
-                "",
-                "### Hedef Marj Veri Uyarıları",
-                f"Aşağıdaki ürünlerde hedef marj en az {minimum_hedef_gun} günlük veri yerine tek günlük veriye dayanmaktadır; **hedef tek günlük veriye dayanıyor**.",
-            ]
-        )
-        for u in uyarili_urunler:
-            satirlar.append(
-                f"* **{u['urun']}:** {u['hedef_uyari']} "
-                f"(hedef veri günü: {u.get('hedef_veri_gun_sayisi', 0)}, minimum: {minimum_hedef_gun})."
-            )
 
     satirlar.extend([
         "",

@@ -1404,7 +1404,7 @@ def _marj_tablosu_verisi() -> dict:
             "Canli perakende medyani bulunamadi. Onerilen raf fiyatlari gercek perakende fiyati yerine kullanilmadi."
         )
     if tek_gun_uyarisi:
-        uyari_parcalari.append("hedef tek günlük veriye dayanıyor")
+        uyari_parcalari.append("yeterli gün yok: veri birikiyor")
     return {
         "ok": True,
         "satirlar": satirlar,
