@@ -63,11 +63,11 @@ VARSAYILAN_MARJ_AYARLARI = {
     "hedef_marj_gun_sayisi": 7,
     "minimum_hedef_gun_sayisi": 3,
     "karar_toleransi_yuzde": 2.0,
-    "varsayilan_fire_orani": 0.15,
     "nakliye_gideri_tl_kg": 0.0,
 }
 
 YETERSIZ_GUN_METNI = "yeterli gün yok"
+FIRE_YOK_METNI = "fire oranı yok"
 MARKET_YOK_METNI = "market fiyatı yok"
 
 
@@ -93,7 +93,6 @@ def _config_marj_ayarlari_yukle() -> dict:
 
 
 _MARJ_AYARLARI = _config_marj_ayarlari_yukle()
-VARSAYILAN_FIRE_LOJISTIK_ORANI = float(_MARJ_AYARLARI.get("varsayilan_fire_orani", 0.15))
 
 
 def _veri_dizini() -> Path:
@@ -285,16 +284,6 @@ def aktif_parametreleri_yukle():
     if not isinstance(veri, dict):
         raise ValueError("Aktif parametre dosyasi JSON nesnesi olmalidir.")
 
-    guncel_varsayilan_fire = float(
-        _config_marj_ayarlari_yukle().get("varsayilan_fire_orani", VARSAYILAN_FIRE_LOJISTIK_ORANI)
-    )
-    ham_fire = veri.get("fire_lojistik_orani", guncel_varsayilan_fire)
-    if isinstance(ham_fire, bool):
-        raise ValueError("fire_lojistik_orani sayisal olmalidir.")
-    fire_orani = float(ham_fire)
-    if not math.isfinite(fire_orani) or fire_orani < 0.0 or fire_orani > 0.95:
-        raise ValueError("fire_lojistik_orani 0 ile 0.95 arasinda olmalidir.")
-
     urun_filtresi = str(veri.get("urun_filtresi") or "").strip()[:200]
     satis_csv_yolu = None
     ham_csv = veri.get("satis_csv_yolu")
@@ -311,7 +300,6 @@ def aktif_parametreleri_yukle():
 
     return {
         "urun_filtresi": urun_filtresi,
-        "fire_lojistik_orani": fire_orani,
         "satis_csv_yolu": satis_csv_yolu,
     }
 
@@ -529,10 +517,15 @@ def _red_yaz(red):
 
 def maliyet_hesapla(
     hal_ortalama_maliyet,
-    fire_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI,
+    fire_orani=None,
     nakliye_gideri_tl_kg=0.0,
 ):
-    """Issue #78 maliyet formulu: hal / (1 - fire) + nakliye."""
+    """Issue #78 maliyet formulu: hal / (1 - fire) + nakliye.
+
+    Fire orani bilinmiyorsa maliyet hesaplanmaz; sabit varsayilan oran kullanilmaz.
+    """
+    if fire_orani is None:
+        raise ValueError("fire_orani yok: maliyet hesaplanamaz.")
     hal = float(hal_ortalama_maliyet)
     fire = float(fire_orani)
     nakliye = float(nakliye_gideri_tl_kg or 0.0)
@@ -559,7 +552,7 @@ def gunluk_marj_hesapla(maliyet, market_medyani):
 def gercek_kar_marji_hesapla(
     hal_ortalama_maliyet,
     perakende_medyan,
-    fire_lojistik_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI,
+    fire_lojistik_orani=None,
     nakliye_gideri_tl_kg=0.0,
 ):
     """Gercek perakende medyanina gore net kar marjini Issue #78 formuluyle hesaplar."""
@@ -612,7 +605,7 @@ def kar_marji_siniflandir(
 def gercek_marj_alanlari_olustur(
     kayit,
     hal_ortalama_maliyet,
-    fire_lojistik_orani=VARSAYILAN_FIRE_LOJISTIK_ORANI,
+    fire_lojistik_orani=None,
     hedef_marj_yuzde=None,
     karar_toleransi_yuzde=2.0,
     nakliye_gideri_tl_kg=0.0,
@@ -664,19 +657,15 @@ def calistir(
     urun_filtresi=None,
     satis_csv_yolu=None,
 ):
+    # Eski cagrilarda gelen genel fire parametresi geriye donuk uyumluluk icin
+    # kabul edilir; urun bazli fire tablosu disinda sabit oran uygulanmaz.
+    _ = fire_lojistik_orani
     marj_ayarlari = _config_marj_ayarlari_yukle()
-    varsayilan_fire_ayari = float(marj_ayarlari.get("varsayilan_fire_orani", 0.15))
     acik_param_verildi = any(
         v is not None
-        for v in (fire_lojistik_orani, urun_filtresi, satis_csv_yolu)
+        for v in (urun_filtresi, satis_csv_yolu)
     )
     aktif = aktif_parametreleri_yukle() or {}
-    if fire_lojistik_orani is None:
-        fire_lojistik_orani = float(aktif.get("fire_lojistik_orani", varsayilan_fire_ayari))
-    else:
-        fire_lojistik_orani = float(fire_lojistik_orani)
-    if not math.isfinite(fire_lojistik_orani) or fire_lojistik_orani < 0.0 or fire_lojistik_orani > 0.95:
-        raise ValueError("fire_lojistik_orani 0 ile 0.95 arasinda olmalidir.")
 
     if urun_filtresi is None:
         urun_filtresi = str(aktif.get("urun_filtresi") or "").strip()
@@ -763,17 +752,6 @@ def calistir(
         urun = kayit["urun"]
         urun_norm = _turkce_norm(urun)
 
-        if urun_norm in fire_tablosu:
-            fire_orani = float(fire_tablosu[urun_norm])
-            fire_kaynagi = "data/fire-zayiat-oranlari.json"
-        else:
-            fire_orani = float(fire_lojistik_orani)
-            fire_kaynagi = "config.json:marj_modeli_ayarlari.varsayilan_fire_orani"
-
-        fire_lojistik_maliyet = maliyet_hesapla(
-            ort_maliyet, fire_orani, nakliye_gideri_tl_kg
-        )
-
         market_medyani = None
         if latest_retail_tarih is not None:
             fiyatlar = retail_by_date.get(latest_retail_tarih, {}).get(urun_norm)
@@ -792,6 +770,18 @@ def calistir(
                 if aday_market is not None and math.isfinite(aday_market) and aday_market > 0:
                     market_medyani = round(aday_market, 2)
 
+        fire_orani = None
+        fire_kaynagi = FIRE_YOK_METNI
+        if urun_norm in fire_tablosu:
+            fire_orani = float(fire_tablosu[urun_norm])
+            fire_kaynagi = "data/fire-zayiat-oranlari.json"
+
+        fire_lojistik_maliyet = None
+        if fire_orani is not None:
+            fire_lojistik_maliyet = maliyet_hesapla(
+                ort_maliyet, fire_orani, nakliye_gideri_tl_kg
+            )
+
         bugun_marj = None
         gunluk_marjlar = []
         hedef_marj = None
@@ -799,7 +789,7 @@ def calistir(
         hedef_uyari = None
         onerilen_raf = None
 
-        if market_medyani is not None:
+        if fire_lojistik_maliyet is not None and market_medyani is not None:
             bugun_marj = gunluk_marj_hesapla(fire_lojistik_maliyet, market_medyani)
 
             gunluk_map = {}
@@ -831,10 +821,6 @@ def calistir(
             gunluk_marjlar = [gunluk_map[t] for t in sorted(gunluk_map)]
             secili_gunler = gunluk_marjlar[-hedef_gun_sayisi:]
             hedef_veri_gun_sayisi = len(secili_gunler)
-            if secili_gunler:
-                hedef_marj = round(
-                    float(statistics.median([x["marj_yuzde"] for x in secili_gunler])), 1
-                )
             if hedef_veri_gun_sayisi < minimum_hedef_gun_sayisi:
                 hedef_uyari = f"{YETERSIZ_GUN_METNI} ({hedef_veri_gun_sayisi}/{minimum_hedef_gun_sayisi})"
                 hedef_marj = None
@@ -846,10 +832,18 @@ def calistir(
                         "minimum_hedef_gun_sayisi": minimum_hedef_gun_sayisi,
                     }
                 )
-            if hedef_marj is not None and hedef_marj < 100.0:
-                onerilen_raf = round(fire_lojistik_maliyet / (1.0 - hedef_marj / 100.0), 2)
+            elif secili_gunler:
+                hedef_marj = round(
+                    float(statistics.median([x["marj_yuzde"] for x in secili_gunler])), 1
+                )
+                if hedef_marj < 100.0:
+                    onerilen_raf = round(
+                        fire_lojistik_maliyet / (1.0 - hedef_marj / 100.0), 2
+                    )
 
-        if bugun_marj is None:
+        if fire_orani is None:
+            karar = FIRE_YOK_METNI
+        elif market_medyani is None or bugun_marj is None:
             karar = "Market fiyatı yok"
         elif bugun_marj < 0:
             karar = "Alım Önerilmez"
@@ -868,7 +862,7 @@ def calistir(
         )
         gercek_kar_tl = (
             round(market_medyani - fire_lojistik_maliyet, 2)
-            if market_medyani is not None
+            if market_medyani is not None and fire_lojistik_maliyet is not None
             else None
         )
 
@@ -882,8 +876,10 @@ def calistir(
             "hal_min_fiyat": min_f,
             "hal_max_fiyat": max_f,
             "hal_ortalama_maliyet": ort_maliyet,
-            "fire_orani": round(fire_orani, 4),
-            "fire_orani_yuzde": round(fire_orani * 100.0, 1),
+            "fire_orani": round(fire_orani, 4) if fire_orani is not None else None,
+            "fire_orani_yuzde": (
+                round(fire_orani * 100.0, 1) if fire_orani is not None else None
+            ),
             "fire_orani_kaynagi": fire_kaynagi,
             "nakliye_gideri_tl_kg": round(nakliye_gideri_tl_kg, 2),
             "fire_lojistik_dahil_maliyet": fire_lojistik_maliyet,
@@ -907,7 +903,11 @@ def calistir(
             "tedarik_karari": karar,
             "karar": karar,
             "kar_marji_sinifi": karar,
-            "marj_hesap_durumu": "hesaplandi" if market_medyani is not None else MARKET_YOK_METNI,
+            "marj_hesap_durumu": (
+                FIRE_YOK_METNI
+                if fire_orani is None
+                else ("hesaplandi" if market_medyani is not None else MARKET_YOK_METNI)
+            ),
         }
         if bugun_marj is not None:
             firsat_kayitlari.append((bugun_marj, urun, karar))
@@ -935,6 +935,7 @@ def calistir(
             "arac": ARAC_ADI,
             "calistirma_komutu": "python src/ajan2_analiz.py",
             "uygulanan_beceriler": ["ajan2-alma", "ajan2-isleme", "ajan2-teslim"],
+            "fire_orani_eksik_davranisi": "fire oranı yok - maliyet hesaplanmaz",
             "girdi_dosyalari": [
                 "data/ajan1-hal-cikti.json",
                 "data/ajan1-perakende-cikti.json",
@@ -947,7 +948,6 @@ def calistir(
                 "hedef_marj_gun_sayisi": hedef_gun_sayisi,
                 "minimum_hedef_gun_sayisi": minimum_hedef_gun_sayisi,
                 "karar_toleransi_yuzde": karar_toleransi_yuzde,
-                "varsayilan_fire_orani": round(varsayilan_fire_ayari, 4),
                 "nakliye_gideri_tl_kg": round(nakliye_gideri_tl_kg, 2),
             },
         },
@@ -958,7 +958,10 @@ def calistir(
             "analiz_edilen_urun_sayisi": len(urun_analizleri),
             "yuksek_oncelikli_urun_sayisi": yuksek_oncelikli_sayisi,
             "market_fiyati_olmayan_urun_sayisi": market_yok_sayisi,
-            "tek_gun_uyarisi_olan_urun_sayisi": len(hedef_uyarilari),
+            "yetersiz_gun_uyarisi_olan_urun_sayisi": len(hedef_uyarilari),
+            "fire_orani_olmayan_urun_sayisi": sum(
+                1 for u in urun_analizleri if u.get("fire_orani") is None
+            ),
             "ortalama_hal_maliyeti": round(
                 sum(u["hal_ortalama_maliyet"] for u in urun_analizleri) / len(urun_analizleri), 2
             ),
@@ -971,8 +974,6 @@ def calistir(
     if param_aktif:
         sonuc["uygulanan_parametreler"] = {
             "urun_filtresi": urun_filtresi,
-            "fire_lojistik_orani": round(fire_lojistik_orani, 4),
-            "fire_lojistik_yuzde": round(fire_lojistik_orani * 100.0, 2),
             "satis_csv": csv_kaynak,
             "hedef_marj_gun_sayisi": hedef_gun_sayisi,
             "minimum_hedef_gun_sayisi": minimum_hedef_gun_sayisi,

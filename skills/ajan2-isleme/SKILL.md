@@ -30,25 +30,28 @@ data/perakende-satislari-g2.csv dosyasından kategori == "Gıda" olan tüm satı
 ### Adım 2: Ürün Bazlı Dinamik Maliyet, Fire ve Raf Fiyatlandırması
 Ajan 1'den gelen her bir ürün için dinamik marj modeli (Issue #78) uygulanır (tüm parasal değerler 2 ondalık basamağa, yüzdeler 1 ondalık basamağa yuvarlanır):
 1. Ortalama Toptan Alış Maliyeti (hal_ortalama_maliyet) = (piyasa_min_fiyat + piyasa_max_fiyat) / 2
-2. Ürün Bazlı Fire Oranı: `data/fire-zayiat-oranlari.json` dosyasından okunur; ürün yoksa veya oran null ise `config.json` → `marj_modeli_ayarlari.varsayilan_fire_orani` kullanılır. Nakliye gideri `marj_modeli_ayarlari.nakliye_gideri_tl_kg` değerinden alınır.
-3. Maliyet (fire_lojistik_dahil_maliyet / gercek_birim_maliyet) = hal_ortalama_maliyet / (1 - fire_orani) + nakliye_gideri_tl_kg
+2. Ürün Bazlı Fire Oranı: `data/fire-zayiat-oranlari.json` dosyasından okunur. Ürün yoksa veya oran null ise sabit varsayılan oran uygulanmaz; `fire_orani = null`, `fire_orani_kaynagi = "fire oranı yok"` yazılır ve maliyet hesaplanmaz. Nakliye gideri `marj_modeli_ayarlari.nakliye_gideri_tl_kg` değerinden alınır.
+3. Maliyet (fire_lojistik_dahil_maliyet / gercek_birim_maliyet) = hal_ortalama_maliyet / (1 - fire_orani) + nakliye_gideri_tl_kg; fire oranı yoksa maliyet ve bağımlı marj alanları boş kalır.
 4. Market Medyanı (market_medyani / perakende_medyan) = `data/ajan1-perakende-cikti.json` içindeki ürünün güncel market fiyatlarının medyanı; market fiyatı yoksa marj ve raf fiyatı hesaplanmaz, `marj_hesap_durumu = "market fiyatı yok"` yazılır.
 5. Günün Marjı (bugun_marj_yuzde / gercek_net_marj_yuzde) = (market_medyani - maliyet) / market_medyani * 100
-6. Hedef Marj (hedef_marj_yuzde) = Ürünün `data/hal-gecmis` ve `data/perakende-gecmis` günlük verilerinden hesaplanan son `hedef_marj_gun_sayisi` günlük marjın medyanı; `minimum_hedef_gun_sayisi` altında kalırsa `hedef_uyari = "hedef tek günlük veriye dayanıyor"` uyarısı üretilir.
+6. Hedef Marj (hedef_marj_yuzde) = Ürünün `data/hal-gecmis` ve `data/perakende-gecmis` günlük verilerinden hesaplanan son `hedef_marj_gun_sayisi` günlük marjın medyanıdır. Günlük marj sayısı `minimum_hedef_gun_sayisi` altındaysa hedef marj, önerilen raf fiyatı ve alım kararı boş bırakılır; yerine `"yeterli gün yok (count/minimum)"` yazılır. Maliyet, market fiyatı ve bugünkü marj görünmeye devam eder.
 7. Önerilen Perakende Raf Fiyatı (onerilen_raf_fiyati) = bugünkü maliyet / (1 - hedef_marj_yuzde / 100); hedef marj yoksa hesaplanmaz.
 8. Antalya Mağazası Sepet Fiyat Farkı (antalya_gida_ort_fiyat_karsilastirma) = onerilen_raf_fiyati - antalya_magaza_gida_ort_fiyat
 
 * Her ürün analiz kaydı, kullanılan dış kaynağı (`kaynak`) ve analizin üretildiği UTC zamanını (`uretim_zamani`) taşır; kaynak, Ajan 1 kaydındaki PDF/URL ile `data/perakende-satislari-g2.csv` yolu birleştirilerek yazılır. Bu alanlar ürün satırında, portföy özetinde ve genel özet metriklerinde bulunur.
 
 ### Adım 3: Otomatik Tedarik Kararı (Hedefe Göre Dinamik)
+* Sabit bir minimum kâr marjı eşiği yoktur; karar yalnızca bugünkü marj ile ürünün kendi hedef marjı karşılaştırılarak verilir.
+* Fire oranı yoksa: "fire oranı yok" (maliyet ve marj hesaplanmaz)
+* Günlük marj sayısı minimumun altındaysa ve marj negatif değilse: "yeterli gün yok (count/minimum)"
+* Günün marjı negatifse: "Alım Önerilmez"
 * Günün marjı hedef marjın `karar_toleransi_yuzde` üzerindeyse: "Öncelikli Alım"
 * Günün marjı hedef marjın tolerans bandındaysa: "Normal Alım"
 * Günün marjı hedef marjın tolerans bandının altındaysa: "Bekle"
-* Günün marjı negatifse: "Alım Önerilmez"
 * Market fiyatı yoksa: "Market fiyatı yok" (marj uydurulmaz)
 
 ### Adım 4: Portföy Genel Özet Metrikleri (ozet_metrikler)
-* Analiz edilen toplam yeni ürün sayısı, öncelikli alım kararı verilen ürün sayısı, market fiyatı olmayan ürün sayısı, hedef veri uyarısı olan ürün sayısı, yeni taze ürünlerin ortalama toptan hal maliyeti ve ortalama önerilen perakende raf fiyatı hesaplanır.
+* Analiz edilen toplam yeni ürün sayısı, öncelikli alım kararı verilen ürün sayısı, market fiyatı olmayan ürün sayısı, yetersiz gün uyarısı olan ürün sayısı, fire oranı olmayan ürün sayısı, yeni taze ürünlerin ortalama toptan hal maliyeti ve ortalama önerilen perakende raf fiyatı hesaplanır.
 
 ## 4. Öz Denetim Kontrol Listesi (Self-Check)
 * Kapsam dışı 4 kategori filtrelenip rapora eklendi mi?

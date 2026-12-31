@@ -217,20 +217,7 @@ def parametreleri_dogrula(veri: dict, gecerli_secenekler: dict | None = None):
                     )
                 urun_filtresi = ", ".join(kanonik)
 
-    fire_yuzde, hata = _sayi_oku(
-        veri.get("fire_lojistik_yuzde"),
-        varsayilan=15.0,
-        alan_adi="Fire + lojistik orani (%)",
-        alt=0.0,
-        ust=95.0,
-    )
-    if hata:
-        return {}, hata
-    return {
-        "urun_filtresi": urun_filtresi,
-        "fire_lojistik_yuzde": fire_yuzde,
-        "fire_lojistik_orani": round(fire_yuzde / 100.0, 4),
-    }, None
+    return {"urun_filtresi": urun_filtresi}, None
 
 
 def csv_yuklemeyi_dogrula_ve_kaydet(csv_veri):
@@ -323,7 +310,7 @@ def gorev_metnini_hazirla(gorev: str, parametreler: dict, csv_bilgi: dict | None
         "",
         "[Kullanici Parametreleri]",
         f"- Urun/Kategori Filtresi: {parametreler.get('urun_filtresi') or 'Tumu'}",
-        f"- Fire + Lojistik Orani: %{parametreler['fire_lojistik_yuzde']:g} ({parametreler['fire_lojistik_orani']})",
+        "- Fire + Lojistik Orani: urun bazli fire tablosundan (data/fire-zayiat-oranlari.json)",
     ]
     if csv_bilgi:
         sutun_metin = ", ".join(csv_bilgi.get("sutunlar") or [])
@@ -409,10 +396,6 @@ HTML_SAYFA = """<!DOCTYPE html>
           <input type="text" id="urunFiltreInput" list="urunFiltreListe" maxlength="200" placeholder="Örn: Elma, Biber, Domates, Gıda" />
           <datalist id="urunFiltreListe"></datalist>
           <div class="csv-bilgi" id="filtreIpucu">Geçerli ürün/kategoriler yükleniyor...</div>
-        </div>
-        <div>
-          <label for="fireOranInput">Fire + Lojistik Oranı (%):</label>
-          <input type="number" id="fireOranInput" min="0" max="95" step="0.5" value="15" />
         </div>
         <div style="grid-column: 1 / -1;">
           <label for="csvFileInput">Kendi Satış CSV Dosyanız (isteğe bağlı, G2 şeması .csv, maks. 2 MB):</label>
@@ -573,7 +556,6 @@ async function baslat() {
   const arac = document.getElementById('aracSelect').value;
   const redTest = document.getElementById('redTestCheck').checked;
   const urunFiltresi = document.getElementById('urunFiltreInput').value.trim();
-  const fireYuzde = document.getElementById('fireOranInput').value;
   const fileInput = document.getElementById('csvFileInput');
   const seciliDosya = fileInput.files && fileInput.files[0];
 
@@ -610,7 +592,6 @@ async function baslat() {
         arac,
         red_test: redTest,
         urun_filtresi: urunFiltresi,
-        fire_lojistik_yuzde: fireYuzde,
         satis_csv: satisCsv
       })
     });
@@ -724,7 +705,7 @@ async function durumGuncelle() {
 
     if (st.parametreler) {
       const filtre = st.parametreler.urun_filtresi || 'Tümü';
-      let ozet = `Filtre: ${filtre} | Fire+Lojistik: %${st.parametreler.fire_lojistik_yuzde}`;
+      let ozet = `Filtre: ${filtre}`;
       if (st.yuklenen_csv) {
         ozet += ` | CSV: ${st.yuklenen_csv.ad} (${st.yuklenen_csv.satir_sayisi} satır)`;
       }
@@ -858,8 +839,6 @@ class DurumYoneticisi:
         AKTIF_PARAM_YOLU.parent.mkdir(parents=True, exist_ok=True)
         veri = {
             "urun_filtresi": str(parametreler.get("urun_filtresi") or "").strip(),
-            "fire_lojistik_orani": float(parametreler.get("fire_lojistik_orani", 0.15)),
-            "fire_lojistik_yuzde": float(parametreler.get("fire_lojistik_yuzde", 15.0)),
             "satis_csv_yolu": csv_bilgi.get("yol") if isinstance(csv_bilgi, dict) else None,
         }
         AKTIF_PARAM_YOLU.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1213,10 +1192,8 @@ def _marj_tablosu_verisi() -> dict:
                 hal_f = _marj_sayisi(k.get("ortalama_fiyat") or k.get("hal_ortalama_maliyet") or k.get("fiyat"))
                 per_f = _marj_sayisi(k.get("perakende_medyan"))
                 fire_orani = _marj_sayisi(k.get("fire_orani"))
-                if fire_orani is None:
-                    fire_orani = _marj_sayisi(marj_ayarlari.get("varsayilan_fire_orani")) or 0.0
                 nakliye = _marj_sayisi(marj_ayarlari.get("nakliye_gideri_tl_kg")) or 0.0
-                if hal_f is not None and 0 <= fire_orani < 1:
+                if hal_f is not None and fire_orani is not None and 0 <= fire_orani < 1:
                     maliyet_f = round(hal_f / (1.0 - fire_orani) + nakliye, 2)
                 else:
                     maliyet_f = None
@@ -1243,7 +1220,6 @@ def _marj_tablosu_verisi() -> dict:
     tolerans = _marj_sayisi(marj_ayarlari.get("karar_toleransi_yuzde"))
     if tolerans is None:
         tolerans = 2.0
-    varsayilan_fire = _marj_sayisi(marj_ayarlari.get("varsayilan_fire_orani")) or 0.0
     varsayilan_nakliye = _marj_sayisi(marj_ayarlari.get("nakliye_gideri_tl_kg")) or 0.0
 
     satirlar = []
@@ -1271,7 +1247,6 @@ def _marj_tablosu_verisi() -> dict:
         fire_orani = ilk_dolu(
             _marj_sayisi(analiz.get("fire_orani")),
             _marj_sayisi(onay.get("fire_orani")),
-            varsayilan_fire,
         )
         nakliye = ilk_dolu(
             _marj_sayisi(analiz.get("nakliye_gideri_tl_kg")),
@@ -1286,7 +1261,7 @@ def _marj_tablosu_verisi() -> dict:
             _marj_sayisi(onay.get("gercek_birim_maliyet")),
             _marj_sayisi(onay.get("maliyet")),
         )
-        if maliyet is None and hal is not None and 0 <= fire_orani < 1:
+        if maliyet is None and hal is not None and fire_orani is not None and 0 <= fire_orani < 1:
             maliyet = round(hal / (1.0 - fire_orani) + nakliye, 2)
 
         kar = ilk_dolu(
@@ -1326,6 +1301,8 @@ def _marj_tablosu_verisi() -> dict:
         )
         if ajan2_karar:
             sinif = str(ajan2_karar)
+        elif fire_orani is None and maliyet is None:
+            sinif = "fire oranı yok"
         elif marj is None:
             sinif = "Market fiyatı yok"
         elif marj < 0:
@@ -1343,6 +1320,8 @@ def _marj_tablosu_verisi() -> dict:
         denetim = str(onay.get("denetim_durumu") or "Denetim kaydi yok")
         if perakende is None:
             denetim += " | market fiyatı yok; canli perakende medyani yok, gercek marj hesaplanamaz"
+        if fire_orani is None and maliyet is None:
+            denetim += " | fire oranı yok; maliyet hesaplanmaz"
         if hedef_uyari:
             denetim += f" | {hedef_uyari}"
 
