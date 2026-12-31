@@ -21,6 +21,7 @@ class Ajan3BagimsizDenetimTest(unittest.TestCase):
             "piyasa_min_fiyat": 15.0, "piyasa_max_fiyat": 25.0,
         }])
         self._market_yaz(50.0)
+        self._yaz("fire-zayiat-oranlari.json", [{"urun": "Domates", "fire_zayiat_orani_yuzde": 20}])
         self.minimum_gun = 1
         # maliyet = 20 / (1 - 0.20) = 25; marj = (50 - 25) / 50 = %50
         self.ajan2 = [{
@@ -38,7 +39,7 @@ class Ajan3BagimsizDenetimTest(unittest.TestCase):
         }])
 
     def _denetle(self):
-        hesaplar = ajan3.bagimsiz_hesapla(self.dizin, 0.20, {"minimum_hedef_gun_sayisi": self.minimum_gun})
+        hesaplar = ajan3.bagimsiz_hesapla(self.dizin, {"minimum_hedef_gun_sayisi": self.minimum_gun})
         return ajan3.bagimsiz_karsilastir(self.ajan2, hesaplar)
 
     def test_dogru_tablo_onaylanir(self):
@@ -86,6 +87,27 @@ class Ajan3BagimsizDenetimTest(unittest.TestCase):
         self.minimum_gun = 3
         self._gunleri_ekle("2026-12-28", "2026-12-29")
         self.assertTrue(self._denetle()[0])
+
+    def test_fire_orani_yokken_sabit_oran_red(self):
+        self._yaz("fire-zayiat-oranlari.json", [])
+        self.assertFalse(self._denetle()[0])
+
+    def test_fire_orani_yokken_maliyetsiz_tablo_onaylanir(self):
+        self._yaz("fire-zayiat-oranlari.json", [])
+        self.ajan2[0].update(
+            fire_lojistik_dahil_maliyet=None, bugun_marj_yuzde=None, hedef_marj_yuzde=None,
+            onerilen_raf_fiyati=None, tedarik_karari="fire oranı yok",
+        )
+        self.assertTrue(self._denetle()[0])
+
+    def test_veri_notlari_sayiyi_veriden_alir(self):
+        self._yaz("ajan1-perakende-cikti.json", [
+            {"urun": "Domates", "market": "Cepte ŞOK", "perakende_fiyat_tl_kg": 50.0},
+        ])
+        kaynak, kapsam = ajan3.veri_notlari(self.dizin, 19, 9)
+        self.assertIn("Cepte ŞOK'un internet sitesinden", kaynak)
+        self.assertIn("doğrulanamadı", kaynak)
+        self.assertEqual(kapsam, "19 ürünün 9'unda market fiyatı var.")
 
 
 if __name__ == "__main__":
