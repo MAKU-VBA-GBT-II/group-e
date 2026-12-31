@@ -170,6 +170,7 @@ def gecerli_filtre_secenekleri(csv_yolu: Path | None = None) -> dict:
         "kaynaklar": kaynaklar,
     }
 
+
 def parametreleri_dogrula(veri: dict, gecerli_secenekler: dict | None = None):
     ham_filtre = veri.get("urun_filtresi")
     if ham_filtre is not None and not isinstance(ham_filtre, str):
@@ -225,20 +226,10 @@ def parametreleri_dogrula(veri: dict, gecerli_secenekler: dict | None = None):
     )
     if hata:
         return {}, hata
-    min_marj_yuzde, hata = _sayi_oku(
-        veri.get("min_kar_marji_yuzde"),
-        varsayilan=15.0,
-        alan_adi="Minimum hedef kar marji (%)",
-        alt=0.0,
-        ust=100.0,
-    )
-    if hata:
-        return {}, hata
     return {
         "urun_filtresi": urun_filtresi,
         "fire_lojistik_yuzde": fire_yuzde,
         "fire_lojistik_orani": round(fire_yuzde / 100.0, 4),
-        "min_kar_marji_yuzde": min_marj_yuzde,
     }, None
 
 
@@ -325,6 +316,7 @@ def csv_yuklemeyi_dogrula_ve_kaydet(csv_veri):
         "ayrac": ayrac,
     }, None
 
+
 def gorev_metnini_hazirla(gorev: str, parametreler: dict, csv_bilgi: dict | None) -> str:
     satirlar = [
         gorev,
@@ -332,7 +324,6 @@ def gorev_metnini_hazirla(gorev: str, parametreler: dict, csv_bilgi: dict | None
         "[Kullanici Parametreleri]",
         f"- Urun/Kategori Filtresi: {parametreler.get('urun_filtresi') or 'Tumu'}",
         f"- Fire + Lojistik Orani: %{parametreler['fire_lojistik_yuzde']:g} ({parametreler['fire_lojistik_orani']})",
-        f"- Minimum Hedef Kar Marji: %{parametreler['min_kar_marji_yuzde']:g}",
     ]
     if csv_bilgi:
         sutun_metin = ", ".join(csv_bilgi.get("sutunlar") or [])
@@ -422,10 +413,6 @@ HTML_SAYFA = """<!DOCTYPE html>
         <div>
           <label for="fireOranInput">Fire + Lojistik Oranı (%):</label>
           <input type="number" id="fireOranInput" min="0" max="95" step="0.5" value="15" />
-        </div>
-        <div>
-          <label for="minMarjInput">Minimum Hedef Kâr Marjı (%):</label>
-          <input type="number" id="minMarjInput" min="0" max="100" step="0.5" value="15" />
         </div>
         <div style="grid-column: 1 / -1;">
           <label for="csvFileInput">Kendi Satış CSV Dosyanız (isteğe bağlı, G2 şeması .csv, maks. 2 MB):</label>
@@ -587,7 +574,6 @@ async function baslat() {
   const redTest = document.getElementById('redTestCheck').checked;
   const urunFiltresi = document.getElementById('urunFiltreInput').value.trim();
   const fireYuzde = document.getElementById('fireOranInput').value;
-  const minMarjYuzde = document.getElementById('minMarjInput').value;
   const fileInput = document.getElementById('csvFileInput');
   const seciliDosya = fileInput.files && fileInput.files[0];
 
@@ -625,7 +611,6 @@ async function baslat() {
         red_test: redTest,
         urun_filtresi: urunFiltresi,
         fire_lojistik_yuzde: fireYuzde,
-        min_kar_marji_yuzde: minMarjYuzde,
         satis_csv: satisCsv
       })
     });
@@ -739,7 +724,7 @@ async function durumGuncelle() {
 
     if (st.parametreler) {
       const filtre = st.parametreler.urun_filtresi || 'Tümü';
-      let ozet = `Filtre: ${filtre} | Fire+Lojistik: %${st.parametreler.fire_lojistik_yuzde} | Min. Hedef Marj: %${st.parametreler.min_kar_marji_yuzde}`;
+      let ozet = `Filtre: ${filtre} | Fire+Lojistik: %${st.parametreler.fire_lojistik_yuzde}`;
       if (st.yuklenen_csv) {
         ozet += ` | CSV: ${st.yuklenen_csv.ad} (${st.yuklenen_csv.satir_sayisi} satır)`;
       }
@@ -875,7 +860,6 @@ class DurumYoneticisi:
             "urun_filtresi": str(parametreler.get("urun_filtresi") or "").strip(),
             "fire_lojistik_orani": float(parametreler.get("fire_lojistik_orani", 0.15)),
             "fire_lojistik_yuzde": float(parametreler.get("fire_lojistik_yuzde", 15.0)),
-            "min_kar_marji_yuzde": float(parametreler.get("min_kar_marji_yuzde", 15.0)),
             "satis_csv_yolu": csv_bilgi.get("yol") if isinstance(csv_bilgi, dict) else None,
         }
         AKTIF_PARAM_YOLU.write_text(json.dumps(veri, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -1396,9 +1380,14 @@ def _marj_tablosu_verisi() -> dict:
         ),
         reverse=True,
     )
-    market_var = any(s["perakende_fiyati"] is not None for s in satirlar)
+    toplam_urun = len(satirlar)
+    market_fiyati_olan = sum(1 for s in satirlar if s["perakende_fiyati"] is not None)
+    market_var = market_fiyati_olan > 0
     tek_gun_uyarisi = any(bool(s.get("hedef_uyari")) for s in satirlar)
-    uyari_parcalari = []
+    uyari_parcalari = [
+        "Market fiyatları Cepte ŞOK'un internet sitesinden alındı, Antalya şubesine ait olduğu doğrulanamadı",
+        f"{toplam_urun} ürünün {market_fiyati_olan}'unda market fiyatı var",
+    ]
     if not market_var:
         uyari_parcalari.append(
             "Canli perakende medyani bulunamadi. Onerilen raf fiyatlari gercek perakende fiyati yerine kullanilmadi."
@@ -1408,6 +1397,8 @@ def _marj_tablosu_verisi() -> dict:
     return {
         "ok": True,
         "satirlar": satirlar,
+        "toplam_urun_sayisi": toplam_urun,
+        "market_fiyati_olan_urun_sayisi": market_fiyati_olan,
         "gercek_perakende_verisi_var": market_var,
         "hedef_tek_gun_uyarisi": tek_gun_uyarisi,
         "uyari": " | ".join(uyari_parcalari),
