@@ -43,35 +43,33 @@ class TestArayuzYardimcilari65(unittest.TestCase):
             "durdurBtn",
             "urunFiltreInput",
             "fireOranInput",
-            "minMarjInput",
             "csvFileInput",
             "izTablo",
         ):
             self.assertIn(f'id="{kimlik}"', html)
+        self.assertNotIn('id="minMarjInput"', html)
 
     def test_parametre_dogrulama(self):
         p, hata = arayuz_web.parametreleri_dogrula({})
         self.assertIsNone(hata)
         self.assertEqual(p["fire_lojistik_yuzde"], 15.0)
         self.assertEqual(p["fire_lojistik_orani"], 0.15)
-        self.assertEqual(p["min_kar_marji_yuzde"], 15.0)
+        self.assertNotIn("min_kar_marji_yuzde", p)
 
         p2, hata2 = arayuz_web.parametreleri_dogrula(
             {
                 "urun_filtresi": "  Domates  ",
                 "fire_lojistik_yuzde": "12,5",
-                "min_kar_marji_yuzde": "20",
             }
         )
         self.assertIsNone(hata2)
         self.assertEqual(p2["urun_filtresi"], "Domates")
         self.assertEqual(p2["fire_lojistik_yuzde"], 12.5)
         self.assertEqual(p2["fire_lojistik_orani"], 0.125)
-        self.assertEqual(p2["min_kar_marji_yuzde"], 20.0)
+        self.assertNotIn("min_kar_marji_yuzde", p2)
 
         for bozuk in (
             {"fire_lojistik_yuzde": 99},
-            {"min_kar_marji_yuzde": -1},
             {"fire_lojistik_yuzde": True},
             {"fire_lojistik_yuzde": "nan"},
             {"fire_lojistik_yuzde": "inf"},
@@ -140,7 +138,6 @@ class TestArayuzYardimcilari65(unittest.TestCase):
                 "urun_filtresi": "Domates",
                 "fire_lojistik_yuzde": 12.5,
                 "fire_lojistik_orani": 0.125,
-                "min_kar_marji_yuzde": 20.0,
             },
             {
                 "ad": "satis.csv",
@@ -151,7 +148,7 @@ class TestArayuzYardimcilari65(unittest.TestCase):
         )
         self.assertIn("Domates", metin)
         self.assertIn("%12.5", metin)
-        self.assertIn("%20", metin)
+        self.assertNotIn("Minimum Hedef Kar Marji", metin)
         self.assertIn("runs/_yuklenen_csv/ornek.csv", metin)
 
 
@@ -163,6 +160,7 @@ def _sessiz_sunucu_yama(server):
         return
     server.handle_error = _handle_error
     return server
+
 
 class _SessizHTTPServer:
     @staticmethod
@@ -178,6 +176,7 @@ class _SessizHTTPServer:
                 return
         server.finish_request = _finish
         return server
+
 
 class TestArayuzHTTP65(unittest.TestCase):
     def setUp(self):
@@ -523,13 +522,12 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
             ), mock.patch.object(ajan3_denetim, "FINAL_MD_YOLU", rapor_yolu), mock.patch.object(
                 ajan3_denetim, "AJAN3_RED_YOLU", red3_yolu
             ), mock.patch.object(ajan3_denetim, "AKTIF_PARAM_YOLU", param_yolu):
-                # Senaryo 1: Elma, %25 fire, %35 min marj -> %36.0 >= %35 -> ONAYLANDI
+                # Senaryo 1: Domates, %25 fire
                 param_yolu.write_text(
                     json.dumps(
                         {
                             "urun_filtresi": "Domates",
                             "fire_lojistik_orani": 0.25,
-                            "min_kar_marji_yuzde": 35.0,
                             "satis_csv_yolu": "ozel.csv",
                         }
                     ),
@@ -611,7 +609,6 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 red2 = json.loads(red2_yolu.read_text(encoding="utf-8"))
                 self.assertEqual(red2["hata_kodu"], "VAL_FILTER_MISMATCH")
 
-
     def test_bayat_rapor_korumasi_red_ve_eski_final(self):
         with tempfile.TemporaryDirectory() as tmp:
             tdir = Path(tmp)
@@ -639,6 +636,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertEqual(s2["son_durum"], "red")
                 self.assertIn("VAL_STALE_DATA", s2["son_cikti_ozeti"])
                 self.assertTrue(m2)
+
 
 if __name__ == "__main__":
     unittest.main()
