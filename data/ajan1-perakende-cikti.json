@@ -1,8 +1,8 @@
 {
   "mesaj_tipi": "perakende_piyasa_verisi",
   "ureten_ajan": "ajan-1",
-  "uretim_zamani": "2026-12-30T11:24:05+03:00",
-  "veri_tarihi": "2026-12-30",
+  "uretim_zamani": "2026-12-31T08:37:16+03:00",
+  "veri_tarihi": "2026-12-31",
   "referans_konum": {
     "il": "Antalya",
     "referans": "Antalya merkez",
@@ -24,18 +24,18 @@
     "Kabak (Bal)",
     "Karnabahar",
     "Lahana (Beyaz)",
-    "Limon",
+    "Muz (Yerli)",
     "Çilek"
   ],
   "kaynak_durumlari": {
     "Cepte ŞOK": {
       "url": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "http_durumu": 200,
-      "sayfa_metin_karakter": 2201,
+      "sayfa_metin_karakter": 2164,
       "sayfa_basligi": "Meyve ve Sebze Çeşitleri ve Fiyatları - Cepte Şok",
       "son_url": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "urun_karti_aday_sayisi": 62,
-      "sayfa_onizleme": "Kampanyalar Kurumsal Yatırımcı İlişkileri Kategoriler Giriş Yap / Üye Ol win Para Yükle Kazan Market Meyve ve Sebze Meyve ve Sebze 38 adet ürün listelendi Filtreleme Kategoriler Patates, Soğan, Sarımsak Meyve Narenciye Sebze Yeşillikler ve Otlar Kurutulmuş Meyve ve Sebze Kabuklu Sert Meyveler Hurmalar Yöresel Ürünler Marka AMİGO DİĞER HAZEK Temizle Önerilen Sıralama Patates Kg 39,50₺ Kuru Soğan Kg 39,50₺ Yerli Muz Kg 109,00₺ 87,00₺ Mandalina Kg 39,90₺ 31,90₺ Domates Kg 99,00₺ Sarımsak Kuru Kg 19",
+      "sayfa_onizleme": "Kampanyalar Kurumsal Yatırımcı İlişkileri Kategoriler Giriş Yap / Üye Ol win Para Yükle Kazan Market Meyve ve Sebze Meyve ve Sebze 39 adet ürün listelendi Filtreleme Kategoriler Patates, Soğan, Sarımsak Meyve Narenciye Sebze Yeşillikler ve Otlar Kurutulmuş Meyve ve Sebze Kabuklu Sert Meyveler Hurmalar Yöresel Ürünler Marka AMİGO DİĞER HAZEK Temizle Önerilen Sıralama Patates Kg 39,50₺ Limon Kg 39,00₺ 31,00₺ Kuru Soğan Kg 39,50₺ Mandalina Kg 39,90₺ 31,90₺ Domates Kg 99,00₺ Sarımsak Kuru Kg 199,00₺",
       "durum": "ERISILDI",
       "toplanan_kayit": 9,
       "urun_sayisi": 9
@@ -49,7 +49,19 @@
       "paket_fiyati_tl": 39.5,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
+      "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
+      "market": "Cepte ŞOK",
+      "kaynak_durum": "canli_web"
+    },
+    {
+      "urun": "Limon",
+      "kaynak_urun": "Limon",
+      "perakende_fiyat_tl_kg": 31.0,
+      "paket_fiyati_tl": 31.0,
+      "paket_miktari": 1.0,
+      "paket_birimi": "kg",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -61,19 +73,7 @@
       "paket_fiyati_tl": 39.5,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
-      "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
-      "market": "Cepte ŞOK",
-      "kaynak_durum": "canli_web"
-    },
-    {
-      "urun": "Muz (Yerli)",
-      "kaynak_urun": "Yerli Muz",
-      "perakende_fiyat_tl_kg": 87.0,
-      "paket_fiyati_tl": 87.0,
-      "paket_miktari": 1.0,
-      "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -85,7 +85,7 @@
       "paket_fiyati_tl": 31.9,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -97,7 +97,7 @@
       "paket_fiyati_tl": 99.0,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -105,11 +105,11 @@
     {
       "urun": "Salatalık",
       "kaynak_urun": "Salatalık",
-      "perakende_fiyat_tl_kg": 99.0,
-      "paket_fiyati_tl": 99.0,
+      "perakende_fiyat_tl_kg": 39.9,
+      "paket_fiyati_tl": 39.9,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -121,7 +121,7 @@
       "paket_fiyati_tl": 59.0,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -133,7 +133,7 @@
       "paket_fiyati_tl": 99.0,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
@@ -141,11 +141,11 @@
     {
       "urun": "Kabak (Sakız)",
       "kaynak_urun": "Kabak Sakız",
-      "perakende_fiyat_tl_kg": 119.5,
-      "paket_fiyati_tl": 119.5,
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-30",
+      "veri_tarihi": "2026-12-31",
       "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "market": "Cepte ŞOK",
       "kaynak_durum": "canli_web"
