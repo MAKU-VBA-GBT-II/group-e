@@ -154,6 +154,9 @@ class TestDinamikMarj78(unittest.TestCase):
         self.assertNotIn("45.0", kaynak)
         self.assertNotIn("VARSAYILAN_YUKSEK_MARJ_ESIGI", kaynak)
         self.assertNotIn("VARSAYILAN_ORTA_MARJ_ESIGI", kaynak)
+        self.assertNotIn("min_kar_marji_yuzde", kaynak)
+        self.assertNotIn("Hedef Marj Altında", kaynak)
+        self.assertNotIn("VARSAYILAN_FIRE_LOJISTIK_ORANI", kaynak)
 
     def test_gecmis_medyani_fire_nakliye_ve_karar(self):
         a2 = self._calistir_ajan2()
@@ -172,7 +175,7 @@ class TestDinamikMarj78(unittest.TestCase):
         self.assertEqual(domates["tedarik_karari"], "Bekle")
         self.assertEqual(domates["onerilen_raf_fiyati"], 112.5)
 
-        # Tek gunluk gecmis: uyari metni birebir ve onerilen fiyat markete esit.
+        # Tek gunluk gecmis: minimum gun dolmadigi icin hedef/raf/karar onerilmez.
         elma = urunler["Elma"]
         self.assertEqual(elma["hedef_veri_gun_sayisi"], 1)
         self.assertEqual(elma["hedef_uyari"], "yeterli gün yok (1/3)")
@@ -181,20 +184,25 @@ class TestDinamikMarj78(unittest.TestCase):
         self.assertIsNone(elma["onerilen_raf_fiyati"])
         self.assertEqual(elma["fire_orani"], 0.1)
 
-        # Tablodaki null fire -> config varsayilani; market yok -> marj uydurulmaz.
+        # Tablodaki null fire -> sabit varsayilan uygulanmaz, maliyet hesaplanmaz.
         kapya = urunler["Biber (Kapya)"]
-        self.assertEqual(kapya["fire_orani"], 0.05)
-        self.assertEqual(kapya["fire_lojistik_dahil_maliyet"], 110.26)
+        self.assertIsNone(kapya["fire_orani"])
+        self.assertEqual(kapya["fire_orani_kaynagi"], "fire oranı yok")
+        self.assertIsNone(kapya["fire_lojistik_dahil_maliyet"])
+        self.assertIsNone(kapya["maliyet"])
         self.assertIsNone(kapya["market_medyani"])
         self.assertIsNone(kapya["bugun_marj_yuzde"])
         self.assertIsNone(kapya["hedef_marj_yuzde"])
         self.assertIsNone(kapya["onerilen_raf_fiyati"])
-        self.assertEqual(kapya["tedarik_karari"], "Market fiyatı yok")
-        self.assertEqual(kapya["marj_hesap_durumu"], "market fiyatı yok")
+        self.assertEqual(kapya["tedarik_karari"], "fire oranı yok")
+        self.assertEqual(kapya["marj_hesap_durumu"], "fire oranı yok")
 
+        # Tabloda olmayan urun icin de sabit oran uygulanmaz.
         brokoli = urunler["Brokoli"]
-        self.assertEqual(brokoli["fire_orani"], 0.05)
-        self.assertEqual(brokoli["tedarik_karari"], "Market fiyatı yok")
+        self.assertIsNone(brokoli["fire_orani"])
+        self.assertIsNone(brokoli["fire_lojistik_dahil_maliyet"])
+        self.assertEqual(brokoli["fire_orani_kaynagi"], "fire oranı yok")
+        self.assertEqual(brokoli["tedarik_karari"], "fire oranı yok")
 
     def test_hal_ve_market_degisimi_hedef_oneri_ve_karari_degistirir(self):
         a2_ilk = self._calistir_ajan2()
@@ -251,6 +259,31 @@ class TestDinamikMarj78(unittest.TestCase):
         self.hal = self.data / "ajan1-hal-cikti.json"
         self.retail = self.data / "ajan1-perakende-cikti.json"
         self._veri_yaz()
+        # Ajan 3 rapor entegrasyonu icin tum urunlerde fire ve 3 gunluk gecmis sagla.
+        _json_yaz(self.data / "fire-zayiat-oranlari.json", {
+            "kayitlar": [
+                {"urun": "Domates", "fire_zayiat_orani_yuzde": 20},
+                {"urun": "Elma", "fire_zayiat_orani_yuzde": 10},
+                {"urun": "Biber (Kapya)", "fire_zayiat_orani_yuzde": 15},
+                {"urun": "Brokoli", "fire_zayiat_orani_yuzde": 15},
+            ]
+        })
+        for tarih, domates_hal in ((self.gun1, 40.0), (self.gun2, 44.0)):
+            _json_yaz(self.data / "hal-gecmis" / f"{tarih}.json", {
+                "mesaj_tipi": "piyasa_verisi",
+                "kayitlar": [
+                    _hal_kaydi("Domates", domates_hal, tarih),
+                    _hal_kaydi("Elma", 50.0, tarih),
+                ],
+            })
+            _json_yaz(self.data / "perakende-gecmis" / f"{tarih}.json", {
+                "mesaj_tipi": "perakende_piyasa_verisi",
+                "veri_tarihi": tarih,
+                "kayitlar": [
+                    _retail_kaydi("Domates", 100.0, tarih),
+                    _retail_kaydi("Elma", 100.0, tarih),
+                ],
+            })
 
         a2 = self._calistir_ajan2()
         final = self._calistir_ajan3()
@@ -263,7 +296,6 @@ class TestDinamikMarj78(unittest.TestCase):
             "Hedef Marj",
             "Veri Günü",
             "market fiyatı yok",
-            "yeterli gün yok (1/3)",
         ):
             self.assertIn(ifade, rapor_metni)
 
@@ -279,12 +311,9 @@ class TestDinamikMarj78(unittest.TestCase):
         self.assertEqual(web_urun["Domates"]["sinif"], "Bekle")
         self.assertEqual(web_urun["Biber (Kapya)"]["sinif"], "Market fiyatı yok")
         self.assertIn("market fiyatı yok", web_urun["Biber (Kapya)"]["denetim"])
-        self.assertIn("yeterli gün yok", web["uyari"])
-        self.assertEqual(web_urun["Elma"]["sinif"], "yeterli gün yok (1/3)")
-        self.assertIsNone(web_urun["Elma"]["onerilen_raf_fiyati"])
 
     def test_sabit_alt_marj_karari_degistirmez(self):
-        _json_yaz(self.param, {"min_kar_marji_yuzde": 90.0})
+        _json_yaz(self.param, {"min_kar_marji_yuzde": 90.0, "urun_filtresi": "Domates"})
         a2 = self._calistir_ajan2()
         domates = {u["urun"]: u for u in a2["urun_bazli_analizler"]}["Domates"]
         self.assertFalse(domates["tedarik_karari"].startswith("Hedef Marj"))

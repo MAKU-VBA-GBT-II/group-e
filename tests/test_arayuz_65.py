@@ -38,11 +38,12 @@ class TestArayuzYardimcilari65(unittest.TestCase):
         self.assertNotIn("innerHTML", html)
         self.assertIn("replaceChildren", html)
         self.assertIn("textContent", html)
+        self.assertNotIn('id="fireOranInput"', html)
+        self.assertNotIn("fireOranInput", html)
         for kimlik in (
             "baslatBtn",
             "durdurBtn",
             "urunFiltreInput",
-            "fireOranInput",
             "csvFileInput",
             "izTablo",
         ):
@@ -52,30 +53,22 @@ class TestArayuzYardimcilari65(unittest.TestCase):
     def test_parametre_dogrulama(self):
         p, hata = arayuz_web.parametreleri_dogrula({})
         self.assertIsNone(hata)
-        self.assertEqual(p["fire_lojistik_yuzde"], 15.0)
-        self.assertEqual(p["fire_lojistik_orani"], 0.15)
+        self.assertNotIn("fire_lojistik_yuzde", p)
+        self.assertNotIn("fire_lojistik_orani", p)
         self.assertNotIn("min_kar_marji_yuzde", p)
 
         p2, hata2 = arayuz_web.parametreleri_dogrula(
             {
                 "urun_filtresi": "  Domates  ",
                 "fire_lojistik_yuzde": "12,5",
+                "min_kar_marji_yuzde": "20",
             }
         )
         self.assertIsNone(hata2)
         self.assertEqual(p2["urun_filtresi"], "Domates")
-        self.assertEqual(p2["fire_lojistik_yuzde"], 12.5)
-        self.assertEqual(p2["fire_lojistik_orani"], 0.125)
+        self.assertNotIn("fire_lojistik_yuzde", p2)
+        self.assertNotIn("fire_lojistik_orani", p2)
         self.assertNotIn("min_kar_marji_yuzde", p2)
-
-        for bozuk in (
-            {"fire_lojistik_yuzde": 99},
-            {"fire_lojistik_yuzde": True},
-            {"fire_lojistik_yuzde": "nan"},
-            {"fire_lojistik_yuzde": "inf"},
-        ):
-            _, h = arayuz_web.parametreleri_dogrula(bozuk)
-            self.assertIsNotNone(h)
 
         _, h_bos_liste = arayuz_web.parametreleri_dogrula(
             {"urun_filtresi": "Domates"},
@@ -136,8 +129,6 @@ class TestArayuzYardimcilari65(unittest.TestCase):
             "Test gorev",
             {
                 "urun_filtresi": "Domates",
-                "fire_lojistik_yuzde": 12.5,
-                "fire_lojistik_orani": 0.125,
             },
             {
                 "ad": "satis.csv",
@@ -147,8 +138,9 @@ class TestArayuzYardimcilari65(unittest.TestCase):
             },
         )
         self.assertIn("Domates", metin)
-        self.assertIn("%12.5", metin)
+        self.assertIn("urun bazli fire tablosundan", metin)
         self.assertNotIn("Minimum Hedef Kar Marji", metin)
+        self.assertNotIn("Fire + Lojistik Orani: %", metin)
         self.assertIn("runs/_yuklenen_csv/ornek.csv", metin)
 
 
