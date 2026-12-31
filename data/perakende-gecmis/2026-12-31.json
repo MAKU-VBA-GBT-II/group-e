@@ -1,7 +1,7 @@
 {
   "mesaj_tipi": "perakende_piyasa_verisi",
   "ureten_ajan": "ajan-1",
-  "uretim_zamani": "2026-12-31T08:37:16+03:00",
+  "uretim_zamani": "2026-12-31T11:20:04+03:00",
   "veri_tarihi": "2026-12-31",
   "referans_konum": {
     "il": "Antalya",
@@ -13,47 +13,37 @@
     "konum_dogrulamasi": "Kaynak sayfalar il/teslimat bolgesini dogrulamiyor; bu fiyatlar Antalya subesine ait olarak yorumlanamaz."
   },
   "veri_modu": "canli_web",
-  "kayit_sayisi": 9,
-  "urun_sayisi": 9,
+  "kayit_sayisi": 7,
+  "urun_sayisi": 7,
   "eksik_urunler": [
     "Biber (Dolma)",
     "Biber (Kapya)",
     "Biber (Sivri)",
     "Brokoli",
+    "Domates",
     "Ispanak",
     "Kabak (Bal)",
     "Karnabahar",
     "Lahana (Beyaz)",
     "Muz (Yerli)",
+    "Patates",
     "Çilek"
   ],
   "kaynak_durumlari": {
     "Cepte ŞOK": {
       "url": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "http_durumu": 200,
-      "sayfa_metin_karakter": 2164,
+      "sayfa_metin_karakter": 2169,
       "sayfa_basligi": "Meyve ve Sebze Çeşitleri ve Fiyatları - Cepte Şok",
       "son_url": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
       "urun_karti_aday_sayisi": 62,
-      "sayfa_onizleme": "Kampanyalar Kurumsal Yatırımcı İlişkileri Kategoriler Giriş Yap / Üye Ol win Para Yükle Kazan Market Meyve ve Sebze Meyve ve Sebze 39 adet ürün listelendi Filtreleme Kategoriler Patates, Soğan, Sarımsak Meyve Narenciye Sebze Yeşillikler ve Otlar Kurutulmuş Meyve ve Sebze Kabuklu Sert Meyveler Hurmalar Yöresel Ürünler Marka AMİGO DİĞER HAZEK Temizle Önerilen Sıralama Patates Kg 39,50₺ Limon Kg 39,00₺ 31,00₺ Kuru Soğan Kg 39,50₺ Mandalina Kg 39,90₺ 31,90₺ Domates Kg 99,00₺ Sarımsak Kuru Kg 199,00₺",
+      "sayfa_onizleme": "Kampanyalar Kurumsal Yatırımcı İlişkileri Kategoriler Giriş Yap / Üye Ol win Para Yükle Kazan Market Meyve ve Sebze Meyve ve Sebze 36 adet ürün listelendi Filtreleme Kategoriler Patates, Soğan, Sarımsak Meyve Narenciye Sebze Yeşillikler ve Otlar Kurutulmuş Meyve ve Sebze Kabuklu Sert Meyveler Hurmalar Yöresel Ürünler Marka AMİGO DİĞER HAZEK Temizle Önerilen Sıralama Limon Kg 39,00₺ 31,00₺ Kuru Soğan Kg 39,50₺ Mandalina Kg 39,90₺ 31,90₺ Sarımsak Kuru Kg 199,00₺ Portakal Kg 44,90₺ 35,90₺ Salatalık",
       "durum": "ERISILDI",
-      "toplanan_kayit": 9,
-      "urun_sayisi": 9
+      "toplanan_kayit": 7,
+      "urun_sayisi": 7
     }
   },
   "kayitlar": [
-    {
-      "urun": "Patates",
-      "kaynak_urun": "Patates",
-      "perakende_fiyat_tl_kg": 39.5,
-      "paket_fiyati_tl": 39.5,
-      "paket_miktari": 1.0,
-      "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-31",
-      "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
-      "market": "Cepte ŞOK",
-      "kaynak_durum": "canli_web"
-    },
     {
       "urun": "Limon",
       "kaynak_urun": "Limon",
@@ -91,22 +81,10 @@
       "kaynak_durum": "canli_web"
     },
     {
-      "urun": "Domates",
-      "kaynak_urun": "Domates",
-      "perakende_fiyat_tl_kg": 99.0,
-      "paket_fiyati_tl": 99.0,
-      "paket_miktari": 1.0,
-      "paket_birimi": "kg",
-      "veri_tarihi": "2026-12-31",
-      "kaynak": "https://www.sokmarket.com.tr/meyve-ve-sebze-c-20",
-      "market": "Cepte ŞOK",
-      "kaynak_durum": "canli_web"
-    },
-    {
       "urun": "Salatalık",
       "kaynak_urun": "Salatalık",
-      "perakende_fiyat_tl_kg": 39.9,
-      "paket_fiyati_tl": 39.9,
+      "perakende_fiyat_tl_kg": 99.0,
+      "paket_fiyati_tl": 99.0,
       "paket_miktari": 1.0,
       "paket_birimi": "kg",
       "veri_tarihi": "2026-12-31",
