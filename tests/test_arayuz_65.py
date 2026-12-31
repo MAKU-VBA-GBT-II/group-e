@@ -549,7 +549,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 self.assertIsNone(domates["hedef_marj_yuzde"])
                 self.assertIsNone(domates["onerilen_raf_fiyati"])
                 self.assertEqual(domates["tedarik_karari"], "Market fiyatı yok")
-                self.assertFalse(domates["hedef_marj_saglandi"])
+                self.assertNotIn("hedef_marj_saglandi", domates)
                 self.assertEqual(a2["sirket_gida_portfoy_ozeti"]["antalya_magaza_gida_ort_fiyat"], 100.0)
 
                 ajan3_denetim.calistir()
@@ -593,7 +593,7 @@ class TestAjan2Ve3ParametreEntegrasyonu65(unittest.TestCase):
                 )
                 ajan2_analiz.calistir()
                 a2_dusuk = json.loads(analiz_yolu.read_text(encoding="utf-8"))
-                self.assertFalse(a2_dusuk["urun_bazli_analizler"][0]["hedef_marj_saglandi"])
+                self.assertNotIn("hedef_marj_saglandi", a2_dusuk["urun_bazli_analizler"][0])
                 self.assertEqual(a2_dusuk["urun_bazli_analizler"][0]["tedarik_karari"], "Market fiyatı yok")
                 ajan3_denetim.calistir()
                 self.assertIn("Market fiyatı yok", rapor_yolu.read_text(encoding="utf-8"))
